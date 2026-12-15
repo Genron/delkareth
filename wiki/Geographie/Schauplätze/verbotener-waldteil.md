@@ -1,0 +1,13 @@
+---
+id: verbotener-waldteil
+typ: ort
+quellen:
+  - ziel: session-2
+    text: Session 2 – Schwarze Fäden
+  - ziel: schwarze-faden
+    text: Hauptartikel «Schwarze Fäden»
+freigabe: oeffentlich
+---
+# Verbotener Teil des Fichtenwalls
+
+Die Bewohner von [Tannwacht](../St%C3%A4dte%20%26%20D%C3%B6rfer/tannwacht.md) mieden diesen Teil des [Fichtenwalls](../Wahrzeichen/fichtenwall.md) seit Generationen. [Maerun Moosbart](../../Charaktere/NPCs/maerun-moosbart.md) vermutete dort den Ursprung der [Verderbnis](../../Kampagne/Ereignisse/verderbnis-fichtenwall.md). Der Weg der Gruppe führte durch das [Steintor](steintor.md) in das Gebiet.

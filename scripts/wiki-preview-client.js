@@ -1,0 +1,679 @@
+(() => {
+  const model = JSON.parse(document.getElementById('preview-model').textContent);
+  const app = document.getElementById('delkareth-chronikband');
+  const find = (selector) => app.querySelector(selector);
+  const atlas = find('#atlas');
+  const chapter = find('#chapter');
+  const register = find('#atlas-register');
+  const registerButton = find('#toggle-register');
+  const parked = find('#pages');
+  const pages = new Map([...parked.querySelectorAll('article')].map((page) => [page.id, page]));
+  const atlasLink = find('#nav-atlas');
+  const chronicleLink = find('#nav-chronik');
+  const readingPositionKey = 'delkareth-reading-position';
+  const atlasPositionKey = 'delkareth-atlas-position';
+  let readingPosition;
+  let atlasPosition;
+  try { readingPosition = localStorage.getItem(readingPositionKey); } catch {}
+  try { atlasPosition = JSON.parse(localStorage.getItem(atlasPositionKey)); } catch {}
+  const chronicleSearch = find('#chronicle-search');
+  const chapterSearch = find('#chapter-search');
+  const chapterResults = find('#chapter-search-results');
+  const chapterSearchStatus = find('#chapter-search-status');
+  const tocLinks = [...chapter.querySelectorAll('[data-toc-file]')];
+  const compactText = (text) => text.replace(/\s+/g, ' ').trim();
+  const searchableChapters = tocLinks.map((link) => {
+    const prose = pages.get(link.dataset.tocFile).querySelector('.prose').cloneNode(true);
+    for (const lineBreak of prose.querySelectorAll('br')) lineBreak.replaceWith(' ');
+    const passages = [...prose.querySelectorAll(':scope > :not(ul, table), li, th, td')]
+      .map((block) => compactText(block.textContent)).filter(Boolean);
+    return { href: link.hash, label: link.dataset.chapterLabel, passages };
+  });
+  const compassMap = find('.map');
+  const mapFilters = find('.map-filters');
+  const mapGestures = enableMapGestures(find('.map-viewport'));
+  const positionEditor = find('#position-editor');
+  const positionX = find('#position-x');
+  const positionY = find('#position-y');
+  const positionCommand = find('#position-command');
+  const positionCopy = find('#copy-position');
+  const positionStatus = find('#position-status');
+  const positionPoint = document.createElement('span');
+  positionPoint.className = 'position-point';
+  positionPoint.setAttribute('aria-hidden', 'true');
+  let positionButton = null;
+  let activeRoute = null;
+  let placedPage = null;
+  let atlasSaveTimer;
+
+  function saveAtlasPosition() {
+    clearTimeout(atlasSaveTimer);
+    atlasSaveTimer = undefined;
+    try { localStorage.setItem(atlasPositionKey, JSON.stringify(atlasPosition)); } catch {}
+  }
+
+  function rememberAtlas(delay = false) {
+    if (!activeRoute) return;
+    atlasPosition = {
+      href: location.hash || '#' + model.home,
+      selected: Boolean(activeRoute.file),
+      registerOpen: !register.hidden,
+      layers: [...mapFilters.querySelectorAll('input:checked')].map((input) => input.value),
+      view: mapGestures.getView(),
+    };
+    clearTimeout(atlasSaveTimer);
+    if (delay) atlasSaveTimer = setTimeout(saveAtlasPosition, 150);
+    else saveAtlasPosition();
+  }
+
+  function updateMapFilters() {
+    const enabled = new Set([...mapFilters.querySelectorAll('input:checked')].map((input) => input.value));
+    for (const sheet of compassMap.querySelectorAll('[data-sheet]')) {
+      const visibleMarkers = new Set();
+      for (const feature of sheet.querySelectorAll('[data-map-layer]:not([data-endpoints])')) {
+        feature.toggleAttribute('hidden', !enabled.has(feature.dataset.mapLayer));
+        if (!feature.hidden && feature.dataset.place) visibleMarkers.add(feature.dataset.place);
+      }
+      for (const connection of sheet.querySelectorAll('[data-endpoints]')) {
+        const endpointsVisible = connection.dataset.endpoints.split(' ').every((id) => visibleMarkers.has(id));
+        connection.toggleAttribute('hidden', !enabled.has(connection.dataset.mapLayer) || !endpointsVisible);
+      }
+    }
+  }
+
+  function enableMapGestures(viewport) {
+    if (!viewport) return { showSheet() {} };
+    const pointers = new Map();
+    const dragThreshold = 5;
+    const detailScale = 2.5;
+    const parentScale = 1 / 1.2;
+    const focusRadius = 56;
+    const wheelPause = 220;
+    let sheet = null;
+    let scale = 1;
+    let x = 0;
+    let y = 0;
+    let moved = false;
+    let blockDoubleClick = false;
+    let zoomBelowMinimum = 1;
+    let pendingLevel = null;
+    let wheelBlocked = false;
+    let lastWheel = -Infinity;
+
+    function paint() {
+      if (!sheet || !viewport.clientWidth || !viewport.clientHeight) return;
+      const limit = (image, view) => Math.max(0, (image - view) / 2) + Math.min(image, view) * 0.2;
+      const maxX = limit(sheet.offsetWidth * scale, viewport.clientWidth);
+      const maxY = limit(sheet.offsetHeight * scale, viewport.clientHeight);
+      x = Math.max(-maxX, Math.min(maxX, x));
+      y = Math.max(-maxY, Math.min(maxY, y));
+      sheet.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    }
+
+    function detailAtCenter(bounds) {
+      const centerX = bounds.left + bounds.width / 2;
+      const centerY = bounds.top + bounds.height / 2;
+      let closest = focusRadius;
+      let destination;
+      for (const pin of sheet.querySelectorAll('.pin[data-drill]:not([hidden])')) {
+        const { left, top, width, height } = pin.getBoundingClientRect();
+        if (!width || !height) continue;
+        const offset = Math.hypot(centerX - left - width / 2, centerY - top - height / 2);
+        if (offset < closest) {
+          closest = offset;
+          destination = pin.dataset.drill;
+        }
+      }
+      return destination;
+    }
+
+    function zoomAt(clientX, clientY, factor, dx = 0, dy = 0) {
+      if (pendingLevel) return false;
+      const bounds = viewport.getBoundingClientRect();
+      const anchorX = clientX - bounds.left - bounds.width / 2;
+      const anchorY = clientY - bounds.top - bounds.height / 2;
+      const requestedScale = scale * factor;
+      const nextScale = Math.min(6, Math.max(1, requestedScale));
+      const ratio = nextScale / scale;
+      x = anchorX + (x - anchorX) * ratio + dx;
+      y = anchorY + (y - anchorY) * ratio + dy;
+      scale = nextScale;
+      paint();
+      rememberAtlas(true);
+
+      zoomBelowMinimum = requestedScale < 1 ? zoomBelowMinimum * requestedScale : 1;
+      let destination;
+      let returnMarker;
+      if (factor > 1 && scale >= detailScale) {
+        destination = detailAtCenter(bounds);
+      } else if (factor < 1 && zoomBelowMinimum <= parentScale) {
+        const level = model.levels[activeRoute.level];
+        destination = model.levels[level.parent]?.href;
+        returnMarker = level.href;
+      }
+      if (!destination) return false;
+      pendingLevel = { destination, returnMarker };
+      location.hash = destination;
+      return true;
+    }
+
+    const point = (event) => ({ x: event.clientX, y: event.clientY });
+    const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    function pinch() {
+      const [a, b] = pointers.values();
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, span: Math.max(1, distance(a, b)) };
+    }
+
+    viewport.addEventListener('wheel', (event) => {
+      if (!sheet || !event.deltaY || !event.cancelable) return;
+      event.preventDefault();
+      if (event.timeStamp - lastWheel > wheelPause) {
+        wheelBlocked = false;
+        zoomBelowMinimum = 1;
+      }
+      lastWheel = event.timeStamp;
+      // A trackpad can keep sending wheel events after the user lifts their fingers.
+      if (wheelBlocked) return;
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1;
+      wheelBlocked = zoomAt(event.clientX, event.clientY, Math.exp(-event.deltaY * unit * 0.002));
+    }, { passive: false });
+    viewport.addEventListener('dragstart', (event) => event.preventDefault());
+    viewport.addEventListener('pointerdown', (event) => {
+      if (!sheet || event.button !== 0 || (!event.isPrimary && event.pointerType !== 'touch')) return;
+      if (pointers.size === 0) {
+        moved = false;
+        zoomBelowMinimum = 1;
+      }
+      pointers.set(event.pointerId, point(event));
+      // Capture on the original target so a stationary tap still activates its link.
+      event.target.setPointerCapture(event.pointerId);
+      if (pointers.size > 1) moved = true;
+    });
+    viewport.addEventListener('pointermove', (event) => {
+      const previous = pointers.get(event.pointerId);
+      if (!previous) return;
+      const current = point(event);
+      if (pointers.size > 1) {
+        const before = pinch();
+        pointers.set(event.pointerId, current);
+        const after = pinch();
+        zoomAt(before.x, before.y, after.span / before.span, after.x - before.x, after.y - before.y);
+      } else {
+        if (!moved && distance(previous, current) < dragThreshold) return;
+        pointers.set(event.pointerId, current);
+        x += current.x - previous.x;
+        y += current.y - previous.y;
+        paint();
+        rememberAtlas(true);
+      }
+      moved = true;
+      viewport.toggleAttribute('data-dragging', true);
+    });
+    function finishPointer(event) {
+      if (event.type === 'pointerup' && positionButton && pointers.has(event.pointerId) && !moved) {
+        pickMapPosition(event);
+      }
+      if (pointers.delete(event.pointerId) && pointers.size === 0) viewport.removeAttribute('data-dragging');
+    }
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      viewport.addEventListener(type, finishPointer);
+    }
+    viewport.addEventListener('click', (event) => {
+      if (event.detail === 0) return; // Keyboard activation has no pointer gesture.
+      if (moved) {
+        event.preventDefault();
+        event.stopPropagation();
+        blockDoubleClick = true;
+      } else if (event.detail === 1) blockDoubleClick = false;
+    }, true);
+    viewport.addEventListener('dblclick', (event) => {
+      if (moved || blockDoubleClick) event.stopPropagation();
+    }, true);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(paint).observe(viewport);
+
+    function showSheet(nextSheet, view) {
+      if (sheet === nextSheet && !view) return;
+      if (sheet) sheet.style.transform = '';
+      const transition = pendingLevel?.destination === location.hash ? pendingLevel : null;
+      sheet = nextSheet;
+      scale = 1;
+      x = y = 0;
+      zoomBelowMinimum = 1;
+      pendingLevel = null;
+      pointers.clear();
+      viewport.removeAttribute('data-dragging');
+      if (!sheet) return;
+      if ([view?.scale, view?.x, view?.y].every(Number.isFinite) && view.scale >= 1 && view.scale <= 6) {
+        ({ scale, x, y } = view);
+        paint();
+        return;
+      }
+      if (!transition) return;
+
+      const pin = [...sheet.querySelectorAll('.pin[data-drill]')]
+        .find((marker) => marker.dataset.drill === transition.returnMarker);
+      if (pin) {
+        const bounds = viewport.getBoundingClientRect();
+        const marker = pin.getBoundingClientRect();
+        let centerX = marker.left + marker.width / 2;
+        let centerY = marker.top + marker.height / 2;
+        if (pin.hidden) {
+          const mapBounds = sheet.getBoundingClientRect();
+          const position = getComputedStyle(pin);
+          const xPercent = parseFloat(position.getPropertyValue('--x'));
+          const yPercent = parseFloat(position.getPropertyValue('--y'));
+          centerX = mapBounds.left + mapBounds.width * xPercent / 100;
+          centerY = mapBounds.top + mapBounds.height * yPercent / 100;
+        }
+        scale = detailScale * parentScale;
+        x = (bounds.left + bounds.width / 2 - centerX) * scale;
+        y = (bounds.top + bounds.height / 2 - centerY) * scale;
+        paint();
+      }
+      if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        sheet.animate?.([{ opacity: 0.65 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' });
+      }
+    }
+
+    return { showSheet, getView: () => ({ scale, x, y }) };
+  }
+
+  function select(element, current, value = 'page') {
+    if (current) element?.setAttribute('aria-current', value);
+    else element?.removeAttribute('aria-current');
+  }
+
+  function updateWikiLinks(container, route) {
+    for (const link of container.querySelectorAll('[data-wiki-file]')) {
+      const file = link.dataset.wikiFile;
+      const encoded = encodeURIComponent(file);
+      link.href = route
+        ? model.atlasTargets[file] ?? '#atlas/' + model.levels[route.level].id + '/register/' + encoded
+        : '#' + encoded;
+    }
+  }
+
+  function placeArticle(file, destination) {
+    if (placedPage) parked.append(placedPage);
+    placedPage = pages.get(file) ?? null;
+    if (placedPage) {
+      placedPage.hidden = false;
+      const inAtlas = Boolean(activeRoute);
+      for (const section of placedPage.querySelectorAll('.prose, .chapter-nav, .chapter-only')) {
+        section.hidden = inAtlas;
+      }
+      placedPage.querySelector('.register-only').hidden = !inAtlas;
+      const drillLink = placedPage.querySelector('.article-open[href^="#atlas/"]');
+      if (drillLink) drillLink.hidden = drillLink.hash === model.levels[activeRoute?.level]?.href;
+      const position = placedPage.querySelector('[data-edit-position]');
+      if (position && inAtlas) {
+        const mapId = JSON.parse(position.dataset.position)?.id;
+        const elsewhere = mapId && mapId !== model.levels[activeRoute.level].id;
+        position.textContent = elsewhere ? 'Zur Kartenposition' : 'Kartenposition wählen';
+        position.dataset.destination = elsewhere
+          ? model.atlasTargets[file] ?? '#atlas/' + mapId + '/register/' + encodeURIComponent(file) : '';
+      }
+      updateWikiLinks(placedPage, activeRoute);
+      destination.append(placedPage);
+    }
+    for (const page of pages.values()) page.hidden = page !== placedPage;
+    return placedPage?.querySelector('h1');
+  }
+
+  function setZoomButton(button, destination, label) {
+    button.disabled = !destination;
+    button.dataset.destination = destination ?? '';
+    button.setAttribute('aria-label', label);
+  }
+
+  function renderTrail(index) {
+    const items = [];
+    for (let current = index; current !== undefined; current = model.levels[current].parent) items.unshift(current);
+    find('.trail').replaceChildren(...items.map((current, position) => {
+      const level = model.levels[current];
+      const crumb = document.createElement('span');
+      crumb.dataset.crumb = current;
+      if (position) {
+        const divider = document.createElement('span');
+        divider.className = 'divider';
+        divider.setAttribute('aria-hidden', 'true');
+        divider.textContent = '›';
+        crumb.append(divider);
+      }
+      const label = document.createElement(current === index ? 'span' : 'a');
+      label.textContent = level.title;
+      if (current === index) label.setAttribute('aria-current', 'location');
+      else label.href = level.href;
+      crumb.append(label);
+      return crumb;
+    }));
+  }
+
+  function showRegister(route, open) {
+    closePositionEditor();
+    register.hidden = !open;
+    registerButton.setAttribute('aria-expanded', open);
+    if (!open) {
+      placeArticle(null, find('.entry-copy'));
+      return null;
+    }
+    const heading = placeArticle(route.file, find('.entry-copy'));
+    const search = find('#search');
+    search.value = '';
+    search.dispatchEvent(new Event('input'));
+    return heading;
+  }
+
+  function renderAtlas(route, position) {
+    compassMap.dataset.level = route.level;
+    for (const sheet of atlas.querySelectorAll('[data-sheet]')) sheet.hidden = Number(sheet.dataset.sheet) !== route.level;
+    for (const marker of atlas.querySelectorAll('.pin')) select(marker, marker.dataset.place === route.selected, 'location');
+    renderTrail(route.level);
+    updateWikiLinks(register.querySelector('.search-results'), route);
+    const level = model.levels[route.level];
+    find('#map-scale').textContent = level.scale;
+    setZoomButton(find('#zoom-out'), model.levels[level.parent]?.href, 'Herauszoomen');
+    const drill = Object.hasOwn(model.drill, route.selected) ? model.drill[route.selected] : undefined;
+    setZoomButton(find('#zoom-in'), drill, 'Hineinzoomen');
+    const open = typeof position?.registerOpen === 'boolean' ? position.registerOpen : Boolean(route.file);
+    const heading = showRegister(route, open);
+    mapGestures.showSheet(find('[data-sheet="' + route.level + '"]'), position?.view);
+    return heading;
+  }
+
+  function renderChapter(file) {
+    const heading = placeArticle(file, find('.chapter-copy'));
+    for (const item of tocLinks) select(item, item.dataset.tocFile === file);
+    const place = model.chapterPlaces[file];
+    const atlasAction = find('.chapter-map');
+    atlasAction.hidden = !place;
+    if (place) {
+      const link = atlasAction.querySelector('a');
+      link.setAttribute('href', place.href);
+      link.textContent = place.title + ' im Atlas ↗';
+    }
+    return heading;
+  }
+
+  function closeChapterResults() {
+    chapterResults.hidden = true;
+    chapterSearchStatus.textContent = '';
+  }
+
+  function searchChapters() {
+    const query = compactText(chapterSearch.value);
+    if (!query) {
+      closeChapterResults();
+      return;
+    }
+    const pattern = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'iu');
+    const items = [];
+    for (const { href, label, passages } of searchableChapters) {
+      const passage = passages.find((text) => pattern.test(text));
+      if (!passage && !pattern.test(label)) continue;
+      const context = passage ?? passages[0] ?? '';
+      const match = passage && pattern.exec(passage);
+      const start = Math.max(0, (match?.index ?? 0) - 42);
+      const end = (match ? match.index + match[0].length : 0) + 82;
+      const excerpt = (start ? '…' : '') + context.slice(start, end).trim() +
+        (end < context.length ? '…' : '');
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      const title = document.createElement('strong');
+      title.textContent = label;
+      link.href = href;
+      link.append(title);
+      if (excerpt) {
+        const snippet = document.createElement('span');
+        snippet.textContent = excerpt;
+        link.append(snippet);
+      }
+      item.append(link);
+      items.push(item);
+    }
+    const list = chapterResults.querySelector('ul');
+    list.replaceChildren(...items);
+    list.hidden = !items.length;
+    chapterResults.querySelector('p').hidden = Boolean(items.length);
+    chapterResults.hidden = false;
+    chapterSearchStatus.textContent = items.length === 1 ? '1 Kapitel gefunden' :
+      items.length ? items.length + ' Kapitel gefunden' : 'Keine Kapitel gefunden';
+  }
+
+  function scrollToRegister() {
+    if (!register.hidden && window.matchMedia?.('(max-width: 620px)').matches) {
+      register.scrollIntoView?.({ block: 'start' });
+    }
+  }
+
+  function closePositionEditor() {
+    positionButton?.setAttribute('aria-expanded', 'false');
+    positionButton = null;
+    if (positionEditor) positionEditor.hidden = true;
+    positionPoint.remove();
+    compassMap?.removeAttribute('data-picking-position');
+  }
+
+  function activeSheet() {
+    return find('[data-sheet="' + activeRoute.level + '"]');
+  }
+
+  function updatePosition() {
+    positionStatus.textContent = '';
+    const x = positionX.valueAsNumber;
+    const y = positionY.valueAsNumber;
+    const valid = positionX.validity.valid && positionY.validity.valid &&
+      [x, y].every((value) => value >= 0 && value <= 100);
+    positionCopy.disabled = !valid;
+    positionCommand.value = valid ? 'node scripts/wiki-workflow.cjs position --id ' +
+      positionButton.dataset.editPosition + ' --karte ' + model.levels[activeRoute.level].id +
+      ' --x ' + x + ' --y ' + y : '';
+    if (!valid) {
+      positionPoint.remove();
+      return;
+    }
+    positionPoint.style.left = x + '%';
+    positionPoint.style.top = y + '%';
+    activeSheet().append(positionPoint);
+  }
+
+  function openPositionEditor(button) {
+    const level = model.levels[activeRoute.level];
+    const previous = JSON.parse(button.dataset.position);
+    positionButton = button;
+    button.setAttribute('aria-expanded', 'true');
+    positionEditor.hidden = false;
+    compassMap.setAttribute('data-picking-position', '');
+    find('#position-sheet').textContent = 'Kartenblatt ' + level.title + ' (' + level.id + ')';
+    positionX.value = previous?.id === level.id ? previous.x : '';
+    positionY.value = previous?.id === level.id ? previous.y : '';
+    updatePosition();
+    find('#position-heading').focus();
+  }
+
+  function pickMapPosition(event) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const bounds = activeSheet().getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width * 100;
+    const y = (event.clientY - bounds.top) / bounds.height * 100;
+    if (![x, y].every((value) => value >= 0 && value <= 100)) return;
+    positionX.value = x.toFixed(2);
+    positionY.value = y.toFixed(2);
+    updatePosition();
+  }
+
+  function routeKeyFromHash(hash) {
+    if (typeof hash !== 'string' || !hash.startsWith('#')) return '';
+    try { return decodeURIComponent(hash.slice(1)); } catch { return ''; }
+  }
+
+  function atlasRoute(key) {
+    const routeKey = key.startsWith('atlas/') ? key.slice(6) : '';
+    if (Object.hasOwn(model.routes, routeKey)) return model.routes[routeKey];
+    const registerEntry = /^([^/]+)\/register\/(.+)$/.exec(routeKey);
+    if (registerEntry && pages.has(registerEntry[2])) {
+      const [, levelId, file] = registerEntry;
+      const level = model.levels.findIndex(({ id }) => id === levelId);
+      if (level >= 0) return { level, file };
+    }
+    return null;
+  }
+
+  function render(event) {
+    closePositionEditor();
+    let key = routeKeyFromHash(location.hash) || model.home;
+    const rememberedKey = routeKeyFromHash(atlasPosition?.href);
+    const reloadingAtlas = !event && key === rememberedKey &&
+      performance.getEntriesByType?.('navigation')[0]?.type === 'reload';
+    let position;
+    if (atlasLink && (!location.hash || key === 'atlas' || reloadingAtlas)) {
+      if (atlasRoute(rememberedKey)) {
+        position = atlasPosition;
+        key = rememberedKey;
+        history.replaceState(history.state, '', position.href);
+      } else if (key === 'atlas') {
+        key = model.home;
+        history.replaceState(history.state, '', '#' + key);
+      }
+    }
+    activeRoute = atlasRoute(key);
+    if (activeRoute && position?.selected === false) activeRoute = { level: activeRoute.level };
+    const isAtlas = Boolean(activeRoute);
+    atlas.hidden = find('.trail').hidden = registerButton.hidden = !isAtlas;
+    chapter.hidden = chronicleSearch.hidden = isAtlas;
+    chapterSearch.value = '';
+    closeChapterResults();
+    select(atlasLink, isAtlas);
+    select(chronicleLink, !isAtlas);
+    const readingFile = pages.has(key) ? key : model.fallback;
+    if (!isAtlas && pages.has(key)) {
+      readingPosition = key;
+      try { localStorage.setItem(readingPositionKey, key); } catch {}
+    }
+    const resumeFile = pages.has(readingPosition) ? readingPosition : model.fallback;
+    chronicleLink.hash = encodeURIComponent(resumeFile);
+    const heading = isAtlas ? renderAtlas(activeRoute, position) : renderChapter(readingFile);
+    if (isAtlas) rememberAtlas();
+    else mapGestures.showSheet(null);
+    if (event) {
+      if (isAtlas) {
+        atlas.scrollTop = 0;
+        register.scrollTop = 0;
+      } else {
+        chapter.scrollTop = 0;
+      }
+      heading?.focus({ preventScroll: true });
+      if (!position && activeRoute?.file && !activeRoute.overview && !register.hidden) scrollToRegister();
+    }
+  }
+
+  function closeRegister() {
+    if (!activeRoute) return;
+    showRegister(activeRoute, false);
+    rememberAtlas();
+    registerButton.focus();
+  }
+
+  registerButton.addEventListener('click', () => {
+    if (register.hidden) {
+      showRegister(activeRoute, true);
+      rememberAtlas();
+      find('#search').focus();
+    } else closeRegister();
+  });
+  find('#close-register').addEventListener('click', closeRegister);
+  register.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-edit-position]');
+    if (!button) return;
+    if (button.dataset.destination) location.hash = button.dataset.destination;
+    else if (positionButton === button) closePositionEditor();
+    else openPositionEditor(button);
+  });
+  find('#cancel-position')?.addEventListener('click', () => {
+    const button = positionButton;
+    closePositionEditor();
+    button?.focus();
+  });
+  positionEditor?.addEventListener('input', (event) => {
+    if (event.target !== positionCommand) updatePosition();
+  });
+  positionCopy?.addEventListener('click', async () => {
+    const command = positionCommand.value;
+    try {
+      await navigator.clipboard.writeText(command);
+      if (!positionEditor.hidden && positionCommand.value === command) positionStatus.textContent = 'Befehl kopiert.';
+    } catch {
+      if (positionEditor.hidden || positionCommand.value !== command) return;
+      positionCommand.select();
+      positionStatus.textContent = 'Befehl markiert. Kopiere ihn über das Kontextmenü oder mit Strg+C.';
+    }
+  });
+  find('#search').addEventListener('input', (event) => {
+    const query = event.target.value.trim().toLocaleLowerCase('de');
+    const results = register.querySelector('.search-results');
+    results.hidden = !query;
+    for (const item of results.querySelectorAll('li')) item.hidden = !item.dataset.search.includes(query);
+  });
+  chapterSearch.addEventListener('input', searchChapters);
+  chapterSearch.addEventListener('focus', searchChapters);
+  chronicleSearch.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || chapterResults.hidden) return;
+    event.preventDefault();
+    chapterSearch.focus();
+    closeChapterResults();
+  });
+  chronicleSearch.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !chronicleSearch.contains(event.relatedTarget)) closeChapterResults();
+  });
+  chapterResults.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (link?.hash !== location.hash || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    render(event);
+  });
+  for (const button of atlas.querySelectorAll('.zoom-buttons button')) {
+    button.addEventListener('click', () => { if (button.dataset.destination) location.hash = button.dataset.destination; });
+  }
+  compassMap?.addEventListener('click', (event) => {
+    if (!activeRoute || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (positionButton && event.target.closest('.map-viewport')) {
+      event.preventDefault();
+      return;
+    }
+    const marker = event.target.closest('.pin');
+    if (marker?.hash === location.hash) {
+      event.preventDefault();
+      if (register.hidden) render(event);
+      else scrollToRegister();
+    } else if (!marker && event.target.closest('.map-viewport')) {
+      activeRoute = { level: activeRoute.level };
+      renderAtlas(activeRoute);
+      rememberAtlas();
+    }
+  });
+  compassMap?.addEventListener('dblclick', (event) => {
+    if (positionButton) return;
+    const destination = event.target.closest('[data-drill]')?.dataset.drill;
+    if (destination) location.hash = destination;
+  });
+  if (mapFilters) {
+    if (Array.isArray(atlasPosition?.layers)) {
+      for (const input of mapFilters.querySelectorAll('input')) input.checked = atlasPosition.layers.includes(input.value);
+    }
+    mapFilters.addEventListener('change', () => {
+      updateMapFilters();
+      rememberAtlas();
+    });
+    updateMapFilters();
+  }
+  atlasLink?.addEventListener('click', (event) => {
+    if (activeRoute && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) event.preventDefault();
+  });
+  find('.toc-toggle').addEventListener('click', (event) => {
+    const button = event.currentTarget;
+    button.setAttribute('aria-expanded', button.getAttribute('aria-expanded') === 'false');
+  });
+  addEventListener('hashchange', render);
+  addEventListener('pagehide', () => { if (atlasSaveTimer !== undefined) saveAtlasPosition(); });
+  render();
+})();

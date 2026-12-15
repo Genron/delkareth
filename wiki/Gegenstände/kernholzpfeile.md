@@ -1,0 +1,11 @@
+---
+id: kernholzpfeile
+typ: gegenstand
+quellen:
+  - ziel: session-4
+    text: Session 4 – Die Narbe der Ältesten
+freigabe: oeffentlich
+---
+# Pfeile aus dem Kernholz
+
+[Atreya](../Charaktere/Spielercharaktere/atreya.md) erhielt fünf Pfeile aus dem Kernholz des [Baumes der Ältesten](../Geographie/Schaupl%C3%A4tze/baum-der-aeltesten.md) zusammen mit dem [Bogen der Ältesten](bogen-der-aeltesten.md). Der Bericht gab für die Pfeile den Wert `2d4 + 2` an.

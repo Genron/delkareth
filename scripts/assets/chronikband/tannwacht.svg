@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 420">
+  <defs>
+    <pattern id="tannwacht-trees" width="52" height="44" patternUnits="userSpaceOnUse">
+      <path d="M11 4 4 17h14Zm29 16L31 36h18Z" fill="#58735d"/>
+      <path d="M11 17v5m29 14v5" stroke="#435e50" stroke-width="1.5"/>
+    </pattern>
+    <g id="tannwacht-roof">
+      <path d="M-13-8h26V8h-26Z" fill="#a68060" stroke="#604f42" stroke-width="1.6"/>
+      <path d="M-13 0h26" stroke="#715944" stroke-width="1.2"/>
+    </g>
+  </defs>
+  <path d="M0 0h660v420H0Z" fill="#aeb691"/>
+  <path d="M0 17C153 87 205 9 317 0h343v65C511 22 478 87 338 80S154 151 0 109Z
+           M0 286c107 42 140 25 211 53s173 38 258-2 111-29 191-64v147H0Z" fill="#8da281"/>
+  <path d="M0 17C153 87 205 9 317 0h343v65C511 22 478 87 338 80S154 151 0 109Z
+           M0 286c107 42 140 25 211 53s173 38 258-2 111-29 191-64v147H0Z" fill="url(#tannwacht-trees)"/>
+  <g fill="none" stroke="#b3a17d" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-12 236C91 205 133 234 192 223l151 4c97-13 173-58 329-52M343 227C315 166 257 153 209 122l-17-53m151 158c29 47 25 62 74 87l56 66" stroke-width="22"/>
+    <path d="M-12 236C91 205 133 234 192 223l151 4c97-13 173-58 329-52M343 227C315 166 257 153 209 122l-17-53m151 158c29 47 25 62 74 87l56 66" stroke="#d6c49d" stroke-width="17"/>
+  </g>
+  <path d="M312 202q29-10 63 4l4 38q-36 17-73-2Z" fill="#d6c49d" stroke="#a99571" stroke-width="1.5"/>
+  <g>
+    <use href="#tannwacht-roof" transform="translate(137 196) rotate(9)"/>
+    <use href="#tannwacht-roof" transform="translate(172 255) rotate(-9)"/>
+    <use href="#tannwacht-roof" transform="translate(238 155) rotate(30) scale(1.2)"/>
+    <use href="#tannwacht-roof" transform="translate(265 200) rotate(-14)"/>
+    <use href="#tannwacht-roof" transform="translate(258 249) rotate(7)"/>
+    <use href="#tannwacht-roof" transform="translate(322 178) rotate(15)"/>
+    <use href="#tannwacht-roof" transform="translate(405 185) rotate(-20)"/>
+    <use href="#tannwacht-roof" transform="translate(421 237) rotate(-18)"/>
+    <use href="#tannwacht-roof" transform="translate(469 162) rotate(-15)"/>
+    <use href="#tannwacht-roof" transform="translate(475 218) rotate(-11)"/>
+    <use href="#tannwacht-roof" transform="translate(512 150) rotate(-9)"/>
+    <use href="#tannwacht-roof" transform="translate(389 289) rotate(30)"/>
+  </g>
+</svg>

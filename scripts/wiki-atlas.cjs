@@ -1,0 +1,152 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
+const designAssets = path.join(__dirname, 'assets', 'chronikband');
+const mapSheets = [
+  { id: 'delkareth', visibility: 'welt', title: 'Delkareth', scale: 'Weltkarte · 1×' },
+  { id: 'valryndor', visibility: 'land', title: 'Valryndor', scale: 'Region · ca. 2×', parent: 0, crop: '222 130 350 286' },
+  { id: 'fichtenwall', visibility: 'detail', title: 'Fichtenwall', scale: 'Waldkarte · schematisch', parent: 1 },
+  { id: 'tannwacht', visibility: 'detail', title: 'Tannwacht', scale: 'Dorfplan · schematisch', parent: 1 },
+];
+const mapLevels = new Map(mapSheets.map((level) => [level.id, level]));
+const markerTypes = new Set(['gebiet', 'ort', 'person', 'ereignis']);
+const coordinate = (value) => Number.isFinite(value) && value >= 0 && value <= 100;
+
+function readMapSvg(file) {
+  const source = fs.readFileSync(file, 'utf8');
+  const [, viewBox, contents] = source.match(/<svg\b[^>]*\bviewBox="([^"]+)"[^>]*>([\s\S]*)<\/svg>/) ?? [];
+  if (!viewBox) throw new Error('SVG-Karte ohne viewBox: ' + file);
+  return { viewBox, contents };
+}
+
+function renderConnections(visible, escape) {
+  const pairs = new Map();
+  for (const article of visible.values()) {
+    for (const { ziel, typ } of article.meta.verbindungen ?? []) {
+      if (!visible.has(ziel)) continue;
+      const key = [article.id, ziel].sort().join(' ');
+      if (!pairs.has(key)) pairs.set(key, new Set());
+      pairs.get(key).add(typ);
+    }
+  }
+  return [...pairs].flatMap(([key, types]) => {
+    const [from, to] = key.split(' ').map((id) => visible.get(id));
+    const { x: x1, y: y1 } = from.meta.karte;
+    const { x: x2, y: y2 } = to.meta.karte;
+    const distance = Math.hypot(x2 - x1, y2 - y1) || 1;
+    return [...types].sort().map((type, index) => {
+      const offset = -7 + (index - (types.size - 1) / 2) * 5;
+      const cx = (x1 + x2) / 2 - (y2 - y1) / distance * offset;
+      const cy = (y1 + y2) / 2 + (x2 - x1) / distance * offset;
+      const label = escape(type + ' · ' + from.title + ' – ' + to.title);
+      return '<svg class="route" data-map-layer="verbindung" data-endpoints="' + key +
+        '" data-connection-type="' + type + '" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="' + label +
+        '"><path d="M ' + x1 + ' ' + y1 + ' Q ' + cx + ' ' + cy + ' ' + x2 + ' ' + y2 + '"/></svg>';
+    });
+  }).join('');
+}
+
+function entryHref(id) {
+  return '#atlas/' + id + (id === 'delkareth' || id === 'valryndor' ? '/eintrag' : '');
+}
+
+function createAtlas(ids, escape) {
+  if (!ids.has('delkareth') || !ids.has('valryndor') || !ids.has('tannwacht')) return null;
+  const levelIndices = new Map(mapSheets.map(({ id }, index) => [id, index]));
+  const levels = mapSheets.map((sheet, index) => {
+    const article = ids.get(sheet.id);
+    const level = { ...sheet, title: article?.title ?? sheet.title };
+    if (index === 0) return level;
+    for (let id = article?.meta.uebergeordnet; id; id = ids.get(id)?.meta.uebergeordnet) {
+      if (levelIndices.has(id)) return { ...level, parent: levelIndices.get(id) };
+    }
+    return { ...level, parent: levelIndices.get(article?.meta.karte?.id) ?? sheet.parent };
+  });
+  for (const [index, level] of levels.entries()) {
+    const seen = new Set([index]);
+    for (let parent = level.parent; parent !== undefined; parent = levels[parent].parent) {
+      if (seen.has(parent)) {
+        level.parent = 0;
+        break;
+      }
+      seen.add(parent);
+    }
+  }
+  const levelHref = (index) => '#atlas/' + levels[index].id + (index > 1 ? '/karte' : '');
+  const world = readMapSvg(path.join(designAssets, 'delkareth.svg'));
+  // Apply the Chronikband palette without importing the prototype's global :root rules.
+  const worldPaths = world.contents.replace(/<style\b[^>]*>[\s\S]*?<\/style>/, '');
+  const entryTargets = new Map();
+  const drillTargets = Object.create(null);
+  const routes = {};
+  for (const [index, { id }] of levels.entries()) {
+    routes[levelHref(index).slice(7)] = { level: index, file: ids.get(id)?.file, overview: true };
+  }
+  const worldFile = ids.get('delkareth').file;
+  entryTargets.set(worldFile, '#atlas/delkareth/eintrag');
+  routes['delkareth/eintrag'] = { level: 0, file: worldFile };
+  const sheets = levels.map((level, index) => {
+    const visible = new Map([...ids].filter(([, { meta }]) => meta.karte?.id === level.id &&
+      (meta.karte.sichtbar_auf ?? [level.visibility]).includes(level.visibility)));
+    const areas = [];
+    const pins = [...visible.values()].map(({ id, file, title, type, meta }) => {
+      const { x, y, flaeche, beschriftung_mobil: mobileLabel } = meta.karte;
+      const layer = type === 'person' || type === 'ereignis' ? type : 'ort';
+      const drill = levels.findIndex((candidate) => candidate.id === id && candidate.parent === index);
+      const realm = index === 0 && type === 'gebiet';
+      const symbol = realm ? '' : flaeche ? '▲' : ({ ort: '◆', person: '●', ereignis: '✧' })[layer];
+      if (flaeche) {
+        const { x, y, breite, hoehe } = flaeche;
+        areas.push('<div class="map-area forest-area" data-map-layer="' + layer +
+          '" style="left:' + x + '%;top:' + y + '%;width:' + breite + '%;height:' + hoehe + '%" aria-hidden="true"></div>');
+      }
+      if (drill >= 0) drillTargets[id] = levelHref(drill);
+      const href = entryHref(id);
+      entryTargets.set(file, href);
+      routes[href.slice(7)] = { level: index, file, selected: id };
+      return '<a class="pin' + (realm ? ' realm' : '') + (realm && drill >= 0 ? ' main-realm' : '') +
+        (flaeche ? ' area-pin' : '') + '" data-place="' + id + '" data-map-layer="' + layer + '" href="' + href + '"' +
+        (mobileLabel ? ' data-mobile-label="' + mobileLabel + '"' : '') +
+        (id === 'tannwacht' ? ' id="atlas-marker"' : '') +
+        (drill >= 0 ? ' data-drill="' + levelHref(drill) + '"' : '') +
+        ' aria-label="' + escape(title) + '" style="--x:' + x + '%;--y:' + y + '%">' +
+        (symbol ? '<span class="symbol" aria-hidden="true">' + symbol + '</span>' : '') + escape(title) + '</a>';
+    });
+    const base = level.visibility === 'detail'
+      ? readMapSvg(path.join(designAssets, level.id + '.svg'))
+      : { viewBox: level.crop ?? world.viewBox, contents: '<use href="#atlas-world-geometry"/>' };
+    const [, , width, height] = base.viewBox.trim().split(/\s+/).map(Number);
+    const geography = '<svg class="map-geography" viewBox="' + base.viewBox + '" aria-hidden="true">' + base.contents + '</svg>';
+    return '<div class="sheet" data-sheet="' + index + '" style="--sheet-ratio:' + (width / height) + '" hidden>' +
+      geography + '<div class="gridlines" aria-hidden="true"></div>' + areas.join('') + renderConnections(visible, escape) + pins.join('') + '</div>';
+  });
+
+  return {
+    entryTargets, routes, drillTargets,
+    levels: levels.map((level, index) => ({ ...level, href: levelHref(index) })),
+    worldHref: levelHref(0),
+    map: `<div class="map" id="atlas-map" role="group" aria-label="Karte von Delkareth">
+      <svg class="map-definitions" width="0" height="0" aria-hidden="true"><defs>
+        <g id="atlas-world-geometry">${worldPaths}</g>
+      </defs></svg>
+      <div class="map-viewport">${sheets.join('')}</div>
+      <div class="frame" aria-hidden="true"></div>
+      <div class="compass" aria-hidden="true">N<span>✧</span></div>
+      <div class="map-filters" role="group" aria-label="Kartenfilter">
+        <label><input type="checkbox" value="ort" checked> Orte</label>
+        <label><input type="checkbox" value="person" checked> Personen</label>
+        <label><input type="checkbox" value="ereignis" checked> Ereignisse</label>
+        <label><input type="checkbox" value="verbindung" checked> Verbindungen</label>
+      </div>
+      <div class="map-tools">
+        <div class="zoom-buttons" aria-label="Kartenmassstab">
+          <button type="button" id="zoom-out" aria-label="Herauszoomen">−</button>
+          <button type="button" id="zoom-in" aria-label="Hineinzoomen">+</button>
+        </div>
+        <span class="scale" id="map-scale"></span>
+      </div>
+    </div>`,
+  };
+}
+
+module.exports = { createAtlas, designAssets, mapLevels, markerTypes, coordinate };

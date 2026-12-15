@@ -1,0 +1,296 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { createAtlas, designAssets, markerTypes } = require('./wiki-atlas.cjs');
+
+const escape = (value) => String(value).replace(/[&<>"']/g, (character) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+const wikiLinkAttributes = (file) => ' data-wiki-file="' + escape(file) + '"';
+
+const imageTypes = new Map([
+  ['.jpeg', 'image/jpeg'], ['.jpg', 'image/jpeg'], ['.png', 'image/png'], ['.webp', 'image/webp'],
+]);
+
+function wikiImage(root, article, destination) {
+  if (!destination || /^(?:[\w+.-]+:|[\\/#])/.test(destination)) return null;
+  const name = decodeURIComponent(destination.split(/[?#]/)[0].replace(/\\(.)/g, '$1'));
+  const type = imageTypes.get(path.extname(name).toLowerCase());
+  if (!type) return null;
+  const candidate = path.resolve(root, path.dirname(article), name);
+  if (!candidate.startsWith(root + path.sep) || !fs.existsSync(candidate)) return null;
+  const file = fs.realpathSync(candidate);
+  if (!file.startsWith(root + path.sep) || !fs.statSync(file).isFile()) return null;
+  return 'data:' + type + ';base64,' + fs.readFileSync(file).toString('base64');
+}
+
+function renderBody(article, { inlineToken, localTarget, articleUrl, localImage }, lead = false) {
+  const formatText = (value) => escape(value)
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  function inline(value) {
+    let result = '';
+    let cursor = 0;
+    for (const match of value.matchAll(inlineToken)) {
+      result += formatText(value.slice(cursor, match.index));
+      const destination = match[1] ?? match[2];
+      const file = destination && localTarget(article.file, destination);
+      const url = file ? articleUrl(file) : destination && /^https?:\/\//i.test(destination) ? destination : null;
+      const attributes = file ? wikiLinkAttributes(file) : '';
+      const isImage = match[0].startsWith('![');
+      const image = isImage && !url && localImage(article.file, destination);
+      if (image) {
+        const alt = match[0].slice(2, match[0].indexOf(']('));
+        result += '<img src="' + escape(image) + '" alt="' + escape(alt) + '">';
+      } else if (url && !isImage) {
+        const label = match[0].slice(1, match[0].indexOf(']('));
+        result += '<a href="' + escape(url) + '"' + attributes + '>' +
+          formatText(label) + '</a>';
+      } else if (url) {
+        result += '<a href="' + escape(url) + '"' + attributes + '>' +
+          escape(match[0].slice(2, match[0].indexOf('](')) || 'Bild öffnen') + '</a>';
+      } else if (match[0].startsWith('`')) {
+        result += '<code>' + escape(match[0].replace(/^`+|`+$/g, '')) + '</code>';
+      } else {
+        result += formatText(match[0]);
+      }
+      cursor = match.index + match[0].length;
+    }
+    return result + formatText(value.slice(cursor));
+  }
+  const body = article.body.replace(/^\s*# .*(?:\r?\n|$)/, '');
+  if (lead) {
+    const firstLine = body.trim().split(/\r?\n/, 1)[0];
+    return firstLine ? '<p>' + inline(firstLine) + '</p>' : '';
+  }
+  return body.trim().split(/\r?\n\s*\r?\n/).filter(Boolean).map((block) => {
+    const lines = block.split(/\r?\n/);
+    if (lines.every((line) => /^[-*]\s/.test(line))) {
+      return '<ul>' + lines.map((line) => '<li>' + inline(line.slice(2)) + '</li>').join('') + '</ul>';
+    }
+    if (lines.every((line) => line.startsWith('|'))) {
+      const rows = lines.map((line) => line.slice(1, -1).split('|').map((cell) => cell.trim()));
+      const cells = (row, tag) => row.map((cell) => '<' + tag + '>' + inline(cell) + '</' + tag + '>').join('');
+      return '<table><thead><tr>' + cells(rows[0], 'th') + '</tr></thead><tbody>' +
+        rows.slice(2).map((row) => '<tr>' + cells(row, 'td') + '</tr>').join('') + '</tbody></table>';
+    }
+    const heading = /^(#{2,6})\s+(.+)$/.exec(block);
+    if (heading) {
+      const level = heading[1].length;
+      return '<h' + level + '>' + inline(heading[2]) + '</h' + level + '>';
+    }
+    if (/^(`{3,}|~{3,})/.test(lines[0])) return '<pre>' + escape(lines.slice(1, -1).join('\n')) + '</pre>';
+    if (lines.every((line) => line.startsWith('>'))) {
+      return '<blockquote>' + lines.map((line) => inline(line.slice(1).trimStart())).join('<br>') + '</blockquote>';
+    }
+    return '<p>' + lines.map(inline).join('<br>') + '</p>';
+  }).join('\n');
+}
+
+function renderPreview(articles, ids, links, helpers, suggestions = []) {
+  const { articleUrl, isReferenceEntry, editorial = true } = helpers;
+  const wikiRoot = fs.realpathSync(helpers.wikiRoot);
+  const bodyHelpers = { ...helpers, localImage: (file, destination) => wikiImage(wikiRoot, file, destination) };
+  const atlas = createAtlas(ids, escape);
+  const sessions = [...articles.values()].filter(({ session }) => session !== null)
+    .sort((a, b) => a.session - b.session);
+  const register = [...ids.values()].filter((article) => article.type !== 'session' && isReferenceEntry(article))
+    .sort((a, b) => a.title.localeCompare(b.title, 'de'));
+  const chapterLabel = (article) => 'Session ' + article.session + ' · ' + article.title;
+  const readingLink = ({ file, title }, label = title, attributes = '') =>
+    '<a href="' + escape(articleUrl(file)) + '"' + attributes + '>' + escape(label) + '</a>';
+  const link = (article, label, attributes = '') =>
+    readingLink(article, label, attributes + wikiLinkAttributes(article.file));
+  const section = (title, items, chapterOnly = false) => items.length ? '<section class="register-block' +
+    (chapterOnly ? ' chapter-only' : '') + '"><h2 class="small-title">' +
+    title + '</h2><ul>' + items.map((item) => '<li>' + item + '</li>').join('') + '</ul></section>' : '';
+  const backlinks = new Map();
+  const relations = new Map();
+  const pending = new Map();
+  function add(map, file, item) {
+    if (!map.has(file)) map.set(file, []);
+    map.get(file).push(item);
+  }
+  for (const [file, targets] of links) for (const target of new Set(targets)) add(backlinks, target, articles.get(file));
+  for (const source of ids.values()) {
+    const parent = ids.get(source.meta.uebergeordnet);
+    if (parent) {
+      add(relations, source.file, 'Übergeordnet · ' + link(parent));
+      add(relations, parent.file, 'Enthält · ' + link(source));
+    }
+    for (const relation of source.meta.beziehungen ?? []) {
+      const target = ids.get(relation.ziel);
+      const evidence = relation.quelle ? ' · ' + link(ids.get(relation.quelle), 'Quelle') : '';
+      add(relations, source.file, escape(relation.bezeichnung) + ' · ' + link(target) + evidence);
+      if (relation.umgekehrt) add(relations, target.file, escape(relation.umgekehrt) + ' · ' + link(source) + evidence);
+    }
+  }
+  for (const item of suggestions) add(pending, item.file,
+    '<strong>' + escape(item.label) + '</strong> · ' + escape(item.status === 'rueckfrage' ? 'Rückfrage' : item.confirmation) +
+    ' · ' + item.targets.map((id) => link(ids.get(id))).join(', ') + '<br><small>' + escape(item.context) + '</small>');
+
+  const captions = {
+    gebiet: 'Reich', ort: 'Schauplatz', person: 'Person', organisation: 'Organisation',
+    ereignis: 'Ereignis', gegenstand: 'Gegenstand', kreatur: 'Kreatur',
+    uebersicht: 'Übersicht', karte: 'Karte', artikel: 'Wiki',
+  };
+  const subtypeCaptions = { dorf: 'Dorf', wald: 'Wald', kontinent: 'Kontinent', spielercharakter: 'Spielercharakter' };
+  const dateFormat = new Intl.DateTimeFormat('de-CH', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+  });
+  const chapterPlaces = {};
+  for (const session of sessions) {
+    for (const id of session.meta.schauplaetze ?? []) {
+      const { file, title } = ids.get(id);
+      const href = atlas?.entryTargets.get(file);
+      if (href) {
+        chapterPlaces[session.file] = { title, href };
+        break;
+      }
+    }
+  }
+  const pages = [...articles.values()].map((article) => {
+    const incoming = backlinks.get(article.file) ?? [];
+    const chapterLinks = incoming.filter(({ session }) => session !== null).sort((a, b) => a.session - b.session);
+    const otherLinks = incoming.filter(({ session }) => session === null);
+    const index = sessions.indexOf(article);
+    const parent = ids.get(article.meta.uebergeordnet)?.title;
+    const { untertyp, spieldatum, portraet, hauptartikel, tags = [], schauplaetze = [], quellen = [] } = article.meta;
+    const type = Object.hasOwn(subtypeCaptions, untertyp) ? subtypeCaptions[untertyp] : captions[article.type];
+    const date = spieldatum && dateFormat.format(new Date(spieldatum + 'T00:00:00Z'));
+    const caption = index < 0 ? [type, parent].filter(Boolean).join(' · ') :
+      'Session ' + article.session;
+    const portrait = portraet && bodyHelpers.localImage(article.file, portraet);
+    const places = schauplaetze.map((id) => ids.get(id).title);
+    const place = chapterPlaces[article.file];
+    const placeLink = place ? '<a class="paper-link" href="' + escape(place.href) + '">' +
+      escape(place.title) + ' im Atlas ↗</a>' : '';
+    const people = index < 0 ? [] : [...new Set(links.get(article.file))].map((file) => articles.get(file))
+      .filter((target) => target?.type === 'person');
+    const mainArticle = ids.get(hauptartikel);
+    const details = !(portrait || tags.length || date || mainArticle || places.length || people.length) ? '' :
+      '<section class="chapter-only article-details" aria-label="Eintragsinfos">' +
+      (index >= 0 ? '<h2 class="entry-details-title">Zur Session</h2>' : '') +
+      (portrait ? '<img src="' + escape(portrait) + '" alt="' + escape('Porträt von ' + article.title) + '">' : '') +
+      (tags.length ? '<div class="entry-fact"><h3 class="small-title">Tags</h3><p>' +
+        tags.map(escape).join(' · ') + '</p></div>' : '') +
+      (date ? '<div class="entry-fact"><h3 class="small-title">Spieldatum</h3><p>' + escape(date) + '</p></div>' : '') +
+      (mainArticle ? '<div class="entry-fact"><h3 class="small-title">Hauptartikel</h3><p>' + link(mainArticle) + '</p></div>' : '') +
+      (places.length ? '<div class="entry-fact"><h3 class="small-title">' +
+        (places.length === 1 ? 'Schauplatz' : 'Schauplätze') + '</h3><p>' + escape(places.join(' · ')) + '</p></div>' : '') +
+      (placeLink ? '<div class="article-actions chapter-place">' + placeLink + '</div>' : '') +
+      section('Personen', people.map((person) => link(person))) + '</section>';
+    const pager = index < 0 ? '' : '<nav class="chapter-nav" aria-label="Kapitel wechseln">' +
+      (index > 0 ? readingLink(sessions[index - 1], '← Voriges Kapitel') : '<button type="button" disabled>← Voriges Kapitel</button>') +
+      (index < sessions.length - 1 ? readingLink(sessions[index + 1], 'Nächstes Kapitel →') : '<button type="button" disabled>Nächstes Kapitel →</button>') + '</nav>';
+    const drill = atlas?.drillTargets[article.id];
+    const atlasTarget = atlas?.entryTargets.get(article.file);
+    const { karte } = article.meta;
+    const coordinates = karte ? { id: karte.id, x: karte.x, y: karte.y } : null;
+    const position = editorial && atlas && markerTypes.has(article.type)
+      ? '<button type="button" class="paper-link" data-edit-position="' + escape(article.id) +
+        '" data-position="' + escape(JSON.stringify(coordinates)) +
+        '" aria-controls="position-editor" aria-expanded="false">Kartenposition wählen</button>' : '';
+    const registerActions = (drill ? '<a class="paper-link article-open" href="' + escape(drill) +
+      '">Hineinzoomen</a>' : '') +
+      (atlasTarget ? '<a class="paper-link article-open" href="' + escape(articleUrl(article.file)) +
+        '">Ganzer Artikel</a>' : '') + position;
+    const registerLead = '<div class="register-only">' + renderBody(article, bodyHelpers, true) +
+      (registerActions ? '<div class="article-actions">' + registerActions + '</div>' : '') + '</div>';
+    const atlasAction = atlasTarget ? '<div class="chapter-only article-actions">' +
+      '<a class="paper-link" href="' + escape(atlasTarget) + '">' +
+      escape(article.title) + ' im Atlas</a></div>' : '';
+    return '<article id="' + escape(article.file) + '" hidden><div class="reading-main"><div class="small-title">' + escape(caption) +
+      '</div><h1 tabindex="-1">' + escape(article.title) + '</h1>' +
+      registerLead + '<div class="prose">' + renderBody(article, bodyHelpers) + '</div>' + pager +
+      '</div><div class="entry-details">' + details + atlasAction +
+      section('Quellen', quellen.map(({ ziel, text }) => ziel ? link(ids.get(ziel), text) : escape(text)), true) +
+      section('Linkprüfung', pending.get(article.file) ?? []) +
+      section('Beziehungen', relations.get(article.file) ?? []) +
+      section('Erwähnt in der Chronik', chapterLinks.map((source) =>
+        readingLink(source, chapterLabel(source) + ' · In der Chronik'))) +
+      section('Weitere Rückverweise', otherLinks.map((source) => link(source)), true) + '</div></article>';
+  }).join('\n');
+
+  const fallback = sessions[0]?.file ?? ids.get('wiki-index')?.file ?? articles.keys().next().value;
+  const model = JSON.stringify({
+    home: atlas ? atlas.worldHref.slice(1) : fallback, fallback,
+    routes: atlas?.routes ?? {}, levels: atlas?.levels ?? [], drill: atlas?.drillTargets ?? {},
+    atlasTargets: atlas ? Object.fromEntries(atlas.entryTargets) : {},
+    chapterPlaces,
+  }).replaceAll('<', '\\u003c');
+  const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+  const contents = sessions.map((article) => '<li><a data-toc-file="' + escape(article.file) +
+    '" data-chapter-label="' + escape(chapterLabel(article)) +
+    '" href="' + escape(articleUrl(article.file)) + '"><span class="roman" aria-hidden="true">' +
+    (romans[article.session - 1] ?? article.session) + '</span>' + escape(article.title) + '</a></li>').join('');
+  const stylesheet = fs.readFileSync(path.join(designAssets, 'chronikband.css'), 'utf8');
+  const client = fs.readFileSync(path.join(__dirname, 'wiki-preview-client.js'), 'utf8');
+  return `<!doctype html>
+<html lang="de-CH">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delkareth · Chronikband</title>
+<style>${stylesheet}</style>
+<div id="delkareth-chronikband">
+  <header class="mast">
+    <nav class="trail" aria-label="Kartenpfad" hidden></nav>
+    <div id="chronicle-search" class="search" role="search" aria-label="Chronik" hidden>
+      <input id="chapter-search" type="search" aria-label="Chronik durchsuchen" placeholder="Kapitel suchen …" autocomplete="off" aria-controls="chapter-search-results">
+      <span id="chapter-search-status" role="status"></span>
+      <div id="chapter-search-results" class="search-results" hidden>
+        <p hidden>Keine Kapitel gefunden</p>
+        <ul aria-label="Gefundene Kapitel"></ul>
+      </div>
+    </div>
+    <nav class="app-nav" aria-label="Hauptnavigation">
+      ${atlas ? '<a id="nav-atlas" href="#atlas">Atlas</a>' : ''}
+      <a id="nav-chronik" href="${escape(articleUrl(fallback))}">Chronik</a>
+      <button type="button" id="toggle-register" class="sidebar-button" aria-controls="atlas-register" aria-expanded="false" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>Register
+      </button>
+    </nav>
+  </header>
+  <main>
+    <section class="atlas" id="atlas" aria-label="Atlas" hidden>
+      ${atlas?.map ?? ''}
+      <aside class="register" id="atlas-register" aria-label="Atlasregister" hidden>
+        <div class="register-head"><span class="small-title">Register</span><button type="button" id="close-register">Schliessen</button></div>
+        <div class="search"><input id="search" type="search" aria-label="Eintrag suchen" placeholder="Namen suchen …" autocomplete="off">
+          <ul class="search-results" aria-label="Suchergebnisse" hidden>${register.map((article) =>
+            '<li data-search="' + escape([article.title, ...(article.meta.aliase ?? [])].join(' ').toLocaleLowerCase('de')) + '">' +
+            link(article, article.title, ' class="paper-link"') + '</li>').join('')}</ul>
+        </div>
+        ${editorial ? `<section id="position-editor" aria-labelledby="position-heading" hidden>
+          <h2 id="position-heading" tabindex="-1">Kartenposition</h2>
+          <p id="position-sheet"></p>
+          <p>Wähle einen Punkt auf der Karte oder gib die Koordinaten ein.</p>
+          <div class="position-coordinates">
+            <label>X <input type="number" id="position-x" min="0" max="100" step="any"></label>
+            <label>Y <input type="number" id="position-y" min="0" max="100" step="any"></label>
+          </div>
+          <label for="position-command">Befehl zum Speichern im Projektordner</label>
+          <input id="position-command" type="text" readonly>
+          <button type="button" id="copy-position" class="paper-link" disabled>Befehl kopieren</button>
+          <button type="button" id="cancel-position" class="paper-link">Schliessen</button>
+          <p id="position-status" role="status"></p>
+        </section>` : ''}
+        <div class="entry-copy"></div>
+      </aside>
+    </section>
+    <section class="chronicle" id="chapter" aria-label="Chronik" hidden>
+      <nav class="contents" aria-label="Inhaltsverzeichnis">
+        <h2 class="entry-details-title">Kapitel</h2>
+        <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapter-list">Inhaltsverzeichnis <span aria-hidden="true">⌄</span></button>
+        <ol id="chapter-list">${contents}</ol>
+        <div class="chapter-map" hidden><a href="${escape(atlas?.worldHref ?? '#index.md')}">Im Atlas öffnen</a></div>
+      </nav>
+      <div class="chapter"><div class="chapter-copy"></div></div>
+    </section>
+    <div id="pages" hidden>${pages}</div>
+  </main>
+</div>
+<script type="application/json" id="preview-model">${model}</script>
+<script>${client}</script>
+</html>`;
+}
+
+module.exports = { renderPreview };

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 420">
+  <defs>
+    <pattern id="fichtenwall-trees" width="54" height="50" patternUnits="userSpaceOnUse">
+      <path d="M12 4 4 20h16Zm25 18-10 18h20Z" fill="#415f51" fill-opacity=".65"/>
+      <path d="M12 20v6m25 14v5" stroke="#415f51" stroke-width="1.8" opacity=".7"/>
+    </pattern>
+  </defs>
+  <path d="M0 0h660v420H0Z" fill="#8a9b7d"/>
+  <path d="M0 0h660v139c-90-40-129 15-209 8-88-8-149-39-217 8s-93 18-149 6S13 158 0 165Z
+           M0 268c56 24 108 19 160 38s87 54 164 25c87-33 147-19 196-50s92-24 140-25v164H0Z" fill="#728a70"/>
+  <path d="M0 0h660v139c-90-40-129 15-209 8-88-8-149-39-217 8s-93 18-149 6S13 158 0 165Z
+           M0 268c56 24 108 19 160 38s87 54 164 25c87-33 147-19 196-50s92-24 140-25v164H0Z" fill="url(#fichtenwall-trees)"/>
+  <path d="M461-8c-49 61-18 89 49 126s27 86 59 126 35 99 57 184" fill="none" stroke="#587d77" stroke-width="13"/>
+  <path d="M461-8c-49 61-18 89 49 126s27 86 59 126 35 99 57 184" fill="none" stroke="#7fa29a" stroke-width="7"/>
+  <path d="M-8 343c74-34 107-76 171-75s82-33 123-59c51-31 98-54 101-101s-29-68-31-115" fill="none" stroke="#5e735d" stroke-width="13"/>
+  <path d="M-8 343c74-34 107-76 171-75s82-33 123-59c51-31 98-54 101-101s-29-68-31-115" fill="none" stroke="#c7b992" stroke-width="7"/>
+  <g fill="#9ba18a" stroke="#4b6256" stroke-width="2">
+    <path d="m211 242 3-11 7-4 6 4-2 12-10 3Z"/>
+    <path d="m224 265 4-10 7-3 6 4-3 10-10 3Z"/>
+  </g>
+</svg>
