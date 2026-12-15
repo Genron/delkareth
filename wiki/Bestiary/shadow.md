@@ -1,7 +1,6 @@
 ---
 id: shadow
 typ: kreatur
-freigabe: oeffentlich
 ---
 # Shadow
 

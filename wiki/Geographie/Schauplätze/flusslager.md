@@ -8,7 +8,6 @@ quellen:
     text: Session 3 – Der Gesang des Hirsches
   - ziel: schwarze-faden
     text: Hauptartikel «Schwarze Fäden»
-freigabe: oeffentlich
 ---
 # Flusslager im Fichtenwall
 

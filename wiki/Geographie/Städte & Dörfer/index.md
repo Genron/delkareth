@@ -1,7 +1,6 @@
 ---
 id: index-geographie-staedte-doerfer
 typ: uebersicht
-freigabe: oeffentlich
 ---
 # Städte & Dörfer
 

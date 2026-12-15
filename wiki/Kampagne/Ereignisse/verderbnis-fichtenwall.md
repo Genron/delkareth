@@ -12,7 +12,6 @@ quellen:
     text: Session 3 – Der Gesang des Hirsches
   - ziel: session-4
     text: Session 4 – Die Narbe der Ältesten
-freigabe: oeffentlich
 ---
 # Verderbnis im Fichtenwall
 

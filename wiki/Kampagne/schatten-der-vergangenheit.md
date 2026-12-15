@@ -1,7 +1,6 @@
 ---
 id: schatten-der-vergangenheit
 typ: artikel
-freigabe: oeffentlich
 ---
 # Schatten der Vergangenheit
 

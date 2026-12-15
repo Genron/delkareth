@@ -1,7 +1,6 @@
 ---
 id: tannwacht
 typ: ort
-freigabe: oeffentlich
 untertyp: dorf
 uebergeordnet: valryndor
 aliase:

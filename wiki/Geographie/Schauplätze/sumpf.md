@@ -4,7 +4,6 @@ typ: ort
 quellen:
   - ziel: session-3
     text: Session 3 – Der Gesang des Hirsches
-freigabe: oeffentlich
 ---
 # Sumpf im Fichtenwall
 

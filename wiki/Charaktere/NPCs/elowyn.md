@@ -5,7 +5,6 @@ aliase:
   - Elowyn
   - die Älteste
   - der Geist des Waldes
-freigabe: oeffentlich
 quellen:
   - ziel: session-4
     text: Session 4 – Die Narbe der Ältesten

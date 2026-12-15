@@ -4,7 +4,6 @@ typ: gegenstand
 quellen:
   - ziel: schwarze-faden
     text: Hauptartikel «Schwarze Fäden»
-freigabe: oeffentlich
 ---
 # Goodberries
 

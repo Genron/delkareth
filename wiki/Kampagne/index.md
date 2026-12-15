@@ -1,7 +1,6 @@
 ---
 id: index-kampagne
 typ: uebersicht
-freigabe: oeffentlich
 ---
 # Kampagne
 

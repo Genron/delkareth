@@ -1,7 +1,6 @@
 ---
 id: index-gegenstaende
 typ: uebersicht
-freigabe: oeffentlich
 ---
 # Gegenstände
 

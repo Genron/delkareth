@@ -1,7 +1,6 @@
 ---
 id: wiki-index
 typ: uebersicht
-freigabe: oeffentlich
 ---
 # Delkareth
 

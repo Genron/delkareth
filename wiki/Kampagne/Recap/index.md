@@ -1,7 +1,6 @@
 ---
 id: index-kampagne-recap
 typ: uebersicht
-freigabe: oeffentlich
 ---
 # Recap
 

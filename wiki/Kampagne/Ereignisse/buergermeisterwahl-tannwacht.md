@@ -4,7 +4,6 @@ typ: ereignis
 quellen:
   - ziel: session-4
     text: Session 4 – Die Narbe der Ältesten
-freigabe: oeffentlich
 ---
 # Bürgermeisterwahl in Tannwacht
 

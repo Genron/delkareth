@@ -5,7 +5,6 @@ sessionnummer: 4
 spieldatum: 2026-12-10
 schauplaetze:
   - fichtenwall
-freigabe: oeffentlich
 ---
 # Die Narbe der Ältesten
 

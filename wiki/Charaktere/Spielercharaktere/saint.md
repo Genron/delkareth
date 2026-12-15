@@ -6,7 +6,6 @@ portraet: bilder/saint.png
 tags:
   - Halbelf
   - Rogue / Swashbuckler
-freigabe: oeffentlich
 ---
 # Saint
 

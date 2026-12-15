@@ -95,24 +95,27 @@ test('Hauptartikel und Quellen im YAML erzeugen Links und Rückverweise', (t) =>
   assert.match(fixture.fail('check').stderr.toString(), /quellen\.ziel verweist auf eine unbekannte ID \(fehlt\)/);
 });
 
-test('Der öffentliche Export enthält nur freigegebene Artikel und lehnt Links auf Entwürfe ab', (t) => {
+test('Der öffentliche Export enthält alle Wiki-Artikel und prüft ihre Links', (t) => {
   const fixture = sandbox(t);
   const write = (file, content) => fs.writeFileSync(path.join(fixture.wiki, file), content);
-  const publicArticle = '---\nid: lesefassung\ntyp: artikel\nfreigabe: oeffentlich\n---\n# Freigegebener Titel\n';
-  write('lesefassung.md', publicArticle);
-  write('intern.md', '---\nid: intern\ntyp: artikel\n---\n# Interner Titel\n\nInterner Absatz\n');
+  const article = '---\nid: fluss\ntyp: ort\n---\n# Am Fluss\n';
+  write('fluss.md', article + '\n[Die alte Brücke](bruecke.md)\n');
+  write('bruecke.md', '---\nid: bruecke\ntyp: ort\n---\n# Die Brücke\n');
   fixture.run('export');
   const output = path.join(fixture.directory, '.delkareth', 'pages', 'index.html');
   const published = fs.readFileSync(output, 'utf8');
   const { window } = new JSDOM(published);
   t.after(() => window.close());
-  assert.deepEqual([...window.document.querySelectorAll('#pages article')].map(({ id }) => id), ['lesefassung.md']);
-  assert.doesNotMatch(published, /Interner Titel|Interner Absatz|intern\.md|id="position-editor"/);
+  const { document } = window;
+  assert.deepEqual([...document.querySelectorAll('#pages article')].map(({ id }) => id), ['bruecke.md', 'fluss.md']);
+  assert.equal(document.getElementById('fluss.md').querySelector('.prose a[href="#bruecke.md"]').textContent,
+    'Die alte Brücke');
+  assert.equal(document.getElementById('position-editor'), null);
 
-  write('lesefassung.md', publicArticle + '\n[Interner Linktext](intern.md)\n');
+  write('fluss.md', article + '\n[Die alte Brücke](fehlt.md)\n');
   const result = fixture.fail('export');
   assert.equal(result.status, 1);
-  assert.match(result.stderr.toString(), /Öffentlichen Export prüfen[\s\S]*lesefassung\.md[^\n]*intern\.md/);
+  assert.match(result.stderr.toString(), /fluss\.md[^\n]*fehlt\.md/);
   assert.equal(fs.readFileSync(output, 'utf8'), published);
 });
 
@@ -153,7 +156,6 @@ test('Session 4 erzeugt Einträge und Links und kann gefahrlos erneut verarbeite
   assert.ok(fixture.read(sessionFile).includes('[Bogen der Ältesten](../../Gegenst%C3%A4nde/bogen-der-aeltesten.md)'));
   assert.ok(fixture.read(sessionFile).includes('[Jasper](../../Charaktere/NPCs/jasper.md)'));
   assert.ok(fixture.read(sessionFile).includes('[Aurin](../../Charaktere/Spielercharaktere/vyranrakis-aurin.md)'));
-  for (const file of [sessionFile, bowFile, jasperFile]) assert.match(fixture.read(file), /^---\r?\n[\s\S]+?freigabe: entwurf/);
   const after = fixture.read(sessionFile);
   assert.deepEqual(JSON.parse(fixture.run('apply', ...drafts, '--accept-all')).geschrieben, []);
   assert.deepEqual(JSON.parse(fixture.run('apply', ...drafts)).geschrieben, []);

@@ -4,7 +4,6 @@ typ: gegenstand
 quellen:
   - ziel: session-4
     text: Session 4 – Die Narbe der Ältesten
-freigabe: oeffentlich
 ---
 # Kristall aus dem Baum der Ältesten
 

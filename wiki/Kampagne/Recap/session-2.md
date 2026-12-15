@@ -6,7 +6,6 @@ spieldatum: 2026-08-13
 schauplaetze:
   - fichtenwall
 hauptartikel: schwarze-faden
-freigabe: oeffentlich
 ---
 # Schwarze Fäden
 

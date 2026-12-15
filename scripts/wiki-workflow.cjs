@@ -63,7 +63,6 @@ function readArticle(raw, file) {
     file, raw, start: raw.length - body.length, body, title, meta,
     id: meta.id, type: meta.typ,
     session: meta.typ === 'session' ? meta.sessionnummer : null,
-    release: meta.freigabe ?? 'entwurf',
   };
 }
 
@@ -247,7 +246,6 @@ function validate(articles, ids) {
     } else if (meta.sessionnummer !== undefined) {
       error('sessionnummer ist für typ: session vorgesehen.');
     }
-    if (!['entwurf', 'oeffentlich'].includes(article.release)) error('Ungültige Freigabe.');
     if (meta.portraet !== undefined && !text(meta.portraet)) error('portraet braucht einen relativen Bildpfad.');
     if (meta.tags !== undefined && (!Array.isArray(meta.tags) || !meta.tags.every(text))) {
       error('tags braucht eine Liste mit Stichwörtern als Text.');
@@ -342,11 +340,7 @@ function prepare(before, draftPaths) {
         normalize(article.title) === normalize(draft.title))) {
       throw new Error(source + ' hat denselben Namen wie ein vorhandener Eintrag. Verwende dessen ID.');
     }
-    const release = previous?.release ?? 'entwurf';
-    if (meta.freigabe !== undefined && meta.freigabe !== release) {
-      throw new Error(source + ' · Freigaben werden separat in der Wiki-Datei bearbeitet.');
-    }
-    const header = yaml.safeDump({ ...previous?.meta, ...meta, id, freigabe: release }, {
+    const header = yaml.safeDump({ ...previous?.meta, ...meta, id }, {
       schema: yaml.JSON_SCHEMA, lineWidth: -1, noRefs: true,
     });
     const newline = (previous?.raw ?? draft.raw).includes('\r\n') ? '\r\n' : '\n';
@@ -471,7 +465,7 @@ function saveMapPosition(root, articles, options) {
     ...current, id: level.id, x: Number(options.x), y: Number(options.y),
     sichtbar_auf: [level.visibility],
   };
-  const meta = { id: article.id, typ: article.type, freigabe: article.release, ...article.meta, karte };
+  const meta = { id: article.id, typ: article.type, ...article.meta, karte };
   const header = yaml.safeDump(meta, { schema: yaml.JSON_SCHEMA, lineWidth: -1, noRefs: true });
   const newline = article.raw.includes('\r\n') ? '\r\n' : '\n';
   const raw = (article.raw.startsWith('\uFEFF') ? '\uFEFF' : '') +
@@ -519,20 +513,8 @@ function main() {
     }
     const { articles, drafts } = prepare(before, values.draft);
     const publishing = command === 'export';
-    if (publishing) {
-      for (const [file, article] of articles) {
-        if (article.release !== 'oeffentlich') articles.delete(file);
-      }
-      if (!articles.size) throw new Error('Der Export braucht mindestens einen freigegebenen Wiki-Artikel.');
-    }
     const ids = buildIndex(articles);
-    let links;
-    try {
-      links = validate(articles, ids);
-    } catch (error) {
-      if (!publishing) throw error;
-      throw new Error('Öffentlichen Export prüfen. Alle Verweise müssen in der Lesefassung auflösbar sein.\n' + error.message);
-    }
+    const links = validate(articles, ids);
     if (command === 'check') {
       console.log(JSON.stringify({ dateien: articles.size, eintraege: ids.size,
         links: [...links.values()].reduce((sum, outgoing) => sum + outgoing.length, 0) }, null, 2));

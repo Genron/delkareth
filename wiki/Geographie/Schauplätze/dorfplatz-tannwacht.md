@@ -6,7 +6,6 @@ quellen:
     text: Session 1 – Schatten der Vergangenheit
   - ziel: schatten-der-vergangenheit
     text: Hauptartikel «Schatten der Vergangenheit»
-freigabe: oeffentlich
 ---
 # Dorfplatz von Tannwacht
 

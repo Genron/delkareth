@@ -5,7 +5,6 @@ sessionnummer: 3
 spieldatum: 2026-10-29
 schauplaetze:
   - fichtenwall
-freigabe: oeffentlich
 ---
 # Der Gesang des Hirsches
 

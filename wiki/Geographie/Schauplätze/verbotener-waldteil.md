@@ -6,7 +6,6 @@ quellen:
     text: Session 2 – Schwarze Fäden
   - ziel: schwarze-faden
     text: Hauptartikel «Schwarze Fäden»
-freigabe: oeffentlich
 ---
 # Verbotener Teil des Fichtenwalls
 

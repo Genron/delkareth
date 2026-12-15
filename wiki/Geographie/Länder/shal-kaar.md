@@ -1,7 +1,6 @@
 ---
 id: shal-kaar
 typ: gebiet
-freigabe: oeffentlich
 uebergeordnet: delkareth
 karte:
   id: delkareth

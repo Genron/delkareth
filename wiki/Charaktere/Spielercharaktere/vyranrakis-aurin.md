@@ -9,7 +9,6 @@ tags:
 aliase:
   - Aurin
   - Vyranrakis
-freigabe: oeffentlich
 ---
 # Vyranrakis Aurin
 

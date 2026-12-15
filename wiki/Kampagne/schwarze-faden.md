@@ -1,7 +1,6 @@
 ---
 id: schwarze-faden
 typ: artikel
-freigabe: oeffentlich
 ---
 # Schwarze Fäden
 

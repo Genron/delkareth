@@ -1,7 +1,6 @@
 ---
 id: index-geographie-laender
 typ: uebersicht
-freigabe: oeffentlich
 ---
 # Länder
 

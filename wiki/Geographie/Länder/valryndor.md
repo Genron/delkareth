@@ -2,7 +2,6 @@
 id: valryndor
 typ: gebiet
 untertyp: koenigreich
-freigabe: oeffentlich
 uebergeordnet: delkareth
 karte:
   id: delkareth

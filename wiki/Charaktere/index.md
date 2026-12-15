@@ -1,7 +1,6 @@
 ---
 id: index-charaktere
 typ: uebersicht
-freigabe: oeffentlich
 ---
 # Charaktere
 

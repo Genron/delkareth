@@ -1,7 +1,6 @@
 ---
 id: session-1
 typ: session
-freigabe: oeffentlich
 sessionnummer: 1
 spieldatum: 2026-04-30
 schauplaetze:

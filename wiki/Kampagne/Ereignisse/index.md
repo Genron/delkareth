@@ -1,7 +1,6 @@
 ---
 id: index-kampagne-ereignisse
 typ: uebersicht
-freigabe: oeffentlich
 ---
 # Ereignisse
 

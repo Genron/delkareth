@@ -1,7 +1,6 @@
 ---
 id: index-charaktere-npcs
 typ: uebersicht
-freigabe: oeffentlich
 ---
 # NPCs
 

@@ -6,7 +6,6 @@ tags:
   - Zwerg
   - '40'
   - Söldner
-freigabe: oeffentlich
 ---
 # Lurama
 

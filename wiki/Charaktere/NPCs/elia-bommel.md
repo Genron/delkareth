@@ -5,7 +5,6 @@ tags:
   - NPC
   - Halbling
   - Dorfbewohner
-freigabe: oeffentlich
 ---
 # Elia Bommel
 

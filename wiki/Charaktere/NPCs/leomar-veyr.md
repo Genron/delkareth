@@ -6,7 +6,6 @@ tags:
   - Goblin
   - '50'
   - Händler
-freigabe: oeffentlich
 ---
 # Leomar Veyr
 

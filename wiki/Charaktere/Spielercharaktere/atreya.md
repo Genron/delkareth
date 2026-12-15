@@ -6,7 +6,6 @@ portraet: bilder/atreya.png
 tags:
   - Elf
   - Fighter / Battle Master
-freigabe: oeffentlich
 ---
 # Atreya
 

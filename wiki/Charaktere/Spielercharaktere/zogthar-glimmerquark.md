@@ -8,7 +8,6 @@ tags:
   - Sorcerer / Aberrant Mind
 aliase:
   - Zogthar
-freigabe: oeffentlich
 ---
 # Zogthar Glimmerquark
 

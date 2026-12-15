@@ -1,7 +1,6 @@
 ---
 id: index-organisationen
 typ: uebersicht
-freigabe: oeffentlich
 ---
 # Organisationen
 

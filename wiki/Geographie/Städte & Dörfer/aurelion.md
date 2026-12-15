@@ -1,7 +1,6 @@
 ---
 id: aurelion
 typ: ort
-freigabe: oeffentlich
 uebergeordnet: valryndor
 karte:
   id: valryndor

@@ -12,7 +12,6 @@ quellen:
     text: Session 4 – Die Narbe der Ältesten
 aliase:
   - Elch
-freigabe: oeffentlich
 ---
 # Brannoc
 

@@ -8,7 +8,6 @@ tags:
 aliase:
   - der Druide des Kults
   - Druiden des Kultes
-freigabe: oeffentlich
 ---
 # Vael Edrik
 

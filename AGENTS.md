@@ -8,7 +8,7 @@ Node.js erzeugt Atlas und Chronik aus `wiki/`. Die eigenständige HTML-Vorschau 
 - [x] **Node-Abhängigkeiten direkt deklarieren.** `js-yaml` gehört zum Generator und `jsdom` zu den Tests. Das npm-Lockfile und die lokalen Befehle in `README.md` sind aktualisiert.
 - [x] **React-Prototyp entfernen.** Die Prototypdateien, npm-Pakete, Skripte und Paketkonfiguration sind aus dem Arbeitsstand entfernt.
 - [x] **Eigenständigkeit mit frischer Installation prüfen.** `npm ci`, Wiki-Prüfung, alle zehn Tests und die Vorschau liefen in einem frischen Arbeitsverzeichnis erfolgreich. Der installierte Paketbaum ist frei von React, React DOM, D3 und `react-scripts`. In Edge wurden bei 1280 × 800 sowie bei 390 × 844 Pixeln mit Touch-Emulation alle vier Kartenblätter, Zoom, Marker, alle vier Filter und der Weg Session 1 → Tannwacht → Atlas → Hesta Rell → Session 1 geprüft. Die Prüfung verwendete die lokalen Ersatzschriften. Die Smartphone-Abnahme steht in Todo 9.
-- [x] **Pages-Umstellung separat freigeben.** Die Spielleitung hat die Veröffentlichung freigegeben. Der Pages-Workflow prüft und veröffentlicht den statischen Export aus `master`.
+- [x] **GitHub Pages einrichten.** Der Pages-Workflow prüft und veröffentlicht den statischen Export aus `master`.
 
 ## Auftrag und aktueller Stand
 
@@ -22,7 +22,7 @@ Die Spielleitung pflegt die D&D-Kampagne in Markdown, beispielsweise mit Obsidia
 - **Chronik als Buch.** Jede Session ist ein Kapitel. Ein Inhaltsverzeichnis, fortlaufender Text und Vor- und Zurückblättern ermöglichen das Lesen am Stück. Ein ausdrücklich als Atlaslink beschrifteter Verweis führt zur Karte. Ein Karteneintrag verweist auf die Kapitel, in denen er erscheint.
 - **Beziehungen im Kontext.** Ein gewählter Eintrag zeigt sein direktes Umfeld. Die Karte zeichnet nur Verbindungen mit einem geografischen Bezug. Beziehungen ohne sichtbaren Kartenpunkt bleiben im Eintrag zugänglich.
 - **Schreiben in Markdown.** Alle Orte, Gebiete und Personen, die in den Markdown-Dateien unter `wiki/` erwähnt werden, werden verlinkt. Vorhandene Links liefern Rückverweise. Die Spielleitung prüft Linkvorschläge in einer lokalen Vorschau und beantwortet Rückfragen zu neuen oder unklaren Einträgen.
-- **Öffentliche Lesefassung.** Die Spielleitung bearbeitet die Inhalte. Für die erste Lesefassung hat sie alle vorhandenen Kapitel, Artikel, Bilder und Karten freigegeben. Die Lesefassung wird auf GitHub Pages (`github.io`) veröffentlicht.
+- **Öffentliche Lesefassung.** GitHub Pages veröffentlicht das Chronikband aus allen Artikeln unter `wiki/`.
 
 ## Nutzung und Navigation
 
@@ -64,7 +64,7 @@ Die **geografische Hierarchie** steht jeweils im untergeordneten Artikel als `ue
 3. Die lokale Vorschau zeigt Linkvorschläge mit Kontext für unverlinkte Erwähnungen von Orten, Gebieten und Personen in den Markdown-Dateien unter `wiki/`. «Aurin» kann zu «Vyranrakis Aurin» führen. Die Spielleitung prüft Aliasse anhand der Fundstelle und des vorgeschlagenen Eintrags. Bei neuen oder unklaren Einträgen, etwa bei mehreren möglichen Linkzielen, fragt das Werkzeug bei der Spielleitung nach. Die Stelle bleibt bis zur Klärung offen.
 4. Die Spielleitung bestätigt einzelne Vorschläge. Pro Artikel wird das erste Vorkommen eines Linkziels verlinkt. Weitere Erwähnungen bleiben als Text stehen. Relative Markdown-Links liefern die Rückverweise.
 5. Kartenpositionen werden in der Kartenansicht gewählt und mit dem Eintrag gespeichert. Ein Ort kann bis dahin einem bekannten Gebiet zugeordnet sein. Beziehungen lassen sich mit einer Bezeichnung und einem Quellenkapitel erfassen.
-6. Vor der Freigabe prüft die Spielleitung die tatsächliche Spieleransicht. Wenn Artikel private Absätze enthalten, braucht es vor der Veröffentlichung entweder eine geprüfte Lesefassung oder einen eigenen öffentlichen Artikel. Auch der sichtbare Anzeigetext eines Verweises, Bilder und die Basiskarte können Informationen offenlegen.
+6. Die Spielleitung kann die Spieleransicht im lokalen Export prüfen. Entwürfe in `.delkareth/eingang/` bleiben lokal.
 
 ### YAML-Metadaten in Markdown
 
@@ -77,7 +77,6 @@ Die Koordinaten im Beispiel entsprechen der vorläufigen Lage auf der Valryndor-
 id: fichtenwall
 typ: ort
 untertyp: wald
-freigabe: entwurf
 uebergeordnet: valryndor
 karte:
   id: valryndor
@@ -110,7 +109,6 @@ Für einen ersten durchgängigen Testfall genügen die folgenden Metadaten. Die 
 | --- | --- |
 | `id` | Jeder Eintrag und jede Session hat eine stabile, eindeutige ID. Codex schlägt sie bei der Anlage vor. Bei Änderungen an Titel oder Pfad bleibt sie erhalten. |
 | `typ` | Pflichtfeld mit einem der Werte `gebiet`, `ort`, `person`, `organisation`, `kreatur`, `gegenstand`, `ereignis`, `session`, `uebersicht`, `karte` oder `artikel`. Untertypen wie `wald`, `npc` und `spielercharakter` können bei Bedarf ergänzt werden. |
-| `freigabe` | `entwurf` oder `oeffentlich`. Neue Einträge und bestehende Dateien ohne ausdrückliche Freigabe gelten als Entwurf. |
 | `aliase` | Optionale Liste bestätigter Varianten, beispielsweise `Aurin`. Ein Alias mit mehreren möglichen Zielen führt zu einer Rückfrage. |
 | `sessionnummer`, `spieldatum` | `typ: session` kennzeichnet ein Kapitel. Die Pflichtangabe `sessionnummer` bestimmt die Kapitelreihenfolge. Das reale Spieldatum wird als `YYYY-MM-DD` erfasst, sobald es bekannt ist. |
 | `hauptartikel` | Optionale ID des ausführlichen Wiki-Artikels zu einem Chronikkapitel. |
@@ -123,7 +121,7 @@ Für einen ersten durchgängigen Testfall genügen die folgenden Metadaten. Die 
 1. **Entwurf prüfen.** Codex sucht anhand stabiler IDs, Namen und bestätigter Aliasse nach vorhandenen Zielen. Es sammelt fehlende Angaben und mehrdeutige Stellen mit Textkontext in einer Rückfrage. Sind genügend Angaben vorhanden, kann es den Entwurf im selben Lauf verarbeiten.
 2. **Änderungen anwenden.** Nach Bestätigung der Vorschläge erstellt oder aktualisiert Codex die betreffenden Markdown-Dateien. Es schreibt die Metadaten und die relativen Links. Bei einem erneut gestarteten Lauf verwendet es dieselben IDs und erzeugt keine doppelten Dateien oder Links.
 3. **Automatisch prüfen und lokal anzeigen.** Ein lokales Skript prüft eindeutige IDs, Feldwerte, Referenzen, Linkziele und Sessionnummern. Aus Markdown erzeugt es Register, Rückverweise und Inhaltsverzeichnis für die Vorschau. Ausdrücklich erfasste Beziehungen bleiben von den automatisch erzeugten Rückverweisen unterscheidbar.
-4. **Öffentliche Fassung getrennt erzeugen.** Beim Build für GitHub Pages gelangen nur ausdrücklich freigegebene Artikel, Medien und Kartendaten in die Ausgabe. Der Build meldet Links aus öffentlichen Artikeln auf Entwürfe zur Prüfung. Die Spielleitung prüft die öffentliche Vorschau und gibt die Veröffentlichung frei.
+4. **Öffentliche Fassung erzeugen.** Der Build für GitHub Pages prüft das Wiki und exportiert alle Artikel unter `wiki/` mit ihren Medien und Kartendaten.
 
 Alle Markdown-Dateien unter `wiki/` haben YAML-Frontmatter mit `id` und `typ` sowie eine Hauptüberschrift. Die Vorschau übernimmt den Typ aus dem YAML und den Anzeigenamen aus der Hauptüberschrift. Alle Wiki-Seiten nutzen dieselbe Artikelvorlage. Vorhandene Metadaten bestimmen die zusätzlichen Angaben und Aktionen.
 
@@ -179,7 +177,7 @@ Nach jedem Todo `node scripts/wiki-workflow.cjs check`, `node --test scripts/wik
   - Die lokale Umsetzung ist geprüft. In Chrome wurden Linienendpunkte, Kartenfilter und Positionswahl am Desktop sowie mit emuliertem Touch geprüft.
 - [x] **8. Letzte Position in Chronik und Atlas wieder öffnen.** «Chronik» in der Kopfzeile öffnet das zuletzt angezeigte Session-Kapitel oder den zuletzt angezeigten vollständigen Wiki-Artikel. «Ganzer Artikel» öffnet den gewählten Artikel in der Chronik und speichert ihn als neue Position. Ohne gespeicherte Position öffnet sich Session 1. «Atlas» stellt Kartenebene, Auswahl, Registersichtbarkeit, Filter und Kartenausschnitt wieder her. Ohne gespeicherten Atlaszustand öffnet sich die Weltkarte. Direktlinks öffnen ihr jeweiliges Ziel. Den Wiedereinstieg in beiden Ansichten nach dem Neuladen der lokalen Vorschau in Chrome geprüft.
 - [ ] **9. Smartphone-Abnahme durchführen.** Nach den Änderungen App-Höhe, Scrollen, Touch-Zoom, Markerabstände, Register unter der Karte, Chroniksuche und Inhaltsverzeichnis auf einem echten Smartphone prüfen. Den Weg Session 1 → Tannwacht → Hesta Rell → zurück zur Chronik am Gerät durchspielen.
-- [x] **10. Umfang der ersten öffentlichen Fassung festlegen und den Export lokal prüfen.** Alle 99 Wiki-Einträge sind freigegeben, darunter vier Kapitel. Die fünf lokalen Bilder und vier Kartenblätter gehören zur Lesefassung. `node scripts/wiki-workflow.cjs export` erzeugt `.delkareth/pages/index.html`. Ein Test prüft, dass Entwürfe fehlen und auf sie verweisende öffentliche Einträge den Export abbrechen. Der Export wurde in Edge auf dem Desktop und bei 390 × 844 Pixeln mit Touch-Emulation geprüft.
+- [x] **10. Öffentliche Fassung lokal prüfen.** `node scripts/wiki-workflow.cjs export` erzeugt `.delkareth/pages/index.html` mit allen Wiki-Artikeln. Ein Test prüft, dass Artikel samt internen Links im Export enthalten sind. Der Export wurde in Edge auf dem Desktop und bei 390 × 844 Pixeln mit Touch-Emulation geprüft.
 - [x] **11. Spielercharaktere um Porträts ergänzen.** Die fünf Charakterartikel binden die Miniaturen aus der [D&D-Beyond-Kampagne](https://www.dndbeyond.com/campaigns/7694607) als lokale Bilder ein. Alle fünf Porträts wurden in der Chronikband-Vorschau in Brave geprüft.
 - [x] **12. Dreispaltenlayout der Chronik übernehmen.** Auf breiten Fenstern stehen die Eintragsinfos links, der Lesetext in der Mitte und die beim Scrollen sichtbare Kapitelliste rechts. Bei Spielercharakteren stehen Porträt und Charakterdaten in der linken Spalte. Auf schmalen Fenstern steht das aufklappbare Inhaltsverzeichnis oberhalb des Textes und die Eintragsinfos folgen darunter. Die Kopfzeile bietet «Atlas» und «Chronik». Session 1 und Saint wurden in Chrome bei 1440 × 900 und im emulierten Smartphone-Format bei 390 × 844 geprüft. Die Spielleitung hat das Layout bestätigt.
 - [x] **13. Schriftgrössen der Chronik für Desktop, Tablet und Smartphone abstimmen.** Die Grössen und Zeilenhöhen von Titel, Fliesstext, Metadaten, Kapitelliste und Chroniksuche im übernommenen Layout überarbeiten. Auch Zwischenbreiten, lange Namen und den Wechsel von drei Spalten zur einspaltigen Ansicht berücksichtigen. Einstiegspunkt ist `scripts/assets/chronikband/chronikband.css`.

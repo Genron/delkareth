@@ -1,7 +1,6 @@
 ---
 id: karte-delkareth
 typ: karte
-freigabe: oeffentlich
 ---
 # Karte von Delkareth
 

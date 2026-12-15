@@ -1,7 +1,6 @@
 ---
 id: zunft-der-bauherren-und-holzmeister
 typ: organisation
-freigabe: oeffentlich
 ---
 # Zunft der Bauherren und Holzmeister
 

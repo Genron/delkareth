@@ -1,7 +1,6 @@
 ---
 id: lysanthia
 typ: gebiet
-freigabe: oeffentlich
 uebergeordnet: delkareth
 karte:
   id: delkareth

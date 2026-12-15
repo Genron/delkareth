@@ -1,7 +1,6 @@
 ---
 id: index-charaktere-spielercharaktere
 typ: uebersicht
-freigabe: oeffentlich
 ---
 # Spielercharaktere
 

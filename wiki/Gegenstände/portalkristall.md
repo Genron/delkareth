@@ -8,7 +8,6 @@ quellen:
     text: Hauptartikel «Schatten der Vergangenheit»
   - ziel: session-4
     text: Session 4 – Die Narbe der Ältesten
-freigabe: oeffentlich
 ---
 # Portalkristall von Tannwacht
 

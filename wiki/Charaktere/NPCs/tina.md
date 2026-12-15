@@ -6,7 +6,6 @@ quellen:
     text: Hauptartikel «Schwarze Fäden»
   - ziel: session-4
     text: Session 4 – Die Narbe der Ältesten
-freigabe: oeffentlich
 ---
 # Tina
 

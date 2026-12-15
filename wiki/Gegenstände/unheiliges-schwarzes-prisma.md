@@ -1,7 +1,6 @@
 ---
 id: unheiliges-schwarzes-prisma
 typ: gegenstand
-freigabe: oeffentlich
 ---
 # Unheiliges schwarzes Prisma
 

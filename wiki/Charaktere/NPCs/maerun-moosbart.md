@@ -8,7 +8,6 @@ tags:
   - Bürgermeister
 aliase:
   - Maerun
-freigabe: oeffentlich
 ---
 # Maerun Moosbart
 

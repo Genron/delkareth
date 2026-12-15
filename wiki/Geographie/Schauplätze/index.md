@@ -1,7 +1,6 @@
 ---
 id: index-geographie-schauplaetze
 typ: uebersicht
-freigabe: oeffentlich
 ---
 # Schauplätze
 

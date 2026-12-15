@@ -1,7 +1,6 @@
 ---
 id: fichtenwall
 typ: ort
-freigabe: oeffentlich
 untertyp: wald
 uebergeordnet: valryndor
 karte:

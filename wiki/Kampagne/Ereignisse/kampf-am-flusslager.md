@@ -8,7 +8,6 @@ quellen:
     text: Hauptartikel «Schwarze Fäden»
   - ziel: session-3
     text: Session 3 – Der Gesang des Hirsches
-freigabe: oeffentlich
 ---
 # Kampf am Flusslager
 

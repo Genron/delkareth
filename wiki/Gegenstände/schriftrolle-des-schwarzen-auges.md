@@ -1,7 +1,6 @@
 ---
 id: schriftrolle-des-schwarzen-auges
 typ: gegenstand
-freigabe: oeffentlich
 ---
 # Schriftrolle des schwarzen Auges
 

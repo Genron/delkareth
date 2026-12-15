@@ -19,7 +19,7 @@ node scripts/wiki-workflow.cjs preview
 node scripts/wiki-workflow.cjs export
 ```
 
-`export` erzeugt `.delkareth/pages/index.html` aus Artikeln mit `freigabe: oeffentlich`. Der Export meldet Verweise auf Entwürfe als Fehler. Zur Freigabe eines Artikels gehört die Prüfung seines vollständigen Texts, der Linktexte und der darin verwendeten Bilder. Lokale Bilder werden eingebettet. Externe Bildverweise bleiben Links. Die Karten-SVGs sind Teil der freigegebenen Lesefassung.
+`export` prüft die Wiki-Daten und erzeugt lokal `.delkareth/pages/index.html` aus allen Artikeln unter `wiki/`. Entwürfe in `.delkareth/eingang/` bleiben lokal. Lokale Bilder werden eingebettet. Externe Bildverweise bleiben Links. Die Karten-SVGs sind Teil der Lesefassung.
 
 **GitHub Pages.** Der Workflow «Publish Delkareth» prüft Wiki und Tests und veröffentlicht den statischen Export nach einem Push auf `master`. Er lässt sich auch manuell für `master` starten.
 
@@ -33,7 +33,6 @@ Der YAML-Block steht am Anfang einer Markdown-Datei unter `wiki/`, zwischen zwei
 ---
 id: aurelion
 typ: ort
-freigabe: entwurf
 uebergeordnet: valryndor
 karte:
   id: valryndor
@@ -54,7 +53,6 @@ Jede Markdown-Datei unter `wiki/` enthält `id` und `typ` im YAML-Frontmatter un
 | `id` | Eindeutige, dauerhafte Kennung in Kleinbuchstaben und Ziffern, bei Bedarf mit Bindestrichen. Andere Einträge können darauf verweisen. Bei Änderungen an Titel oder Dateiname bleibt die ID gleich. |
 | `typ` | Art des Eintrags. Gültig sind `gebiet`, `ort`, `person`, `organisation`, `kreatur`, `gegenstand`, `ereignis`, `session`, `uebersicht`, `karte` und `artikel`. |
 | `untertyp` | Optionale genauere Einordnung, etwa `dorf`, `wald` oder `npc`. |
-| `freigabe` | `entwurf` oder `oeffentlich`. Fehlt das Feld, gilt der Artikel als Entwurf. Die lokale Vorschau zeigt auch Entwürfe. |
 | `aliase` | Optionale Liste bestätigter Namensvarianten für die Suche und Linkvorschläge, etwa `[Tannwachts]`. |
 | `uebergeordnet` | Eintrags-ID des übergeordneten Ortes oder Gebiets. |
 | `ortsbezuege` | Liste von Orts- oder Gebiets-IDs, die zu einem Eintrag gehören, etwa Aufenthaltsorte einer Person. |

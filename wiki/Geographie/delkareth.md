@@ -2,7 +2,6 @@
 id: delkareth
 typ: gebiet
 untertyp: kontinent
-freigabe: oeffentlich
 tags:
   - Kontinent
 ---

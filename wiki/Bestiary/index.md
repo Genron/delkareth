@@ -1,7 +1,6 @@
 ---
 id: index-bestiary
 typ: uebersicht
-freigabe: oeffentlich
 ---
 # Bestiary
 

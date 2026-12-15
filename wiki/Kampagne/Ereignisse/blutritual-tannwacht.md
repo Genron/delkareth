@@ -1,7 +1,6 @@
 ---
 id: blutritual-tannwacht
 typ: ereignis
-freigabe: oeffentlich
 aliase: [Blutritual, Portalzwischenfall]
 schauplaetze: [dorfplatz-tannwacht]
 karte:

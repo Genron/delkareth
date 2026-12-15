@@ -1,7 +1,6 @@
 ---
 id: kult-des-schwarzen-auges
 typ: organisation
-freigabe: oeffentlich
 ---
 # Kult des schwarzen Auges
 

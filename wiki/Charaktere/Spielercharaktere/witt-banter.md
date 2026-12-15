@@ -8,7 +8,6 @@ tags:
   - Bard
 aliase:
   - Witt
-freigabe: oeffentlich
 ---
 # Witt Banter
 

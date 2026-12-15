@@ -6,7 +6,6 @@ tags:
   - Halbork
   - '60'
   - Söldner
-freigabe: oeffentlich
 ---
 # Brukk
 

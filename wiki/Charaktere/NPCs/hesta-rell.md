@@ -2,7 +2,6 @@
 id: hesta-rell
 typ: person
 untertyp: npc
-freigabe: oeffentlich
 ortsbezuege: [tannwacht]
 beziehungen:
   - ziel: tannwacht

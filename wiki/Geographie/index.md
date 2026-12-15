@@ -1,7 +1,6 @@
 ---
 id: index-geographie
 typ: uebersicht
-freigabe: oeffentlich
 ---
 # Geographie
 

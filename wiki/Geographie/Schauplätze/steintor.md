@@ -1,7 +1,6 @@
 ---
 id: steintor
 typ: ort
-freigabe: oeffentlich
 karte:
   id: fichtenwall
   x: 34
