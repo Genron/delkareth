@@ -85,23 +85,18 @@ function renderBody(article, { inlineToken, localTarget, articleUrl, localImage 
   }).join('\n');
 }
 
-function renderPreview(articles, ids, links, helpers, suggestions = []) {
-  const { articleUrl, isReferenceEntry, editorial = true } = helpers;
-  const wikiRoot = fs.realpathSync(helpers.wikiRoot);
-  const bodyHelpers = { ...helpers, localImage: (file, destination) => wikiImage(wikiRoot, file, destination) };
-  const atlas = createAtlas(ids, escape);
-  const sessions = [...articles.values()].filter(({ session }) => session !== null)
-    .sort((a, b) => a.session - b.session);
-  const register = [...ids.values()].filter((article) => article.type !== 'session' && isReferenceEntry(article))
-    .sort((a, b) => a.title.localeCompare(b.title, 'de'));
-  const chapterLabel = (article) => 'Session ' + article.session + ' · ' + article.title;
-  const readingLink = ({ file, title }, label = title, attributes = '') =>
-    '<a href="' + escape(articleUrl(file)) + '"' + attributes + '>' + escape(label) + '</a>';
-  const link = (article, label, attributes = '') =>
-    readingLink(article, label, attributes + wikiLinkAttributes(article.file));
-  const section = (title, items, chapterOnly = false) => items.length ? '<section class="register-block' +
-    (chapterOnly ? ' chapter-only' : '') + '"><h2 class="small-title">' +
-    title + '</h2><ul>' + items.map((item) => '<li>' + item + '</li>').join('') + '</ul></section>' : '';
+const captions = {
+  gebiet: 'Reich', ort: 'Schauplatz', person: 'Person', organisation: 'Organisation',
+  ereignis: 'Ereignis', gegenstand: 'Gegenstand', kreatur: 'Kreatur',
+  uebersicht: 'Übersicht', karte: 'Karte', artikel: 'Wiki',
+};
+const subtypeCaptions = { dorf: 'Dorf', wald: 'Wald', kontinent: 'Kontinent', spielercharakter: 'Spielercharakter' };
+const dateFormat = new Intl.DateTimeFormat('de-CH', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
+});
+const chapterLabel = (article) => 'Session ' + article.session + ' · ' + article.title;
+
+function indexReferences(articles, ids, links, suggestions) {
   const backlinks = new Map();
   const relations = new Map();
   const pending = new Map();
@@ -109,33 +104,38 @@ function renderPreview(articles, ids, links, helpers, suggestions = []) {
     if (!map.has(file)) map.set(file, []);
     map.get(file).push(item);
   }
-  for (const [file, targets] of links) for (const target of new Set(targets)) add(backlinks, target, articles.get(file));
+  for (const [file, targets] of links) {
+    for (const target of new Set(targets)) add(backlinks, target, articles.get(file));
+  }
   for (const source of ids.values()) {
     const parent = ids.get(source.meta.uebergeordnet);
     if (parent) {
-      add(relations, source.file, 'Übergeordnet · ' + link(parent));
-      add(relations, parent.file, 'Enthält · ' + link(source));
+      add(relations, source.file, { label: 'Übergeordnet', target: parent });
+      add(relations, parent.file, { label: 'Enthält', target: source });
     }
     for (const relation of source.meta.beziehungen ?? []) {
       const target = ids.get(relation.ziel);
-      const evidence = relation.quelle ? ' · ' + link(ids.get(relation.quelle), 'Quelle') : '';
-      add(relations, source.file, escape(relation.bezeichnung) + ' · ' + link(target) + evidence);
-      if (relation.umgekehrt) add(relations, target.file, escape(relation.umgekehrt) + ' · ' + link(source) + evidence);
+      const evidence = ids.get(relation.quelle);
+      add(relations, source.file, { label: relation.bezeichnung, target, evidence });
+      if (relation.umgekehrt) {
+        add(relations, target.file, { label: relation.umgekehrt, target: source, evidence });
+      }
     }
   }
-  for (const item of suggestions) add(pending, item.file,
-    '<strong>' + escape(item.label) + '</strong> · ' + escape(item.status === 'rueckfrage' ? 'Rückfrage' : item.confirmation) +
-    ' · ' + item.targets.map((id) => link(ids.get(id))).join(', ') + '<br><small>' + escape(item.context) + '</small>');
+  for (const item of suggestions) {
+    add(pending, item.file, { ...item, targets: item.targets.map((id) => ids.get(id)) });
+  }
+  return { backlinks, relations, pending };
+}
 
-  const captions = {
-    gebiet: 'Reich', ort: 'Schauplatz', person: 'Person', organisation: 'Organisation',
-    ereignis: 'Ereignis', gegenstand: 'Gegenstand', kreatur: 'Kreatur',
-    uebersicht: 'Übersicht', karte: 'Karte', artikel: 'Wiki',
-  };
-  const subtypeCaptions = { dorf: 'Dorf', wald: 'Wald', kontinent: 'Kontinent', spielercharakter: 'Spielercharakter' };
-  const dateFormat = new Intl.DateTimeFormat('de-CH', {
-    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
-  });
+function preparePreview(articles, ids, links, suggestions, isReferenceEntry) {
+  const atlas = createAtlas(ids, escape);
+  const sessions = [...articles.values()].filter(({ session }) => session !== null)
+    .sort((a, b) => a.session - b.session);
+  const sessionIndices = new Map(sessions.map(({ file }, index) => [file, index]));
+  const register = [...ids.values()].filter((article) => article.type !== 'session' && isReferenceEntry(article))
+    .sort((a, b) => a.title.localeCompare(b.title, 'de'));
+  const { backlinks, relations, pending } = indexReferences(articles, ids, links, suggestions);
   const chapterPlaces = {};
   for (const session of sessions) {
     for (const id of session.meta.schauplaetze ?? []) {
@@ -148,75 +148,108 @@ function renderPreview(articles, ids, links, helpers, suggestions = []) {
     }
   }
   const pages = [...articles.values()].map((article) => {
-    const incoming = backlinks.get(article.file) ?? [];
-    const chapterLinks = incoming.filter(({ session }) => session !== null).sort((a, b) => a.session - b.session);
-    const otherLinks = incoming.filter(({ session }) => session === null);
-    const index = sessions.indexOf(article);
-    const parent = ids.get(article.meta.uebergeordnet)?.title;
-    const { untertyp, spieldatum, portraet, hauptartikel, tags = [], schauplaetze = [], quellen = [] } = article.meta;
-    const type = Object.hasOwn(subtypeCaptions, untertyp) ? subtypeCaptions[untertyp] : captions[article.type];
-    const date = spieldatum && dateFormat.format(new Date(spieldatum + 'T00:00:00Z'));
-    const caption = index < 0 ? [type, parent].filter(Boolean).join(' · ') :
-      'Session ' + article.session;
-    const portrait = portraet && bodyHelpers.localImage(article.file, portraet);
-    const places = schauplaetze.map((id) => ids.get(id).title);
-    const place = chapterPlaces[article.file];
-    const placeLink = place ? '<a class="paper-link" href="' + escape(place.href) + '">' +
-      escape(place.title) + ' im Atlas ↗</a>' : '';
-    const people = index < 0 ? [] : [...new Set(links.get(article.file))].map((file) => articles.get(file))
-      .filter((target) => target?.type === 'person');
-    const mainArticle = ids.get(hauptartikel);
-    const details = !(portrait || tags.length || date || mainArticle || places.length || people.length) ? '' :
-      '<section class="chapter-only article-details" aria-label="Eintragsinfos">' +
-      (index >= 0 ? '<h2 class="entry-details-title">Zur Session</h2>' : '') +
-      (portrait ? '<img src="' + escape(portrait) + '" alt="' + escape('Porträt von ' + article.title) + '">' : '') +
-      (tags.length ? '<div class="entry-fact"><h3 class="small-title">Tags</h3><p>' +
-        tags.map(escape).join(' · ') + '</p></div>' : '') +
-      (date ? '<div class="entry-fact"><h3 class="small-title">Spieldatum</h3><p>' + escape(date) + '</p></div>' : '') +
-      (mainArticle ? '<div class="entry-fact"><h3 class="small-title">Hauptartikel</h3><p>' + link(mainArticle) + '</p></div>' : '') +
-      (places.length ? '<div class="entry-fact"><h3 class="small-title">' +
-        (places.length === 1 ? 'Schauplatz' : 'Schauplätze') + '</h3><p>' + escape(places.join(' · ')) + '</p></div>' : '') +
-      (placeLink ? '<div class="article-actions chapter-place">' + placeLink + '</div>' : '') +
-      section('Personen', people.map((person) => link(person))) + '</section>';
-    const pager = index < 0 ? '' : '<nav class="chapter-nav" aria-label="Kapitel wechseln">' +
-      (index > 0 ? readingLink(sessions[index - 1], '← Voriges Kapitel') : '<button type="button" disabled>← Voriges Kapitel</button>') +
-      (index < sessions.length - 1 ? readingLink(sessions[index + 1], 'Nächstes Kapitel →') : '<button type="button" disabled>Nächstes Kapitel →</button>') + '</nav>';
-    const drill = atlas?.drillTargets[article.id];
-    const atlasTarget = atlas?.entryTargets.get(article.file);
-    const { karte } = article.meta;
-    const coordinates = karte ? { id: karte.id, x: karte.x, y: karte.y } : null;
-    const position = editorial && atlas && markerTypes.has(article.type)
-      ? '<button type="button" class="paper-link" data-edit-position="' + escape(article.id) +
-        '" data-position="' + escape(JSON.stringify(coordinates)) +
-        '" aria-controls="position-editor" aria-expanded="false">Kartenposition wählen</button>' : '';
-    const registerActions = (drill ? '<a class="paper-link article-open" href="' + escape(drill) +
-      '">Hineinzoomen</a>' : '') +
-      (atlasTarget ? '<a class="paper-link article-open" href="' + escape(articleUrl(article.file)) +
-        '">Ganzer Artikel</a>' : '') + position;
-    const registerLead = '<div class="register-only">' + renderBody(article, bodyHelpers, true) +
-      (registerActions ? '<div class="article-actions">' + registerActions + '</div>' : '') + '</div>';
-    const atlasAction = atlasTarget ? '<div class="chapter-only article-actions">' +
-      '<a class="paper-link" href="' + escape(atlasTarget) + '">' +
-      escape(article.title) + ' im Atlas</a></div>' : '';
-    return '<article id="' + escape(article.file) + '" hidden><div class="reading-main"><div class="small-title">' + escape(caption) +
-      '</div><h1 tabindex="-1">' + escape(article.title) + '</h1>' +
-      registerLead + '<div class="prose">' + renderBody(article, bodyHelpers) + '</div>' + pager +
-      '</div><div class="entry-details">' + details + atlasAction +
-      section('Quellen', quellen.map(({ ziel, text }) => ziel ? link(ids.get(ziel), text) : escape(text)), true) +
-      section('Linkprüfung', pending.get(article.file) ?? []) +
-      section('Beziehungen', relations.get(article.file) ?? []) +
-      section('Erwähnt in der Chronik', chapterLinks.map((source) =>
-        readingLink(source, chapterLabel(source) + ' · In der Chronik'))) +
-      section('Weitere Rückverweise', otherLinks.map((source) => link(source)), true) + '</div></article>';
-  }).join('\n');
+    const { file, meta, type, id } = article;
+    const { untertyp, spieldatum, hauptartikel, schauplaetze = [], quellen = [] } = meta;
+    const incoming = backlinks.get(file) ?? [];
+    const index = sessionIndices.get(file);
+    const chapter = index === undefined ? null : { previous: sessions[index - 1], next: sessions[index + 1] };
+    const parent = ids.get(meta.uebergeordnet)?.title;
+    const typeCaption = Object.hasOwn(subtypeCaptions, untertyp) ? subtypeCaptions[untertyp] : captions[type];
+    return {
+      article, chapter,
+      caption: chapter ? 'Session ' + article.session : [typeCaption, parent].filter(Boolean).join(' · '),
+      date: spieldatum && dateFormat.format(new Date(spieldatum + 'T00:00:00Z')),
+      places: schauplaetze.map((id) => ids.get(id).title),
+      place: chapterPlaces[file],
+      people: chapter ? [...new Set(links.get(file))].map((target) => articles.get(target))
+        .filter((target) => target?.type === 'person') : [],
+      mainArticle: ids.get(hauptartikel),
+      sources: quellen.map(({ ziel, text }) => ({ target: ids.get(ziel), text })),
+      chapterLinks: incoming.filter(({ session }) => session !== null).sort((a, b) => a.session - b.session),
+      otherLinks: incoming.filter(({ session }) => session === null),
+      pending: pending.get(file) ?? [],
+      relations: relations.get(file) ?? [],
+      drill: atlas?.drillTargets[id],
+      atlasTarget: atlas?.entryTargets.get(file),
+      canEditPosition: Boolean(atlas && markerTypes.has(type)),
+    };
+  });
 
   const fallback = sessions[0]?.file ?? ids.get('wiki-index')?.file ?? articles.keys().next().value;
-  const model = JSON.stringify({
+  const clientModel = {
     home: atlas ? atlas.worldHref.slice(1) : fallback, fallback,
     routes: atlas?.routes ?? {}, levels: atlas?.levels ?? [], drill: atlas?.drillTargets ?? {},
     atlasTargets: atlas ? Object.fromEntries(atlas.entryTargets) : {},
     chapterPlaces,
-  }).replaceAll('<', '\\u003c');
+  };
+  return { atlas, sessions, register, pages, clientModel };
+}
+
+function renderSection(title, items, chapterOnly = false) {
+  if (!items.length) return '';
+  return '<section class="register-block' + (chapterOnly ? ' chapter-only' : '') +
+    '"><h2 class="small-title">' + title + '</h2><ul>' +
+    items.map((item) => '<li>' + item + '</li>').join('') + '</ul></section>';
+}
+
+function renderArticle(page, { articleUrl, editorial, bodyHelpers, link, readingLink }) {
+  const {
+    article, chapter, caption, date, places, place, people, mainArticle, sources,
+    chapterLinks, otherLinks, pending, relations, drill, atlasTarget, canEditPosition,
+  } = page;
+  const { tags = [], portraet, karte } = article.meta;
+  const portrait = portraet && bodyHelpers.localImage(article.file, portraet);
+  const placeLink = place ? '<a class="paper-link" href="' + escape(place.href) + '">' +
+    escape(place.title) + ' im Atlas ↗</a>' : '';
+  const details = !(portrait || tags.length || date || mainArticle || places.length || people.length) ? '' :
+    '<section class="chapter-only article-details" aria-label="Eintragsinfos">' +
+    (chapter ? '<h2 class="entry-details-title">Zur Session</h2>' : '') +
+    (portrait ? '<img src="' + escape(portrait) + '" alt="' + escape('Porträt von ' + article.title) + '">' : '') +
+    (tags.length ? '<div class="entry-fact"><h3 class="small-title">Tags</h3><p>' +
+      tags.map(escape).join(' · ') + '</p></div>' : '') +
+    (date ? '<div class="entry-fact"><h3 class="small-title">Spieldatum</h3><p>' + escape(date) + '</p></div>' : '') +
+    (mainArticle ? '<div class="entry-fact"><h3 class="small-title">Hauptartikel</h3><p>' + link(mainArticle) + '</p></div>' : '') +
+    (places.length ? '<div class="entry-fact"><h3 class="small-title">' +
+      (places.length === 1 ? 'Schauplatz' : 'Schauplätze') + '</h3><p>' + escape(places.join(' · ')) + '</p></div>' : '') +
+    (placeLink ? '<div class="article-actions chapter-place">' + placeLink + '</div>' : '') +
+    renderSection('Personen', people.map((person) => link(person))) + '</section>';
+  const pager = !chapter ? '' : '<nav class="chapter-nav" aria-label="Kapitel wechseln">' +
+    (chapter.previous ? readingLink(chapter.previous, '← Voriges Kapitel') : '<button type="button" disabled>← Voriges Kapitel</button>') +
+    (chapter.next ? readingLink(chapter.next, 'Nächstes Kapitel →') : '<button type="button" disabled>Nächstes Kapitel →</button>') + '</nav>';
+  const coordinates = karte ? { id: karte.id, x: karte.x, y: karte.y } : null;
+  const position = editorial && canEditPosition
+    ? '<button type="button" class="paper-link" data-edit-position="' + escape(article.id) +
+      '" data-position="' + escape(JSON.stringify(coordinates)) +
+      '" aria-controls="position-editor" aria-expanded="false">Kartenposition wählen</button>' : '';
+  const registerActions = (drill ? '<a class="paper-link article-open" href="' + escape(drill) +
+    '">Hineinzoomen</a>' : '') +
+    (atlasTarget ? '<a class="paper-link article-open" href="' + escape(articleUrl(article.file)) +
+      '">Ganzer Artikel</a>' : '') + position;
+  const registerLead = '<div class="register-only">' + renderBody(article, bodyHelpers, true) +
+    (registerActions ? '<div class="article-actions">' + registerActions + '</div>' : '') + '</div>';
+  const atlasAction = atlasTarget ? '<div class="chapter-only article-actions">' +
+    '<a class="paper-link" href="' + escape(atlasTarget) + '">' +
+    escape(article.title) + ' im Atlas</a></div>' : '';
+  const suggestionItems = pending.map((item) =>
+    '<strong>' + escape(item.label) + '</strong> · ' + escape(item.status === 'rueckfrage' ? 'Rückfrage' : item.confirmation) +
+    ' · ' + item.targets.map((target) => link(target)).join(', ') + '<br><small>' + escape(item.context) + '</small>');
+  const relationItems = relations.map(({ label, target, evidence }) =>
+    escape(label) + ' · ' + link(target) + (evidence ? ' · ' + link(evidence, 'Quelle') : ''));
+  return '<article id="' + escape(article.file) + '" hidden><div class="reading-main"><div class="small-title">' + escape(caption) +
+    '</div><h1 tabindex="-1">' + escape(article.title) + '</h1>' +
+    registerLead + '<div class="prose">' + renderBody(article, bodyHelpers) + '</div>' + pager +
+    '</div><div class="entry-details">' + details + atlasAction +
+    renderSection('Quellen', sources.map(({ target, text }) => target ? link(target, text) : escape(text)), true) +
+    renderSection('Linkprüfung', suggestionItems) +
+    renderSection('Beziehungen', relationItems) +
+    renderSection('Erwähnt in der Chronik', chapterLinks.map((source) =>
+      readingLink(source, chapterLabel(source) + ' · In der Chronik'))) +
+    renderSection('Weitere Rückverweise', otherLinks.map((source) => link(source)), true) + '</div></article>';
+}
+
+function renderDocument({ atlas, sessions, register, clientModel }, pages, { articleUrl, editorial, link }) {
+  const { fallback } = clientModel;
+  const model = JSON.stringify(clientModel).replaceAll('<', '\\u003c');
   const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
   const contents = sessions.map((article) => '<li><a data-toc-file="' + escape(article.file) +
     '" data-chapter-label="' + escape(chapterLabel(article)) +
@@ -291,6 +324,20 @@ function renderPreview(articles, ids, links, helpers, suggestions = []) {
 <script type="application/json" id="preview-model">${model}</script>
 <script>${client}</script>
 </html>`;
+}
+
+function renderPreview(articles, ids, links, helpers, suggestions = []) {
+  const { articleUrl, isReferenceEntry, editorial = true } = helpers;
+  const wikiRoot = fs.realpathSync(helpers.wikiRoot);
+  const bodyHelpers = { ...helpers, localImage: (file, destination) => wikiImage(wikiRoot, file, destination) };
+  const readingLink = ({ file, title }, label = title, attributes = '') =>
+    '<a href="' + escape(articleUrl(file)) + '"' + attributes + '>' + escape(label) + '</a>';
+  const link = (article, label, attributes = '') =>
+    readingLink(article, label, attributes + wikiLinkAttributes(article.file));
+  const preview = preparePreview(articles, ids, links, suggestions, isReferenceEntry);
+  const renderOptions = { articleUrl, editorial, bodyHelpers, link, readingLink };
+  const pages = preview.pages.map((page) => renderArticle(page, renderOptions)).join('\n');
+  return renderDocument(preview, pages, renderOptions);
 }
 
 module.exports = { renderPreview };
