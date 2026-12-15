@@ -1,8 +1,10 @@
 # Delkareth – Chronikband
 
+Das Chronikband verbindet den Atlas von Delkareth mit den Session-Kapiteln der Kampagne. Die Artikel unter `wiki/` sind die gemeinsame Quelle für die lokale Vorschau und die öffentliche Lesefassung.
+
 ## Chronikband lokal öffnen
 
-Im Projektordner mit Node.js 26 LTS und npm ausführen.
+Im Projektordner mit Node.js 26 und npm ausführen. Der GitHub-Pages-Workflow verwendet ebenfalls Node.js 26.
 
 ```powershell
 npm ci
@@ -11,7 +13,7 @@ node --test scripts/wiki-workflow.test.cjs
 node scripts/wiki-workflow.cjs preview
 ```
 
-`check` prüft die Wiki-Daten und ihre Verweise. `preview` erzeugt `.delkareth/preview.html` aus dem Wiki und den Karten unter `scripts/assets/chronikband/`. Die HTML-Datei direkt im Browser öffnen. Sie enthält auch Entwürfe und bleibt lokal.
+`check` prüft unter anderem YAML-Pflichtfelder, IDs, Sessionnummern, Kartenmetadaten und interne Markdown-Links. `preview` erzeugt `.delkareth/preview.html` aus dem Wiki und den Karten unter `scripts/assets/chronikband/`. Mit `--draft DATEI` lassen sich lokale Entwürfe in die Vorschau aufnehmen. Die HTML-Datei direkt im Browser öffnen. Bei verfügbarer Verbindung lädt der Browser die Schriften über Google Fonts. Offline verwendet er Ersatzschriften.
 
 ## Öffentliche Lesefassung lokal prüfen
 
@@ -19,13 +21,13 @@ node scripts/wiki-workflow.cjs preview
 node scripts/wiki-workflow.cjs export
 ```
 
-`export` prüft die Wiki-Daten und erzeugt lokal `.delkareth/pages/index.html` aus allen Artikeln unter `wiki/`. Entwürfe in `.delkareth/eingang/` bleiben lokal. Lokale Bilder werden eingebettet. Externe Bildverweise bleiben Links. Die Karten-SVGs sind Teil der Lesefassung.
+`export` prüft die Wiki-Daten und erzeugt lokal `.delkareth/pages/index.html` aus allen Artikeln unter `wiki/`. Entwürfe in `.delkareth/eingang/` bleiben lokal. Vorschau und Export betten vorhandene JPEG-, PNG- und WebP-Dateien unter `wiki/` ein. Bildpfade beziehen sich auf den jeweiligen Artikel. Externe HTTP(S)-Bilder erscheinen im Artikeltext als Links. Die Karten-SVGs kommen aus dem Generator.
 
 **GitHub Pages.** Der Workflow «Publish Delkareth» prüft Wiki und Tests und veröffentlicht den statischen Export nach einem Push auf `master`. Er lässt sich auch manuell für `master` starten.
 
 ## YAML-Metadaten im Delkareth-Wiki
 
-Der YAML-Block steht am Anfang einer Markdown-Datei unter `wiki/`, zwischen zwei Zeilen mit `---`. Links vom Doppelpunkt steht der Feldname, rechts der Wert. Eingerückte Felder gehören zum darüberstehenden Block. Listen lassen sich kurz als `[tannwacht, aurelion]` oder mit einem Bindestrich pro Eintrag schreiben. Die erste Markdown-Überschrift unter dem Block liefert den Anzeigenamen.
+Der YAML-Block steht am Anfang einer Markdown-Datei unter `wiki/`, zwischen zwei Zeilen mit `---`. Links vom Doppelpunkt steht der Feldname, rechts der Wert. Eingerückte Felder gehören zum darüberstehenden Block. Listen lassen sich kurz als `[tannwacht, aurelion]` oder mit einem Bindestrich pro Eintrag schreiben. Die erste Hauptüberschrift mit `#` unter dem Block liefert den Anzeigenamen.
 
 ### Beispiel Aurelion
 
@@ -36,8 +38,8 @@ typ: ort
 uebergeordnet: valryndor
 karte:
   id: valryndor
-  x: 76
-  y: 39
+  x: 53
+  y: 42
   sichtbar_auf: [land]
 ---
 ```
@@ -53,20 +55,20 @@ Jede Markdown-Datei unter `wiki/` enthält `id` und `typ` im YAML-Frontmatter un
 | `id` | Eindeutige, dauerhafte Kennung in Kleinbuchstaben und Ziffern, bei Bedarf mit Bindestrichen. Andere Einträge können darauf verweisen. Bei Änderungen an Titel oder Dateiname bleibt die ID gleich. |
 | `typ` | Art des Eintrags. Gültig sind `gebiet`, `ort`, `person`, `organisation`, `kreatur`, `gegenstand`, `ereignis`, `session`, `uebersicht`, `karte` und `artikel`. |
 | `untertyp` | Optionale genauere Einordnung, etwa `dorf`, `wald` oder `npc`. |
-| `aliase` | Optionale Liste bestätigter Namensvarianten für die Suche und Linkvorschläge, etwa `[Tannwachts]`. |
+| `aliase` | Optionale Liste bestätigter Namensvarianten für die Atlasregister-Suche und Linkvorschläge, etwa `[Aurin]`. |
 | `uebergeordnet` | Eintrags-ID des übergeordneten Ortes oder Gebiets. |
 | `ortsbezuege` | Liste von Orts- oder Gebiets-IDs, die zu einem Eintrag gehören, etwa Aufenthaltsorte einer Person. |
 | `schauplaetze` | Liste der IDs der Orte oder Gebiete eines Ereignisses oder Kapitels. Der erste Schauplatz mit Atlasziel bestimmt den Atlaslink des Kapitels. |
 | `betroffene_laender` | Liste von Gebiets-IDs, etwa der von einem Krieg betroffenen Länder. |
 | `nahe` | Liste von Orts- oder Gebiets-IDs zur ungefähren geografischen Einordnung. |
-| `sessionnummer` | Positive, eindeutige Nummer für `typ: session`. Sie bestimmt die Reihenfolge der Kapitel. |
+| `sessionnummer` | Positive, ganzzahlige und eindeutige Pflichtangabe für `typ: session`. Sie bestimmt die Reihenfolge der Kapitel. |
 | `spieldatum` | Optionales reales Datum der Session im Format `YYYY-MM-DD`. |
 | `hauptartikel` | Optionale ID des ausführlichen Wiki-Artikels zu einem Chronikkapitel. |
 | `quellen` | Optionale Liste aus `ziel` (Eintrags-ID) und `text` (Anzeigetext). Ohne `text` erscheint der Titel des Ziels. Ein Eintrag mit nur `text` erscheint als Quellenangabe ohne Link. |
-| `portraet` | Optionaler lokaler Bildpfad relativ zum Artikel. Das Porträt erscheint in der Infospalte. |
+| `portraet` | Optionaler relativer Pfad zu einem vorhandenen JPEG-, PNG- oder WebP-Bild unter `wiki/`. Das Porträt erscheint in der Infospalte. |
 | `tags` | Optionale Liste mit Stichwörtern als Text. Die Vorschau zeigt sie in der Infospalte. |
 
-Für Ereignisse sieht das Konzept auch `beginn`, `ende` und bei Bedarf `kalender` für Zeitangaben in der Spielwelt vor. Weitere redaktionelle Regeln stehen in [AGENTS.md](AGENTS.md#yaml-metadaten-in-markdown).
+Der Workflow prüft die Referenzen in `ortsbezuege`, `betroffene_laender` und `nahe`. Diese Felder dienen der Datenpflege. Markerpositionen stammen aus `karte`, und `schauplaetze` erscheinen in den Eintragsinfos der Leseansicht. Zeitangaben zur Spielwelt können im Artikeltext stehen. Wie du Änderungen und Linkvorschläge mit `plan` und `apply` bearbeitest, steht in [AGENTS.md](AGENTS.md#wiki-und-chronik-redigieren).
 
 ### Kartenposition und Sichtbarkeit
 
@@ -75,14 +77,14 @@ Der optionale Block `karte` legt eine Markerposition für einen Eintrag vom Typ 
 | Feld | Bedeutung |
 | --- | --- |
 | `karte.id` | Kartenblatt. `delkareth` ist die Weltkarte, `valryndor` die Landeskarte. `tannwacht` und `fichtenwall` sind Detailkarten. |
-| `karte.x`, `karte.y` | Position auf dem Kartenblatt. Beide Werte reichen von 0 bis 100. `x` nimmt nach rechts zu, `y` nach unten. `76, 39` liegt 76 % vom linken und 39 % vom oberen Bildrand entfernt. |
-| `karte.sichtbar_auf` | Optionale Liste für die Ebene des Kartenblatts. `[welt]` steht für die Weltkarte, `[land]` für die Landeskarte und `[detail]` für eine Detailkarte. Fehlt das Feld, wird der Marker auf seinem Blatt angezeigt. `[]` blendet ihn aus. |
-| `karte.flaeche` | Optionale Darstellung einer ungefähren Fläche, etwa des Fichtenwalls. `x` und `y` geben die linke obere Ecke des umschliessenden Rechtecks an, `breite` und `hoehe` dessen Ausdehnung auf derselben Skala. |
+| `karte.x`, `karte.y` | Position auf dem Kartenblatt in Prozent. Beide Werte reichen von 0 bis 100. `x` nimmt nach rechts zu, `y` nach unten. Aurelion liegt bei 53 % vom linken und 42 % vom oberen Bildrand. |
+| `karte.sichtbar_auf` | Die optionale Liste enthält die zu `karte.id` passende Ebene als `[welt]`, `[land]` oder `[detail]`. Fehlt das Feld, wird der Marker auf seinem Blatt angezeigt. `[]` blendet ihn aus. |
+| `karte.flaeche` | Optionale Darstellung einer ungefähren Fläche, etwa des Fichtenwalls. `x` und `y` geben die linke obere Ecke des umschliessenden Rechtecks an, `breite` und `hoehe` dessen positive Ausdehnung auf derselben Skala. Die Fläche muss ganz auf das Kartenblatt passen. |
 | `karte.beschriftung_mobil` | Optional verschiebt `oben` oder `unten` das Markerlabel auf schmalen Bildschirmen. Der geografische Punkt bleibt an seinen Koordinaten. |
 
 ### Kartenverbindungen, Beziehungen und Erwähnungen
 
-`verbindungen` enthält geografische Linien. Jede Verbindung braucht `ziel` (Eintrags-ID des anderen Endpunkts) und `typ` (etwa `reise` oder `handel`). Dasselbe Ortspaar kann mehrere Typen haben. Eine Linie erscheint, wenn beide Marker auf demselben Kartenblatt sichtbar sind und der Verbindungsfilter aktiv ist.
+`verbindungen` enthält geografische Linien. Jede Verbindung braucht `ziel` (ID eines anderen Eintrags vom Typ `gebiet`, `ort`, `person` oder `ereignis`) und `typ` im ID-Format, etwa `reise` oder `handel`. Pro Paar und Typ erscheint eine Linie, wenn beide Marker auf demselben Kartenblatt sichtbar sind und der Verbindungsfilter aktiv ist.
 
 ```yaml
 verbindungen:
@@ -100,4 +102,4 @@ beziehungen:
     quelle: session-1
 ```
 
-Relative Markdown-Links liefern Erwähnungen und Rückverweise. Auch die YAML-Verweise `hauptartikel` und `quellen.ziel` liefern Rückverweise.
+Relative Markdown-Links der Form `[Name](relativer/pfad.md)` liefern Erwähnungen und Rückverweise. Auch die YAML-Verweise `hauptartikel` und `quellen.ziel` liefern Rückverweise.
