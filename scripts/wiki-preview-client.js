@@ -31,7 +31,14 @@
   });
   const compassMap = find('.map');
   const mapFilters = find('.map-filters');
-  const mapGestures = enableMapGestures(find('.map-viewport'));
+  const minimumMapScale = 1;
+  const maximumMapScale = 6;
+  const initialMapView = { scale: minimumMapScale, x: 0, y: 0 };
+  const mapGestures = enableMapGestures(find('.map-viewport'), {
+    onViewChange: () => rememberAtlas(true),
+    onLevelChange: navigateMapGesture,
+    onTap: pickMapPosition,
+  });
   const positionEditor = find('#position-editor');
   const positionX = find('#position-x');
   const positionY = find('#position-y');
@@ -45,6 +52,7 @@
   let activeRoute = null;
   let placedPage = null;
   let atlasSaveTimer;
+  let pendingMapTransition = null;
 
   function saveAtlasPosition() {
     clearTimeout(atlasSaveTimer);
@@ -81,7 +89,35 @@
     }
   }
 
-  function enableMapGestures(viewport) {
+  function centerOf({ left, top, width, height }) {
+    return { x: left + width / 2, y: top + height / 2 };
+  }
+
+  function zoomView(view, requestedScale, anchor, dx, dy) {
+    const scale = Math.min(maximumMapScale, Math.max(minimumMapScale, requestedScale));
+    const ratio = scale / view.scale;
+    return {
+      scale,
+      x: anchor.x + (view.x - anchor.x) * ratio + dx,
+      y: anchor.y + (view.y - anchor.y) * ratio + dy,
+    };
+  }
+
+  function boundMapOffset(offset, image, viewport) {
+    const limit = Math.max(0, (image - viewport) / 2) + Math.min(image, viewport) * 0.2;
+    return Math.max(-limit, Math.min(limit, offset));
+  }
+
+  function navigateMapGesture({ detail, toParent }) {
+    const level = model.levels[activeRoute.level];
+    const destination = toParent ? model.levels[level.parent]?.href : detail;
+    if (!destination) return false;
+    pendingMapTransition = { destination, returnMarker: toParent ? level.href : undefined };
+    location.hash = destination;
+    return true;
+  }
+
+  function enableMapGestures(viewport, { onViewChange, onLevelChange, onTap }) {
     if (!viewport) return { showSheet() {} };
     const pointers = new Map();
     const dragThreshold = 5;
@@ -90,35 +126,30 @@
     const focusRadius = 56;
     const wheelPause = 220;
     let sheet = null;
-    let scale = 1;
-    let x = 0;
-    let y = 0;
+    let view = initialMapView;
     let moved = false;
     let blockDoubleClick = false;
     let zoomBelowMinimum = 1;
-    let pendingLevel = null;
+    let levelChangeRequested = false;
     let wheelBlocked = false;
     let lastWheel = -Infinity;
 
     function paint() {
       if (!sheet || !viewport.clientWidth || !viewport.clientHeight) return;
-      const limit = (image, view) => Math.max(0, (image - view) / 2) + Math.min(image, view) * 0.2;
-      const maxX = limit(sheet.offsetWidth * scale, viewport.clientWidth);
-      const maxY = limit(sheet.offsetHeight * scale, viewport.clientHeight);
-      x = Math.max(-maxX, Math.min(maxX, x));
-      y = Math.max(-maxY, Math.min(maxY, y));
+      const { scale } = view;
+      const x = boundMapOffset(view.x, sheet.offsetWidth * scale, viewport.clientWidth);
+      const y = boundMapOffset(view.y, sheet.offsetHeight * scale, viewport.clientHeight);
+      view = { scale, x, y };
       sheet.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
     }
 
-    function detailAtCenter(bounds) {
-      const centerX = bounds.left + bounds.width / 2;
-      const centerY = bounds.top + bounds.height / 2;
+    function detailAtCenter(center) {
       let closest = focusRadius;
       let destination;
       for (const pin of sheet.querySelectorAll('.pin[data-drill]:not([hidden])')) {
         const { left, top, width, height } = pin.getBoundingClientRect();
         if (!width || !height) continue;
-        const offset = Math.hypot(centerX - left - width / 2, centerY - top - height / 2);
+        const offset = Math.hypot(center.x - left - width / 2, center.y - top - height / 2);
         if (offset < closest) {
           closest = offset;
           destination = pin.dataset.drill;
@@ -128,33 +159,21 @@
     }
 
     function zoomAt(clientX, clientY, factor, dx = 0, dy = 0) {
-      if (pendingLevel) return false;
-      const bounds = viewport.getBoundingClientRect();
-      const anchorX = clientX - bounds.left - bounds.width / 2;
-      const anchorY = clientY - bounds.top - bounds.height / 2;
-      const requestedScale = scale * factor;
-      const nextScale = Math.min(6, Math.max(1, requestedScale));
-      const ratio = nextScale / scale;
-      x = anchorX + (x - anchorX) * ratio + dx;
-      y = anchorY + (y - anchorY) * ratio + dy;
-      scale = nextScale;
+      if (levelChangeRequested) return false;
+      const center = centerOf(viewport.getBoundingClientRect());
+      const requestedScale = view.scale * factor;
+      view = zoomView(view, requestedScale, { x: clientX - center.x, y: clientY - center.y }, dx, dy);
       paint();
-      rememberAtlas(true);
+      onViewChange();
 
-      zoomBelowMinimum = requestedScale < 1 ? zoomBelowMinimum * requestedScale : 1;
-      let destination;
-      let returnMarker;
-      if (factor > 1 && scale >= detailScale) {
-        destination = detailAtCenter(bounds);
+      zoomBelowMinimum = requestedScale < minimumMapScale ? zoomBelowMinimum * requestedScale : 1;
+      if (factor > 1 && view.scale >= detailScale) {
+        const detail = detailAtCenter(center);
+        if (detail) levelChangeRequested = onLevelChange({ detail });
       } else if (factor < 1 && zoomBelowMinimum <= parentScale) {
-        const level = model.levels[activeRoute.level];
-        destination = model.levels[level.parent]?.href;
-        returnMarker = level.href;
+        levelChangeRequested = onLevelChange({ toParent: true });
       }
-      if (!destination) return false;
-      pendingLevel = { destination, returnMarker };
-      location.hash = destination;
-      return true;
+      return levelChangeRequested;
     }
 
     const point = (event) => ({ x: event.clientX, y: event.clientY });
@@ -201,17 +220,20 @@
       } else {
         if (!moved && distance(previous, current) < dragThreshold) return;
         pointers.set(event.pointerId, current);
-        x += current.x - previous.x;
-        y += current.y - previous.y;
+        view = {
+          scale: view.scale,
+          x: view.x + current.x - previous.x,
+          y: view.y + current.y - previous.y,
+        };
         paint();
-        rememberAtlas(true);
+        onViewChange();
       }
       moved = true;
       viewport.toggleAttribute('data-dragging', true);
     });
     function finishPointer(event) {
-      if (event.type === 'pointerup' && positionButton && pointers.has(event.pointerId) && !moved) {
-        pickMapPosition(event);
+      if (event.type === 'pointerup' && pointers.has(event.pointerId) && !moved) {
+        onTap(event);
       }
       if (pointers.delete(event.pointerId) && pointers.size === 0) viewport.removeAttribute('data-dragging');
     }
@@ -231,20 +253,20 @@
     }, true);
     if (typeof ResizeObserver === 'function') new ResizeObserver(paint).observe(viewport);
 
-    function showSheet(nextSheet, view) {
-      if (sheet === nextSheet && !view) return;
+    function showSheet(nextSheet, restoredView, transition) {
+      if (sheet === nextSheet && !restoredView) return;
       if (sheet) sheet.style.transform = '';
-      const transition = pendingLevel?.destination === location.hash ? pendingLevel : null;
       sheet = nextSheet;
-      scale = 1;
-      x = y = 0;
+      view = initialMapView;
       zoomBelowMinimum = 1;
-      pendingLevel = null;
+      levelChangeRequested = false;
       pointers.clear();
       viewport.removeAttribute('data-dragging');
       if (!sheet) return;
-      if ([view?.scale, view?.x, view?.y].every(Number.isFinite) && view.scale >= 1 && view.scale <= 6) {
-        ({ scale, x, y } = view);
+      if ([restoredView?.scale, restoredView?.x, restoredView?.y].every(Number.isFinite) &&
+          restoredView.scale >= minimumMapScale && restoredView.scale <= maximumMapScale) {
+        const { scale, x, y } = restoredView;
+        view = { scale, x, y };
         paint();
         return;
       }
@@ -253,21 +275,20 @@
       const pin = [...sheet.querySelectorAll('.pin[data-drill]')]
         .find((marker) => marker.dataset.drill === transition.returnMarker);
       if (pin) {
-        const bounds = viewport.getBoundingClientRect();
-        const marker = pin.getBoundingClientRect();
-        let centerX = marker.left + marker.width / 2;
-        let centerY = marker.top + marker.height / 2;
+        const center = centerOf(viewport.getBoundingClientRect());
+        let marker = centerOf(pin.getBoundingClientRect());
         if (pin.hidden) {
           const mapBounds = sheet.getBoundingClientRect();
           const position = getComputedStyle(pin);
           const xPercent = parseFloat(position.getPropertyValue('--x'));
           const yPercent = parseFloat(position.getPropertyValue('--y'));
-          centerX = mapBounds.left + mapBounds.width * xPercent / 100;
-          centerY = mapBounds.top + mapBounds.height * yPercent / 100;
+          marker = {
+            x: mapBounds.left + mapBounds.width * xPercent / 100,
+            y: mapBounds.top + mapBounds.height * yPercent / 100,
+          };
         }
-        scale = detailScale * parentScale;
-        x = (bounds.left + bounds.width / 2 - centerX) * scale;
-        y = (bounds.top + bounds.height / 2 - centerY) * scale;
+        const scale = detailScale * parentScale;
+        view = { scale, x: (center.x - marker.x) * scale, y: (center.y - marker.y) * scale };
         paint();
       }
       if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
@@ -275,7 +296,7 @@
       }
     }
 
-    return { showSheet, getView: () => ({ scale, x, y }) };
+    return { showSheet, getView: () => view };
   }
 
   function select(element, current, value = 'page') {
@@ -364,7 +385,7 @@
     return heading;
   }
 
-  function renderAtlas(route, position) {
+  function renderAtlas(route, position, transition) {
     compassMap.dataset.level = route.level;
     for (const sheet of atlas.querySelectorAll('[data-sheet]')) sheet.hidden = Number(sheet.dataset.sheet) !== route.level;
     for (const marker of atlas.querySelectorAll('.pin')) select(marker, marker.dataset.place === route.selected, 'location');
@@ -377,7 +398,7 @@
     setZoomButton(find('#zoom-in'), drill, 'Hineinzoomen');
     const open = typeof position?.registerOpen === 'boolean' ? position.registerOpen : Boolean(route.file);
     const heading = showRegister(route, open);
-    mapGestures.showSheet(find('[data-sheet="' + route.level + '"]'), position?.view);
+    mapGestures.showSheet(find('[data-sheet="' + route.level + '"]'), position?.view, transition);
     return heading;
   }
 
@@ -492,7 +513,7 @@
   }
 
   function pickMapPosition(event) {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!positionButton || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const bounds = activeSheet().getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width * 100;
     const y = (event.clientY - bounds.top) / bounds.height * 100;
@@ -552,7 +573,9 @@
     }
     const resumeFile = pages.has(readingPosition) ? readingPosition : model.fallback;
     chronicleLink.hash = encodeURIComponent(resumeFile);
-    const heading = isAtlas ? renderAtlas(activeRoute, position) : renderChapter(readingFile);
+    const transition = pendingMapTransition?.destination === location.hash ? pendingMapTransition : null;
+    pendingMapTransition = null;
+    const heading = isAtlas ? renderAtlas(activeRoute, position, transition) : renderChapter(readingFile);
     if (isAtlas) rememberAtlas();
     else mapGestures.showSheet(null);
     if (event) {
