@@ -473,11 +473,10 @@ function saveMapPosition(root, articles, options) {
   const updated = new Map(articles);
   updated.set(article.file, readArticle(raw, article.file));
   validate(updated, buildIndex(updated));
-  console.log(JSON.stringify({ geschrieben: saveChanges(root, articles, updated) }, null, 2));
+  return { geschrieben: saveChanges(root, articles, updated) };
 }
 
-function main() {
-  const [command, ...args] = process.argv.slice(2);
+function parseCommand([command, ...args]) {
   if (!['check', 'plan', 'apply', 'preview', 'export', 'position'].includes(command)) {
     throw new Error('Aufruf: node scripts/wiki-workflow.cjs check|plan|apply|preview|export|position');
   }
@@ -493,64 +492,90 @@ function main() {
     x: { type: 'string' },
     y: { type: 'string' },
   } });
-  const position = command === 'position';
-  if (!position && ['id', 'karte', 'x', 'y'].some((key) => values[key] !== undefined)) {
+  if (command !== 'position' && ['id', 'karte', 'x', 'y'].some((key) => values[key] !== undefined)) {
     throw new Error('Kartenpositionen werden mit position bearbeitet.');
   }
   if (command !== 'apply' && (values.accept.length || values['accept-all'])) throw new Error('Bestätigungen sind nur bei apply zulässig.');
   if (!['plan', 'preview', 'apply'].includes(command) && (values.draft.length || values.link.length)) {
     throw new Error('Entwürfe und Linkprüfung benötigen plan, preview oder apply.');
   }
+  return { command, values };
+}
+
+function inspectWiki(articles) {
+  const ids = buildIndex(articles);
+  return { articles, ids, links: validate(articles, ids) };
+}
+
+function reviewDrafts(before, { draft, link }) {
+  const { articles, drafts } = draft.length ? prepare(before, draft) :
+    { articles: new Map(before), drafts: new Set() };
+  const wiki = inspectWiki(articles);
+  const files = new Set([...drafts, ...link.map((file) => file.replaceAll('\\', '/'))]);
+  return { ...wiki, drafts, files, candidates: suggestions(articles, wiki.ids, files) };
+}
+
+function writePreview(root, { articles, ids, links, candidates }, outputPath, editorial) {
+  const output = path.resolve(outputPath ?? (editorial ? '.delkareth/preview.html' : '.delkareth/pages/index.html'));
+  const relativeOutput = path.relative(root, output);
+  const outsideWiki = path.isAbsolute(relativeOutput) || relativeOutput.startsWith('..' + path.sep);
+  if (path.extname(output) !== '.html' || !outsideWiki) {
+    throw new Error('Die HTML-Ausgabe gehört ausserhalb des Wikis.');
+  }
+  const { renderPreview } = require('./wiki-preview.cjs');
+  atomicWrite(output, renderPreview(articles, ids, links,
+    { inlineToken, localTarget, articleUrl, isReferenceEntry, wikiRoot: root, editorial }, candidates));
+  return output;
+}
+
+function applyReview(root, before, { articles, ids, files, candidates }, values) {
+  const accepted = candidates.filter((item) => item.status === 'eindeutig' &&
+    (values['accept-all'] || values.accept.includes(item.confirmation)));
+  if (values.accept.some((confirmation) => !accepted.some((item) => item.confirmation === confirmation))) {
+    throw new Error('Mindestens eine Bestätigung ist veraltet oder mehrdeutig. Bitte plan erneut ausführen.');
+  }
+  applyLinks(articles, ids, accepted);
+  const repeatsRemoved = removeRepeatedLinks(articles, files);
+  validate(articles, ids);
+  const written = saveChanges(root, before, articles);
+  return {
+    geschrieben: written, linksAngelegt: accepted.length, wiederholteLinksEntfernt: repeatsRemoved,
+    offen: candidates.filter((item) => !accepted.includes(item)),
+  };
+}
+
+function runCommand(command, root, values) {
+  const before = load(root);
+  if (command === 'position') return saveMapPosition(root, before, values);
+  if (command === 'check') {
+    const { articles, ids, links } = inspectWiki(before);
+    return {
+      dateien: articles.size, eintraege: ids.size,
+      links: [...links.values()].reduce((sum, outgoing) => sum + outgoing.length, 0),
+    };
+  }
+  if (command === 'export') return writePreview(root, inspectWiki(before), values.output, false);
+
+  const review = reviewDrafts(before, values);
+  if (command === 'preview') return writePreview(root, review, values.output, true);
+  if (command === 'plan') {
+    return {
+      entwürfe: [...review.drafts].map((file) => ({ file, neu: !before.has(file) })),
+      vorschläge: review.candidates,
+    };
+  }
+  return applyReview(root, before, review, values);
+}
+
+function main() {
+  const { command, values } = parseCommand(process.argv.slice(2));
   const root = path.resolve(values.wiki);
   const lock = path.join(root, '.delkareth.lock');
-  const writesWiki = command === 'apply' || position;
+  const writesWiki = command === 'apply' || command === 'position';
   if (writesWiki) fs.mkdirSync(lock);
   try {
-    const before = load(root);
-    if (position) {
-      saveMapPosition(root, before, values);
-      return;
-    }
-    const { articles, drafts } = prepare(before, values.draft);
-    const publishing = command === 'export';
-    const ids = buildIndex(articles);
-    const links = validate(articles, ids);
-    if (command === 'check') {
-      console.log(JSON.stringify({ dateien: articles.size, eintraege: ids.size,
-        links: [...links.values()].reduce((sum, outgoing) => sum + outgoing.length, 0) }, null, 2));
-      return;
-    }
-    const files = new Set([...drafts, ...values.link.map((file) => file.replaceAll('\\', '/'))]);
-    const candidates = publishing ? [] : suggestions(articles, ids, files);
-    if (command === 'preview' || publishing) {
-      const output = path.resolve(values.output ?? (publishing ? '.delkareth/pages/index.html' : '.delkareth/preview.html'));
-      const relativeOutput = path.relative(root, output);
-      const outsideWiki = path.isAbsolute(relativeOutput) || relativeOutput.startsWith('..' + path.sep);
-      if (path.extname(output) !== '.html' || !outsideWiki) {
-        throw new Error('Die HTML-Ausgabe gehört ausserhalb des Wikis.');
-      }
-      const { renderPreview } = require('./wiki-preview.cjs');
-      atomicWrite(output, renderPreview(articles, ids, links,
-        { inlineToken, localTarget, articleUrl, isReferenceEntry, wikiRoot: root, editorial: !publishing }, candidates));
-      console.log(output);
-      return;
-    }
-    if (command === 'plan') {
-      console.log(JSON.stringify({ entwürfe: [...drafts].map((file) => ({ file, neu: !before.has(file) })),
-        vorschläge: candidates }, null, 2));
-      return;
-    }
-    const accepted = candidates.filter((item) => item.status === 'eindeutig' &&
-      (values['accept-all'] || values.accept.includes(item.confirmation)));
-    if (values.accept.some((confirmation) => !accepted.some((item) => item.confirmation === confirmation))) {
-      throw new Error('Mindestens eine Bestätigung ist veraltet oder mehrdeutig. Bitte plan erneut ausführen.');
-    }
-    applyLinks(articles, ids, accepted);
-    const repeatsRemoved = removeRepeatedLinks(articles, files);
-    validate(articles, ids);
-    const written = saveChanges(root, before, articles);
-    console.log(JSON.stringify({ geschrieben: written, linksAngelegt: accepted.length, wiederholteLinksEntfernt: repeatsRemoved,
-      offen: candidates.filter((item) => !accepted.includes(item)) }, null, 2));
+    const result = runCommand(command, root, values);
+    console.log(typeof result === 'string' ? result : JSON.stringify(result, null, 2));
   } finally {
     if (writesWiki) fs.rmdirSync(lock);
   }
