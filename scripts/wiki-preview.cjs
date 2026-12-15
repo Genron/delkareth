@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createAtlas, designAssets, markerTypes } = require('./wiki-atlas.cjs');
+const { markdownBlocks } = require('./wiki-markdown.cjs');
 
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -61,8 +62,8 @@ function renderBody(article, { inlineToken, localTarget, articleUrl, localImage 
     const firstLine = body.trim().split(/\r?\n/, 1)[0];
     return firstLine ? '<p>' + inline(firstLine) + '</p>' : '';
   }
-  return body.trim().split(/\r?\n\s*\r?\n/).filter(Boolean).map((block) => {
-    const lines = block.split(/\r?\n/);
+  return Array.from(markdownBlocks(body), ({ lines, code }) => {
+    if (code) return '<pre><code>' + escape(lines.join('\n')) + '</code></pre>';
     if (lines.every((line) => /^[-*]\s/.test(line))) {
       return '<ul>' + lines.map((line) => '<li>' + inline(line.slice(2)) + '</li>').join('') + '</ul>';
     }
@@ -72,12 +73,11 @@ function renderBody(article, { inlineToken, localTarget, articleUrl, localImage 
       return '<table><thead><tr>' + cells(rows[0], 'th') + '</tr></thead><tbody>' +
         rows.slice(2).map((row) => '<tr>' + cells(row, 'td') + '</tr>').join('') + '</tbody></table>';
     }
-    const heading = /^(#{2,6})\s+(.+)$/.exec(block);
+    const heading = lines.length === 1 && /^(#{2,6})\s+(.+)$/.exec(lines[0]);
     if (heading) {
       const level = heading[1].length;
       return '<h' + level + '>' + inline(heading[2]) + '</h' + level + '>';
     }
-    if (/^(`{3,}|~{3,})/.test(lines[0])) return '<pre>' + escape(lines.slice(1, -1).join('\n')) + '</pre>';
     if (lines.every((line) => line.startsWith('>'))) {
       return '<blockquote>' + lines.map((line) => inline(line.slice(1).trimStart())).join('<br>') + '</blockquote>';
     }

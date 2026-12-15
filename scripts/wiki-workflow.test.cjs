@@ -205,6 +205,34 @@ test('Mehrdeutige Aliasse bleiben offen, und vorhandene Links und Code bleiben e
     /Wache traf \[Alva\]\(\.\.\/\.\.\/Charaktere\/NPCs\/alva\.md\)\. Alva blieb\. `Alva` und \[Bela\]\(\.\.\/\.\.\/Charaktere\/NPCs\/bela\.md\)\. Bela ging\./);
 });
 
+test('Codeblöcke behalten Leerzeilen und bleiben von der Linkprüfung ausgenommen', (t) => {
+  const fixture = sandbox(t);
+  const code = ['', 'Alva <b>', '', '~~~', '[Fehlt](fehlt.md)', '<!-- nur ein Beispiel'];
+  const guide = 'leitfaden.md';
+  fs.writeFileSync(path.join(fixture.wiki, 'alva.md'), '---\nid: alva\ntyp: person\n---\n# Alva\n');
+  fs.writeFileSync(path.join(fixture.wiki, guide), [
+    '---', 'id: leitfaden', 'typ: artikel', '---', '# Leitfaden', '',
+    '  ~~~~markdown', ...code, '  ~~~~~', '', 'Hier erschien Alva.', '',
+  ].join('\r\n'));
+
+  assert.equal(JSON.parse(fixture.run('check')).links, 0);
+  const { vorschläge: proposed } = JSON.parse(fixture.run('plan', '--link', guide));
+  assert.equal(proposed.length, 1);
+  assert.equal(proposed[0].context, 'Hier erschien Alva.');
+  fixture.run('apply', '--link', guide, '--accept', proposed[0].confirmation);
+  assert.match(fixture.read(guide), /Hier erschien \[Alva\]\(alva\.md\)\./);
+
+  const output = path.join(fixture.directory, 'code.html');
+  fixture.run('preview', '--output', output);
+  const { window } = new JSDOM(fs.readFileSync(output, 'utf8'));
+  t.after(() => window.close());
+  const prose = window.document.getElementById(guide).querySelector('.prose');
+  assert.equal(prose.querySelectorAll('pre').length, 1);
+  assert.equal(prose.querySelector('pre code').textContent, code.join('\n'));
+  assert.equal(prose.querySelector('pre code').children.length, 0);
+  assert.equal(prose.querySelector('p a').textContent, 'Alva');
+});
+
 test('Die Chroniksuche findet Kapiteltitel und lesbare Fundstellen und öffnet Kapitel', { timeout: 15000 }, async (t) => {
   const fixture = sandbox(t);
   const preview = path.join(fixture.directory, 'suche.html');

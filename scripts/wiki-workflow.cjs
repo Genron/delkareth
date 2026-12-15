@@ -4,6 +4,7 @@ const { createHash, randomUUID } = require('node:crypto');
 const { parseArgs } = require('node:util');
 const yaml = require('js-yaml');
 const { mapLevels, markerTypes, coordinate } = require('./wiki-atlas.cjs');
+const { markdownLines } = require('./wiki-markdown.cjs');
 
 const folders = {
   gebiet: 'Geographie/Länder',
@@ -99,21 +100,9 @@ const inlineToken = /!?\[(?:[^\[\]\\\n]|\\.)*\]\(\s*(?:<([^>\r\n]+)>|((?:[^()\s\
 const opaqueLine = /^ {0,3}(?:\[[^\]]+\]:|<!--|<\/?[A-Za-z])|^(?: {4}|\t)|^\s*\|\s*[-:]/;
 
 function scan(article, callback) {
-  let fence;
-  let offset = 0;
-  let inComment = false;
-  for (const [lineIndex, line] of article.body.split(eol).entries()) {
-    const mark = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
-    const commented = inComment || line.includes('<!--');
-    if (commented) inComment = !line.includes('-->');
-    if (mark && !commented) {
-      if (!fence) fence = mark[1];
-      else if (fence[0] === mark[1][0] && mark[1].length >= fence.length && !mark[2].trim()) fence = null;
-    } else if (!fence && !commented && !opaqueLine.test(line)) {
-      const tokens = [...line.matchAll(inlineToken)];
-      callback(line, offset, lineIndex + 1, tokens);
-    }
-    offset += line.length + (article.body[offset + line.length] === '\r' ? 2 : 1);
+  for (const { line, kind, offset, number } of markdownLines(article.body)) {
+    if (kind !== 'text' || opaqueLine.test(line)) continue;
+    callback(line, offset, number, [...line.matchAll(inlineToken)]);
   }
 }
 
