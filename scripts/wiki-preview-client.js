@@ -63,7 +63,6 @@
     if (!activeRoute) return;
     atlasPosition = {
       href: location.hash || '#' + model.home,
-      selected: Boolean(activeRoute.file),
       registerOpen: !register.hidden,
       layers: [...mapFilters.querySelectorAll('input:checked')].map((input) => input.value),
       view: mapGestures.getView(),
@@ -610,17 +609,17 @@
       performance.getEntriesByType?.('navigation')[0]?.type === 'reload';
     let position;
     if (atlasLink && (!location.hash || key === 'atlas' || reloadingAtlas)) {
-      if (atlasRoute(rememberedKey)) {
+      const rememberedRoute = atlasRoute(rememberedKey);
+      let href = '#' + model.home;
+      if (rememberedRoute) {
         position = atlasPosition;
-        key = rememberedKey;
-        history.replaceState(history.state, '', position.href);
-      } else if (key === 'atlas') {
-        key = model.home;
-        history.replaceState(history.state, '', '#' + key);
+        // Older saves kept the last marker URL even after clearing the selection.
+        href = position.selected === false ? model.levels[rememberedRoute.level].href : position.href;
       }
+      history.replaceState(history.state, '', href);
+      key = routeKeyFromHash(href);
     }
     activeRoute = atlasRoute(key);
-    if (activeRoute && position?.selected === false) activeRoute = { level: activeRoute.level };
     const isAtlas = Boolean(activeRoute);
     const threadsRoute = threads && /^(?:handlungsstraenge|fadenansicht)(?:\/(\d+))?$/.exec(key);
     if (threads) threads.hidden = !threadsRoute;
@@ -876,8 +875,11 @@
       if (register.hidden) render(event);
       else scrollToRegister();
     } else if (!marker && event.target.closest('.map-viewport')) {
-      activeRoute = { level: activeRoute.level };
-      renderAtlas(activeRoute);
+      const { href } = model.levels[activeRoute.level];
+      if (location.hash === href) return;
+      history.pushState(null, '', href);
+      activeRoute = atlasRoute(routeKeyFromHash(href));
+      renderAtlas(activeRoute, { registerOpen: !register.hidden });
       rememberAtlas();
     }
   });

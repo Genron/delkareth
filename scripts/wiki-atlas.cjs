@@ -50,7 +50,7 @@ function entryHref(id) {
   return '#atlas/' + id + (id === 'delkareth' || id === 'valryndor' ? '/eintrag' : '');
 }
 
-function createAtlas(ids, escape) {
+function createAtlas(ids, relations, escape) {
   if (!ids.has('delkareth') || !ids.has('valryndor') || !ids.has('tannwacht')) return null;
   const levelIndices = new Map(mapSheets.map(({ id }, index) => [id, index]));
   const levels = mapSheets.map((sheet, index) => {
@@ -85,9 +85,16 @@ function createAtlas(ids, escape) {
   const worldFile = ids.get('delkareth').file;
   entryTargets.set(worldFile, '#atlas/delkareth/eintrag');
   routes['delkareth/eintrag'] = { level: 0, file: worldFile };
+  let initialHref = levelHref(0);
   const sheets = levels.map((level, index) => {
     const visible = new Map([...ids].filter(([, { meta }]) => meta.karte?.id === level.id &&
       (meta.karte.sichtbar_auf ?? [level.visibility]).includes(level.visibility)));
+    if (index === 0 && visible.size) {
+      const [initial] = [...visible.values()].map(({ id, file }) => ({
+        id, connections: new Set(relations.get(file)?.map(({ target }) => target.file)).size,
+      })).sort((a, b) => b.connections - a.connections || a.id.localeCompare(b.id));
+      initialHref = entryHref(initial.id);
+    }
     const areas = [];
     const pins = [...visible.values()].map(({ id, file, title, type, meta }) => {
       const { x, y, flaeche, beschriftung_mobil: mobileLabel } = meta.karte;
@@ -104,7 +111,7 @@ function createAtlas(ids, escape) {
       const href = entryHref(id);
       entryTargets.set(file, href);
       routes[href.slice(7)] = { level: index, file, selected: id };
-      return '<a class="pin' + (realm ? ' realm' : '') + (realm && drill >= 0 ? ' main-realm' : '') +
+      return '<a class="pin' + (realm ? ' realm' : '') +
         (flaeche ? ' area-pin' : '') + '" data-place="' + id + '" data-map-layer="' + layer + '" href="' + href + '"' +
         (mobileLabel ? ' data-mobile-label="' + mobileLabel + '"' : '') +
         (id === 'tannwacht' ? ' id="atlas-marker"' : '') +
@@ -124,7 +131,7 @@ function createAtlas(ids, escape) {
   return {
     entryTargets, routes, drillTargets,
     levels: levels.map((level, index) => ({ ...level, href: levelHref(index) })),
-    worldHref: levelHref(0),
+    initialHref,
     map: `<div class="map" id="atlas-map" role="group" aria-label="Karte von Delkareth">
       <svg class="map-definitions" width="0" height="0" aria-hidden="true"><defs>
         <g id="atlas-world-geometry">${worldPaths}</g>
