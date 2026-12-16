@@ -26,7 +26,7 @@ node scripts/wiki-workflow.cjs export
 
 `export` prüft die Wiki-Daten und erzeugt lokal `.delkareth/pages/index.html` aus allen Artikeln unter `wiki/`. Entwürfe in `.delkareth/eingang/` bleiben lokal. Vorschau und Export betten vorhandene JPEG-, PNG- und WebP-Dateien unter `wiki/` ein. Bildpfade beziehen sich auf den jeweiligen Artikel. Externe HTTP(S)-Bilder erscheinen im Artikeltext als Links. Die Karten-SVGs kommen aus dem Generator.
 
-**GitHub Pages.** Der Workflow «Publish Delkareth» prüft Wiki und Tests und veröffentlicht den statischen Export nach einem Push auf `master`. Er lässt sich auch manuell für `master` starten.
+**GitHub Pages.** Der Workflow «Publish Delkareth» prüft Wiki und Tests und veröffentlicht den statischen Export nach einem Push auf `main`. Er lässt sich auch manuell für `main` starten.
 
 ## YAML-Metadaten im Delkareth-Wiki
 
