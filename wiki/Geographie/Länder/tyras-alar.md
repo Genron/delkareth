@@ -7,6 +7,7 @@ karte:
   x: 78
   y: 48
   sichtbar_auf: [welt]
+  beschriftung_mobil: 48
 ---
 # Tyras Alar
 

@@ -110,7 +110,7 @@ Der optionale Block `karte` legt eine Markerposition für einen Eintrag vom Typ 
 | `karte.x`, `karte.y` | Position auf dem Kartenblatt in Prozent. Beide Werte reichen von 0 bis 100. `x` nimmt nach rechts zu, `y` nach unten. Aurelion liegt bei 53 % vom linken und 42 % vom oberen Bildrand. |
 | `karte.sichtbar_auf` | Die optionale Liste enthält die zu `karte.id` passende Ebene als `[welt]`, `[land]` oder `[detail]`. Fehlt das Feld, wird der Marker auf seinem Blatt angezeigt. `[]` blendet ihn aus. |
 | `karte.flaeche` | Optionale Darstellung einer ungefähren Fläche, etwa des Fichtenwalls. `x` und `y` geben die linke obere Ecke des umschliessenden Rechtecks an, `breite` und `hoehe` dessen positive Ausdehnung auf derselben Skala. Die Fläche muss ganz auf das Kartenblatt passen. |
-| `karte.beschriftung_mobil` | Optional verschiebt `oben` oder `unten` das Markerlabel auf schmalen Bildschirmen. Der geografische Punkt bleibt an seinen Koordinaten. |
+| `karte.beschriftung_mobil` | Optional verschiebt `oben` oder `unten` das Markerlabel auf schmalen Bildschirmen. Eine ganze Pixelzahl versetzt es individuell, wenn das Kartenblatt höchstens 500 Pixel breit dargestellt wird. Negative Werte verschieben es nach oben. Der geografische Punkt folgt weiterhin `x` und `y`. |
 
 ### Kartenverbindungen, Beziehungen und Erwähnungen
 

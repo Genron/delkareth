@@ -7,6 +7,7 @@ karte:
   x: 77
   y: 78
   sichtbar_auf: [welt]
+  beschriftung_mobil: 24
 quellen:
   - text: Delkareth
 ---

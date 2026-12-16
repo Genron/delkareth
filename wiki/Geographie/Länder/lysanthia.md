@@ -7,6 +7,7 @@ karte:
   x: 25
   y: 41
   sichtbar_auf: [welt]
+  beschriftung_mobil: -36
 ---
 # Lysanthia
 

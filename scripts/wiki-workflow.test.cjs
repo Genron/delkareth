@@ -814,7 +814,7 @@ test('Wiki-Koordinaten bestimmen Marker und typisierte Verbindungen auf demselbe
   const originalBody = originalArticle.split(/^---\r?\n/m)[2];
   const newEntry = path.join(fixture.wiki, 'Geographie', 'Schauplätze', 'neue-furt.md');
   fs.writeFileSync(newEntry, '---\nid: neue-furt\ntyp: ort\n' +
-    'karte: {id: valryndor, x: 61, y: 50, sichtbar_auf: [land]}\n' +
+    'karte: {id: valryndor, x: 61, y: 50, sichtbar_auf: [land], beschriftung_mobil: -12}\n' +
     'verbindungen:\n  - {ziel: aurelion, typ: handel}\n  - {ziel: aurelion, typ: fluss}\n' +
     '  - {ziel: steintor, typ: weg}\n---\n# Neue Furt\n');
 
@@ -839,7 +839,9 @@ test('Wiki-Koordinaten bestimmen Marker und typisierte Verbindungen auf demselbe
   const markerCoordinates = ['--x', '--y'].map((property) =>
     tannwachtMarker.style.getPropertyValue(property).replace('%', ''));
   assert.deepEqual(pathToTannwacht(window.document).split(' ').slice(-2), markerCoordinates);
-  assert.ok(find('[data-sheet="1"] .pin[data-place="neue-furt"]'));
+  const newMarker = find('[data-sheet="1"] .pin[data-place="neue-furt"]');
+  assert.equal(newMarker.style.getPropertyValue('--mobile-label-offset'), '-12px');
+  assert.equal(find('.pin[data-place="hesta-rell"]').dataset.mobileLabel, 'oben');
   const routes = [...window.document.querySelectorAll('[data-endpoints="aurelion neue-furt"]')];
   assert.deepEqual(routes.map((route) => route.dataset.connectionType), ['fluss', 'handel']);
   assert.notEqual(routes[0].querySelector('path').getAttribute('d'), routes[1].querySelector('path').getAttribute('d'));

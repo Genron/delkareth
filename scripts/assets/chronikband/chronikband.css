@@ -66,6 +66,7 @@
 #delkareth-chronikband .sheet {
   position:relative; width:min(100%,calc(100cqh * var(--sheet-ratio))); aspect-ratio:var(--sheet-ratio);
   grid-area:1 / 1; isolation:isolate; color:var(--gold);
+  container:atlas-sheet / inline-size;
 }
 #delkareth-chronikband .map-definitions { position:absolute; pointer-events:none; }
 #delkareth-chronikband .map-geography {
@@ -111,17 +112,9 @@
   background:radial-gradient(ellipse at center,#28584f45 0%,#28584f22 65%,transparent 74%);
   border:1px dashed #28584fb3;
 }
-#delkareth-chronikband .pin.area-pin { background:#e8d9b2; color:#172d33; border-color:#375149; }
-#delkareth-chronikband .pin.area-pin .wiki-icon { color:var(--verdigris); }
 #delkareth-chronikband .pin[aria-current="location"],#delkareth-chronikband .pin:hover { z-index:4; background:var(--gold); color:#172d33; }
 #delkareth-chronikband .pin[aria-current="location"] .wiki-icon,#delkareth-chronikband .pin:hover .wiki-icon { color:inherit; }
 #delkareth-chronikband .pin:focus-visible { z-index:5; }
-#delkareth-chronikband .pin.realm {
-  font:400 var(--text-reading)/1.15 var(--font-heading);
-  color:#192f31; background:none; border:0; box-shadow:none; text-shadow:0 0 6px #e6d5b6,0 0 4px #eddfc5;
-}
-#delkareth-chronikband .pin.realm .wiki-icon { color:inherit; }
-#delkareth-chronikband .pin.realm:hover,#delkareth-chronikband .pin.realm[aria-current="location"] { background:#ead7b5; text-shadow:none; }
 #delkareth-chronikband .pin[aria-current="location"] { box-shadow:0 0 0 1px var(--navy-deep),0 0 0 3px var(--gold); }
 #delkareth-chronikband .route { position:absolute; z-index:1; inset:0; width:100%; height:100%; pointer-events:none; }
 #delkareth-chronikband .route path { stroke:#294e4a; stroke-width:1.35; stroke-dasharray:4 4; vector-effect:non-scaling-stroke; fill:none; }
@@ -392,8 +385,7 @@
   #delkareth-chronikband .atlas:has(.register:not([hidden])) { grid-template-rows:max(0px,calc(100% - 64px)) max-content; }
   #delkareth-chronikband .register { overflow:visible; border-inline-start:0; border-top:1px solid var(--paper-rule); }
   #delkareth-chronikband .search input { min-height:44px; }
-  #delkareth-chronikband :is(.pin,.pin.realm) { min-width:44px; min-height:44px; }
-  #delkareth-chronikband .pin.realm { font-size:var(--text-standard); }
+  #delkareth-chronikband .pin { min-width:44px; min-height:44px; }
   #delkareth-chronikband .app-nav :is(a,button),#delkareth-chronikband .trail [data-crumb] > :is(a,[aria-current]),#delkareth-chronikband .zoom-buttons :is(a,button),
   #delkareth-chronikband .paper-link,#delkareth-chronikband .contents :is(a,button),#delkareth-chronikband .chapter-nav :is(a,button),
   #delkareth-chronikband .map-filters label { min-height:44px; }
@@ -411,12 +403,11 @@
   #delkareth-chronikband .trail ol { gap:1px; }
   #delkareth-chronikband .trail [data-crumb] > :is(a,[aria-current]) { padding-inline:5px; }
   #delkareth-chronikband .pin { gap:4px; padding-inline:6px; }
-  #delkareth-chronikband .pin.realm { padding-inline:4px; }
 }
 @media(pointer:coarse) {
   #delkareth-chronikband .app-nav :is(a,button),#delkareth-chronikband .trail [data-crumb] > :is(a,[aria-current]),#delkareth-chronikband .zoom-buttons :is(a,button),
   #delkareth-chronikband .paper-link,#delkareth-chronikband .contents :is(a,button),#delkareth-chronikband .chapter-nav :is(a,button),
-  #delkareth-chronikband :is(.pin,.pin.realm),#delkareth-chronikband .map-filters label { min-height:44px; }
+  #delkareth-chronikband .pin,#delkareth-chronikband .map-filters label { min-height:44px; }
   #delkareth-chronikband .zoom-buttons :is(a,button),#delkareth-chronikband .pin { min-width:44px; }
 }
 
@@ -502,4 +493,7 @@ body { margin:0; }
 @media(max-width:620px), (max-height:30rem) {
   #delkareth-chronikband .pin[data-mobile-label="oben"] { margin-top:-8px; }
   #delkareth-chronikband .pin[data-mobile-label="unten"] { margin-top:8px; }
+}
+@container atlas-sheet (max-width:500px) {
+  #delkareth-chronikband .pin { margin-top:var(--mobile-label-offset,0px); }
 }

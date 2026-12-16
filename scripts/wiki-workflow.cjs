@@ -274,8 +274,8 @@ function validateMap(article, ids, error) {
           area.x + area.breite > 100 || area.y + area.hoehe > 100)) {
         error('karte.flaeche braucht x/y/breite/hoehe innerhalb des Kartenblatts.');
       }
-      if (mobileLabel !== undefined && !['oben', 'unten'].includes(mobileLabel)) {
-        error('karte.beschriftung_mobil braucht oben oder unten.');
+      if (mobileLabel !== undefined && !['oben', 'unten'].includes(mobileLabel) && !Number.isInteger(mobileLabel)) {
+        error('karte.beschriftung_mobil braucht oben, unten oder eine ganze Pixelzahl.');
       }
     }
   }

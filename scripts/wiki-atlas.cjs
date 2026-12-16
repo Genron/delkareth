@@ -100,9 +100,9 @@ function createAtlas(ids, relations, escape) {
     const areas = [];
     const pins = [...visible.values()].map(({ id, file, title, type, meta }) => {
       const { x, y, flaeche, beschriftung_mobil: mobileLabel } = meta.karte;
+      const mobileOffset = Number.isInteger(mobileLabel) ? ';--mobile-label-offset:' + mobileLabel + 'px' : '';
       const layer = type === 'person' || type === 'ereignis' ? type : 'ort';
       const drill = levels.findIndex((candidate) => candidate.id === id && candidate.parent === index);
-      const realm = index === 0 && type === 'gebiet';
       if (flaeche) {
         const { x, y, breite, hoehe } = flaeche;
         areas.push('<div class="map-area forest-area" data-map-layer="' + layer +
@@ -112,12 +112,11 @@ function createAtlas(ids, relations, escape) {
       const href = entryHref(id);
       entryTargets.set(file, href);
       routes[href.slice(7)] = { level: index, file, selected: id };
-      return '<a class="pin' + (realm ? ' realm' : '') +
-        (flaeche ? ' area-pin' : '') + '" data-place="' + id + '" data-map-layer="' + layer + '" href="' + href + '"' +
-        (mobileLabel ? ' data-mobile-label="' + mobileLabel + '"' : '') +
+      return '<a class="pin" data-place="' + id + '" data-map-layer="' + layer + '" href="' + href + '"' +
+        (typeof mobileLabel === 'string' ? ' data-mobile-label="' + escape(mobileLabel) + '"' : '') +
         (id === 'tannwacht' ? ' id="atlas-marker"' : '') +
         (drill >= 0 ? ' data-drill="' + levelHref(drill) + '"' : '') +
-        ' aria-label="' + escape(title) + '" style="--x:' + x + '%;--y:' + y + '%">' +
+        ' aria-label="' + escape(title) + '" style="--x:' + x + '%;--y:' + y + '%' + mobileOffset + '">' +
         wikiIcon(layer) + escape(title) + '</a>';
     });
     const base = level.visibility === 'detail'
