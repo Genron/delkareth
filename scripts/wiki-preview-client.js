@@ -19,9 +19,6 @@
   try { readingPosition = localStorage.getItem(readingPositionKey); } catch {}
   try { atlasPosition = JSON.parse(localStorage.getItem(atlasPositionKey)); } catch {}
   const chronicleSearch = find('#chronicle-search');
-  const chapterSearch = find('#chapter-search');
-  const chapterResults = find('#chapter-search-results');
-  const chapterSearchStatus = find('#chapter-search-status');
   const tocLinks = [...chapter.querySelectorAll('[data-toc-file]')];
   const compactText = (text) => text.replace(/\s+/g, ' ').trim();
   const searchableChapters = tocLinks.map((link) => {
@@ -425,17 +422,70 @@
     return heading;
   }
 
-  function closeChapterResults() {
-    chapterResults.hidden = true;
-    chapterSearchStatus.textContent = '';
+  function setupSearch(container, match, message) {
+    const input = container.querySelector('input');
+    const results = container.querySelector('.search-popover');
+    const status = container.querySelector('.search-status');
+    const list = results.querySelector('ul');
+    const empty = results.querySelector('p');
+
+    function close() {
+      results.hidden = true;
+      status.textContent = '';
+    }
+
+    function search() {
+      const query = compactText(input.value);
+      if (!query) {
+        close();
+        return;
+      }
+      const matches = match(query);
+      list.replaceChildren(...matches.map(({ href, label, excerpt }) => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        const title = document.createElement('strong');
+        title.textContent = label;
+        link.href = href;
+        link.append(title);
+        if (excerpt) {
+          const snippet = document.createElement('span');
+          snippet.textContent = excerpt;
+          link.append(snippet);
+        }
+        item.append(link);
+        return item;
+      }));
+      list.hidden = !matches.length;
+      empty.hidden = Boolean(matches.length);
+      results.hidden = false;
+      status.textContent = matches.length ? message(matches.length) : empty.textContent;
+    }
+
+    input.addEventListener('input', search);
+    input.addEventListener('focus', search);
+    container.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || results.hidden) return;
+      event.preventDefault();
+      input.focus();
+      close();
+    });
+    container.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && !container.contains(event.relatedTarget)) close();
+    });
+    results.addEventListener('click', (event) => {
+      const link = event.target.closest('a');
+      if (link?.hash !== location.hash || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      render(event);
+    });
+    return () => {
+      input.value = '';
+      close();
+    };
   }
 
-  function searchChapters() {
-    const query = compactText(chapterSearch.value);
-    if (!query) {
-      closeChapterResults();
-      return;
-    }
+  function searchChapters(query) {
     const pattern = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'iu');
     const items = [];
     for (const { href, label, passages } of searchableChapters) {
@@ -447,27 +497,27 @@
       const end = (match ? match.index + match[0].length : 0) + 82;
       const excerpt = (start ? '…' : '') + context.slice(start, end).trim() +
         (end < context.length ? '…' : '');
-      const item = document.createElement('li');
-      const link = document.createElement('a');
-      const title = document.createElement('strong');
-      title.textContent = label;
-      link.href = href;
-      link.append(title);
-      if (excerpt) {
-        const snippet = document.createElement('span');
-        snippet.textContent = excerpt;
-        link.append(snippet);
-      }
-      item.append(link);
-      items.push(item);
+      items.push({ href, label, excerpt });
     }
-    const list = chapterResults.querySelector('ul');
-    list.replaceChildren(...items);
-    list.hidden = !items.length;
-    chapterResults.querySelector('p').hidden = Boolean(items.length);
-    chapterResults.hidden = false;
-    chapterSearchStatus.textContent = items.length === 1 ? '1 Kapitel gefunden' :
-      items.length ? items.length + ' Kapitel gefunden' : 'Keine Kapitel gefunden';
+    return items;
+  }
+
+  const resetChapterSearch = setupSearch(chronicleSearch, searchChapters, (count) => count + ' Kapitel gefunden');
+  const resetThreadSearch = threads && setupThreadSearch();
+
+  function setupThreadSearch() {
+    const entries = [...threads.querySelectorAll('[data-search-names]')].map((link) => {
+      const session = link.closest('[data-thread-session]');
+      return {
+        href: link.getAttribute('href'),
+        label: link.textContent,
+        excerpt: session ? 'Ereignis · Session ' + session.dataset.threadSession : 'Handlungsstrang',
+        names: compactText(link.dataset.searchNames).toLocaleLowerCase('de'),
+      };
+    });
+    return setupSearch(find('#thread-search'),
+      (query) => entries.filter(({ names }) => names.includes(query.toLocaleLowerCase('de'))),
+      (count) => count === 1 ? '1 Treffer gefunden' : count + ' Treffer gefunden');
   }
 
   function scrollToRegister() {
@@ -576,8 +626,8 @@
     if (threads) threads.hidden = !threadsRoute;
     atlas.hidden = find('.trail').hidden = registerButton.hidden = !isAtlas;
     chapter.hidden = chronicleSearch.hidden = isAtlas || Boolean(threadsRoute);
-    chapterSearch.value = '';
-    closeChapterResults();
+    resetChapterSearch();
+    resetThreadSearch?.();
     select(atlasLink, isAtlas);
     select(chronicleLink, !isAtlas && !threadsRoute);
     select(threadsLink, Boolean(threadsRoute));
@@ -819,23 +869,6 @@
     const results = register.querySelector('.search-results');
     results.hidden = !query;
     for (const item of results.querySelectorAll('li')) item.hidden = !item.dataset.search.includes(query);
-  });
-  chapterSearch.addEventListener('input', searchChapters);
-  chapterSearch.addEventListener('focus', searchChapters);
-  chronicleSearch.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || chapterResults.hidden) return;
-    event.preventDefault();
-    chapterSearch.focus();
-    closeChapterResults();
-  });
-  chronicleSearch.addEventListener('focusout', (event) => {
-    if (event.relatedTarget && !chronicleSearch.contains(event.relatedTarget)) closeChapterResults();
-  });
-  chapterResults.addEventListener('click', (event) => {
-    const link = event.target.closest('a');
-    if (link?.hash !== location.hash || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    render(event);
   });
   for (const button of atlas.querySelectorAll('.zoom-buttons button')) {
     button.addEventListener('click', () => { if (button.dataset.destination) location.hash = button.dataset.destination; });

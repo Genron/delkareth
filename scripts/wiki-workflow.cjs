@@ -345,7 +345,7 @@ function compileThreadMoments(articles, ids, arcStages, sceneArcs, sessionAnchor
           if (endings.has(id)) error(field + ' schliesst «' + id + '» mehrfach ab.');
           endings.add(id);
         }
-        return { title, article, scene: szene, strands, endings: abschluesse };
+        return { title, article, scene: szene, sceneTitle, strands, endings: abschluesse };
       });
       for (const id of endings) closed.add(id);
       return events;

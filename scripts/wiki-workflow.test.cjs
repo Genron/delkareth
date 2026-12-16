@@ -200,7 +200,7 @@ test('Handlungsstränge filtern den Graphen und wechseln mit der Session in der 
   ].join('\n'));
   const session4 = [
     'sessionnummer: 4', 'momente:', '  - ereignisse:', '      - artikel: zeugenbericht',
-    '      - szene: am-dorfplatz', '        straenge: [zeugen]',
+    '      - szene: am-dorfplatz', '        titel: Begegnung auf dem Platz', '        straenge: [zeugen]',
     '  - ereignisse:', '      - artikel: befreiung-der-aeltesten', '        abschluesse: [verderbnis-fichtenwall]',
     '  - ereignisse:', '      - artikel: buergermeisterwahl-tannwacht', '',
   ].join('\n');
@@ -251,11 +251,42 @@ test('Handlungsstränge filtern den Graphen und wechseln mit der Session in der 
   assert.match(doc.getElementById('session-4.md').querySelector('.prose').textContent, /Zusammenhängende Prosa/);
   const parallel = doc.querySelector('[data-thread-session="4"] .thread-moment');
   assert.equal(parallel.querySelector('.thread-context').textContent, 'Parallel');
-  assert.deepEqual([...parallel.querySelectorAll('.thread-event-title')].map((link) => link.textContent), ['Zeugenbericht', 'Am Dorfplatz']);
+  assert.deepEqual([...parallel.querySelectorAll('.thread-event-title')].map((link) => link.textContent), ['Zeugenbericht', 'Begegnung auf dem Platz']);
   assert.equal(parallel.querySelector('.thread-event').querySelectorAll('.thread-tag').length, 2);
 
   assert.deepEqual([...doc.querySelectorAll('#threads select')].map(({ id }) => id), ['thread-from', 'thread-to']);
-  assert.equal(doc.querySelectorAll('#threads button, #threads input').length, 0);
+  const search = doc.querySelector('#thread-search input');
+  const results = doc.querySelector('#thread-search-results');
+  const query = (value) => {
+    search.value = value;
+    search.dispatchEvent(new dom.window.Event('input'));
+    return [...results.querySelectorAll('a')];
+  };
+  assert.equal(results.hidden, true);
+  assert.deepEqual(query('  ZEUGEN  ').map((link) => [link.textContent, link.hash]), [
+    ['ZeugenHandlungsstrang', '#zeugen.md'],
+    ['ZeugenberichtEreignis · Session 4', '#zeugenbericht.md'],
+  ]);
+  assert.equal(query('Holz')[0].hash, '#session-1.md');
+  assert.equal(doc.querySelector('[data-thread-session="1"]').hidden, true);
+  assert.equal(query('unbekannt').length, 0);
+  assert.equal(results.querySelector('p').hidden, false);
+  const sceneResult = query('am   dorfplatz')[0];
+  assert.match(sceneResult.textContent, /Begegnung auf dem Platz/);
+  assert.equal(sceneResult.hash, '#session-4.md#am-dorfplatz');
+  sceneResult.focus();
+  sceneResult.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  assert.equal(doc.activeElement, search);
+  assert.equal(results.hidden, true);
+  const sceneOpen = new Promise((resolve) => dom.window.addEventListener('hashchange', resolve, { once: true }));
+  query('dorfplatz')[0].click();
+  await sceneOpen;
+  assert.equal(doc.activeElement.dataset.scene, 'am-dorfplatz');
+  assert.equal(results.hidden, true);
+  const threadsOpen = new Promise((resolve) => dom.window.addEventListener('hashchange', resolve, { once: true }));
+  dom.window.location.hash = 'handlungsstraenge/4';
+  await threadsOpen;
+  assert.equal(search.value, '');
 
   const end = doc.querySelector('#thread-to');
   end.value = '1';
