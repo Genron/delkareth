@@ -716,6 +716,7 @@ test('Session 1 verlinkt Tannwacht in beiden Ansichten und führt über den Kapi
     assert.equal(article().id, file);
     assert.equal(visibleLink(article(), heading + ' im Atlas')?.getAttribute('href'), atlasHref);
     assert.equal(visibleLink(article(), 'Ganzer Artikel'), undefined);
+    assert.equal(visibleLink(article(), 'Hineinzoomen'), undefined);
   }
   assert.deepEqual(errors, []);
 });
@@ -760,7 +761,9 @@ test('Der Atlas wählt den Ort der aktuellen Karte und berücksichtigt ausdrück
   assert.equal(registerHeading(), 'Delkareth');
   await navigate(() => document.querySelector('.pin[data-place="valryndor"]').click());
   assert.equal(selected(), 'valryndor');
-  await navigate(() => document.getElementById('zoom-in').click());
+  const registerZoom = register.querySelector('h1 + .register-zoom a');
+  assert.equal(registerZoom?.textContent, 'Hineinzoomen');
+  await navigate(() => registerZoom.click());
   assert.equal(selected(), undefined);
   assert.equal(registerHeading(), 'Valryndor');
 
@@ -890,7 +893,7 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
     await changed;
   }
 
-  find('#close-register').click();
+  find('#toggle-register').click();
   filter('ort').click();
   assert.equal(register.hidden, true);
   assert.equal(hidden('.map-filters'), false);
@@ -921,7 +924,7 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
   search.dispatchEvent(new window.Event('input'));
   await navigate(() => register.querySelector('.search-results li:not([hidden]) a').click());
   assert.equal(registerHeading(), 'Hesta Rell');
-  assert.match(register.textContent, /war Bürgermeisterin von/);
+  assert.match(register.querySelector('.register-excerpt').textContent, /Bürgermeisterin von Tannwacht/);
   assert.equal(find('#atlas-map').dataset.level, '3');
   assert.equal(hidden('.pin[data-place="hesta-rell"]'), true);
   filter('person').click();
@@ -930,7 +933,7 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
   assert.equal(hidden('.pin[data-place="blutritual-tannwacht"]'), true);
 
   const selectedRoute = window.location.hash;
-  find('#close-register').click();
+  find('#toggle-register').click();
   await navigate(() => find('#nav-chronik').click());
   await navigate(() => find('#nav-atlas').click());
   assert.equal(window.location.hash, selectedRoute);

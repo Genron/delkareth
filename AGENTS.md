@@ -15,9 +15,10 @@ Wir erfassen neue Features und Bugs als GitHub-Issues.
 1. Sortiere die offenen Issues nach Priorität und technischer Abhängigkeit. Ziehe Refactorings und andere vorbereitende Arbeiten vor, wenn sie die Umsetzung nachfolgender Issues vereinfachen oder erst ermöglichen.
 2. Erstelle für das Issue einen Branch mit der Issue-Nummer und einer Kurzbeschreibung, zum Beispiel `codex/123-kartenfilter`.
 3. Setze das Issue gemäß seiner Beschreibung um.
-4. Lass die Änderungen reviewen. Committe und pushe den Branch nach dem Review und erstelle einen Pull Request, der auf das Issue verweist.
-5. Merge den Pull Request nach dessen Review und lösche den Feature-Branch auf `origin`.
-6. Wechsle auf `main`, lösche den lokalen Feature-Branch und aktualisiere `main` mit `git pull origin main`.
+4. Lass die Änderungen vor dem Commit von Bugbot reviewen.
+5. Committe und pushe den Branch nach dem Bugbot-Review und erstelle einen Pull Request, der auf das Issue verweist.
+6. Merge den Pull Request nach dessen Review und lösche den Feature-Branch auf `origin`.
+7. Wechsle auf `main`, lösche den lokalen Feature-Branch und aktualisiere `main` mit `git pull origin main`.
 
 ## Entwicklungsgrundsätze
 

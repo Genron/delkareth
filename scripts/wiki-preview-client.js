@@ -323,8 +323,8 @@
         section.hidden = inAtlas;
       }
       placedPage.querySelector('.register-only').hidden = !inAtlas;
-      const drillLink = placedPage.querySelector('.article-open[href^="#atlas/"]');
-      if (drillLink) drillLink.hidden = drillLink.hash === model.levels[activeRoute?.level]?.href;
+      const zoom = placedPage.querySelector('.register-zoom');
+      if (zoom) zoom.hidden = !inAtlas || zoom.firstElementChild.hash === model.levels[activeRoute.level]?.href;
       const position = placedPage.querySelector('[data-edit-position]');
       if (position && inAtlas) {
         const mapId = JSON.parse(position.dataset.position)?.id;
@@ -823,21 +823,12 @@
 
   const threadControls = threads && setupThreadControls();
 
-  function closeRegister() {
-    if (!activeRoute) return;
-    showRegister(activeRoute, false);
-    rememberAtlas();
-    registerButton.focus();
-  }
-
   registerButton.addEventListener('click', () => {
-    if (register.hidden) {
-      showRegister(activeRoute, true);
-      rememberAtlas();
-      find('#search').focus();
-    } else closeRegister();
+    const open = register.hidden;
+    showRegister(activeRoute, open);
+    rememberAtlas();
+    (open ? find('#search') : registerButton).focus();
   });
-  find('#close-register').addEventListener('click', closeRegister);
   register.addEventListener('click', (event) => {
     const button = event.target.closest('[data-edit-position]');
     if (!button) return;
