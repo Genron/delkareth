@@ -2,6 +2,9 @@
 
 Das Chronikband verbindet den Atlas von Delkareth mit den Session-Kapiteln der Kampagne. Die Artikel unter `wiki/` sind die gemeinsame Quelle für die lokale Vorschau und die öffentliche Lesefassung.
 
+- [Wiki-Struktur](docs/wiki-struktur.md) und [Redaktionsablauf](docs/wiki-redaktion.md) für die Kampagnenpflege
+- [Skriptübersicht](scripts/README.md) für die technische Arbeit am Chronikband
+
 ## Chronikband lokal öffnen
 
 Im Projektordner mit Node.js 26 und npm ausführen. Der GitHub-Pages-Workflow verwendet ebenfalls Node.js 26.
@@ -68,7 +71,7 @@ Jede Markdown-Datei unter `wiki/` enthält `id` und `typ` im YAML-Frontmatter un
 | `portraet` | Optionaler relativer Pfad zu einem vorhandenen JPEG-, PNG- oder WebP-Bild unter `wiki/`. Das Porträt erscheint in der Infospalte. |
 | `tags` | Optionale Liste mit Stichwörtern als Text. Die Vorschau zeigt sie in der Infospalte. |
 
-Der Workflow prüft die Referenzen in `ortsbezuege`, `betroffene_laender` und `nahe`. Diese Felder dienen der Datenpflege. Markerpositionen stammen aus `karte`, und `schauplaetze` erscheinen in den Eintragsinfos der Leseansicht. Zeitangaben zur Spielwelt können im Artikeltext stehen. Wie du Änderungen und Linkvorschläge mit `plan` und `apply` bearbeitest, steht in [AGENTS.md](AGENTS.md#wiki-und-chronik-redigieren).
+Der Workflow prüft die Referenzen in `ortsbezuege`, `betroffene_laender` und `nahe`. Diese Felder dienen der Datenpflege. Markerpositionen stammen aus `karte`, und `schauplaetze` erscheinen in den Eintragsinfos der Leseansicht. Zeitangaben zur Spielwelt können im Artikeltext stehen. Wie du Änderungen und Linkvorschläge mit `plan` und `apply` bearbeitest, steht im [Redaktionsablauf](docs/wiki-redaktion.md#änderungen-planen-und-übernehmen).
 
 ### Kartenposition und Sichtbarkeit
 

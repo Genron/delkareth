@@ -1,0 +1,16 @@
+# Wiki und Chronik redigieren
+
+- Lies den Auftrag und die betroffenen Wiki-Artikel. Schreibe erzählende Texte im Präteritum und erhalte den Wortlaut wörtlicher Rede.
+- Jede Wiki-Datei hat YAML-Frontmatter mit `id` und `typ` sowie eine Hauptüberschrift als Anzeigenamen. Verwende bei Korrekturen die bestehende ID. Leite neue IDs aus dem Namen ab, sofern die Spielleitung keine vorgibt. Feldregeln und Beispiele stehen im [README](../README.md#yaml-metadaten-im-delkareth-wiki).
+- Lege Kapitel unter `wiki/Kampagne/Recap/session-N.md` mit `typ: session` und eindeutiger `sessionnummer` an. Erfasse das reale `spieldatum` als `YYYY-MM-DD`, sobald es bekannt ist. Unbekannte Zeitangaben bleiben offen.
+- Suche bei erwähnten Orten, Gebieten und Personen nach vorhandenen Zielen anhand von IDs, Namen und bestätigten Aliasen. Verlinke pro Artikel nur die erste Erwähnung desselben Ziels als relativen Markdown-Link. Kläre neue Artikel, unbestätigte Aliasse und mehrdeutige Ziele mit der Spielleitung anhand der Fundstelle und ihres Kontexts.
+- Markdown-Links liefern Erwähnungen und Rückverweise. Erfasse fachliche Beziehungen mit Bezeichnung und, falls vorhanden, einem Quellenkapitel. Pflege die geografische Hierarchie über `uebergeordnet` im untergeordneten Artikel. Kartenmarker und geografische Verbindungen stammen aus den Wiki-Metadaten. Ein Ort kann bis zur Verortung einem bekannten Gebiet zugeordnet bleiben.
+
+## Änderungen planen und übernehmen
+
+1. Lege vollständige Markdown-Entwürfe in `.delkareth/eingang/` ab. Richte ihre relativen Links am späteren Pfad unter `wiki/` aus.
+2. Führe `plan` mit einem `--draft DATEI` je Entwurf aus. Mit `--link PFAD` kannst du vorhandene Wiki-Dateien in die Linkprüfung aufnehmen. Gib diesen Pfad relativ zu `wiki/` an. Zeige der Spielleitung die Vorschläge mit Kontext. `preview` mit denselben Eingaben erzeugt bei Bedarf vorab eine HTML-Vorschau.
+3. Übernimm bestätigte Vorschläge mit `apply`, denselben Eingaben und einem `--accept BESTÄTIGUNGS-ID` je Vorschlag. Verwende `--accept-all` nur nach ausdrücklicher Sammelbestätigung. Lass mehrdeutige Stellen bis zur Klärung offen. Trage das bestätigte Ziel als relativen Link ein oder ergänze den bestätigten Alias und führe `plan` erneut aus.
+4. Führe nach dem Anwenden `check` und `preview` aus und gib der Spielleitung die lokale HTML-Datei. `.delkareth/` bleibt lokal.
+
+Für neue Kartenpositionen im Atlasregister «Kartenposition wählen» öffnen, auf die Karte klicken oder x und y eingeben und den angezeigten `node scripts/wiki-workflow.cjs position …`-Befehl im Projektordner ausführen. Anschliessend `check` und `preview` ausführen und die Vorschau neu laden.
