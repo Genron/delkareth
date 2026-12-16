@@ -382,8 +382,8 @@ function renderDocument({ atlas, sessions, register, pages, clientModel }, artic
     <nav class="trail" aria-label="Kartenpfad" hidden></nav>
     <div id="chronicle-search" class="search" role="search" aria-label="Chronik" hidden>
       <input id="chapter-search" type="search" aria-label="Chronik durchsuchen" placeholder="Kapitel suchen …" autocomplete="off" aria-controls="chapter-search-results">
-      <span id="chapter-search-status" role="status"></span>
-      <div id="chapter-search-results" class="search-results" hidden>
+      <span id="chapter-search-status" class="search-status" role="status"></span>
+      <div id="chapter-search-results" class="search-results search-popover" hidden>
         <p hidden>Keine Kapitel gefunden</p>
         <ul aria-label="Gefundene Kapitel"></ul>
       </div>
