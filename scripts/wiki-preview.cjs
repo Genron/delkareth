@@ -3,6 +3,7 @@ const path = require('node:path');
 const { createAtlas, designAssets, markerTypes } = require('./wiki-atlas.cjs');
 const { articleBlocks, heading, listItem, markdownBlocks, quote, tableCells } = require('./wiki-markdown.cjs');
 const { renderThreads } = require('./wiki-threads.cjs');
+const { wikiIcon } = require('./wiki-icons.cjs');
 
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -379,7 +380,7 @@ function renderDocument({ atlas, sessions, register, pages, clientModel }, artic
 <style>${stylesheet}</style>
 <div id="delkareth-chronikband">
   <header class="mast">
-    <nav class="trail" aria-label="Kartenpfad" hidden></nav>
+    <nav class="trail" aria-label="Kartenpfad" hidden><ol></ol></nav>
     <div id="chronicle-search" class="search" role="search" aria-label="Chronik" hidden>
       <input id="chapter-search" type="search" aria-label="Chronik durchsuchen" placeholder="Kapitel suchen …" autocomplete="off" aria-controls="chapter-search-results">
       <span id="chapter-search-status" class="search-status" role="status"></span>
@@ -389,11 +390,11 @@ function renderDocument({ atlas, sessions, register, pages, clientModel }, artic
       </div>
     </div>
     <nav class="app-nav" aria-label="Hauptnavigation">
-      ${atlas ? '<a id="nav-atlas" href="#atlas">Atlas</a>' : ''}
-      <a id="nav-chronik" href="${escape(articleUrl(fallback))}">Chronik</a>
-      ${threads ? '<a id="nav-threads" href="#handlungsstraenge">Handlungsstränge</a>' : ''}
-      <button type="button" id="toggle-register" class="sidebar-button" aria-controls="atlas-register" aria-expanded="false" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>Register
+      ${atlas ? `<a id="nav-atlas" href="#atlas" title="Atlas">${wikiIcon('atlas')}<span class="control-label">Atlas</span></a>` : ''}
+      <a id="nav-chronik" href="${escape(articleUrl(fallback))}" title="Chronik">${wikiIcon('chronik')}<span class="control-label">Chronik</span></a>
+      ${threads ? `<a id="nav-threads" href="#handlungsstraenge" title="Handlungsstränge">${wikiIcon('handlungsstraenge')}<span class="control-label">Handlungsstränge</span></a>` : ''}
+      <button type="button" id="toggle-register" class="sidebar-button" aria-controls="atlas-register" aria-expanded="false" title="Register" hidden>
+        ${wikiIcon('register')}<span class="control-label">Register</span>
       </button>
     </nav>
   </header>

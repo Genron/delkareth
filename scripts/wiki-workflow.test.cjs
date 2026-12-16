@@ -907,6 +907,10 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
   }
 
   find('#toggle-register').click();
+  assert.equal(filter('ort').disabled, false);
+  assert.equal(filter('person').disabled, true);
+  assert.equal(filter('ereignis').disabled, true);
+  assert.equal(filter('verbindung').disabled, true);
   filter('ort').click();
   assert.equal(register.hidden, true);
   assert.equal(hidden('.map-filters'), false);
@@ -914,17 +918,24 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
 
   await navigate(() => { window.location.hash = '#atlas/valryndor'; });
   assert.equal(filter('ort').checked, false);
+  assert.equal(filter('ort').disabled, false);
+  assert.equal(filter('verbindung').disabled, true);
   assert.equal(hidden('.forest-area'), true);
   assert.equal(hidden('.route'), true);
   assert.equal(registerHeading(), 'Valryndor');
   filter('ort').click();
   assert.equal(hidden('.forest-area'), false);
   assert.equal(hidden('.route'), false);
+  assert.equal(filter('verbindung').disabled, false);
   filter('verbindung').click();
   assert.equal(hidden('.route'), true);
   assert.equal(hidden('#atlas-marker'), false);
 
   await navigate(() => { window.location.hash = '#atlas/tannwacht/karte'; });
+  assert.equal(filter('person').disabled, false);
+  assert.equal(filter('ereignis').disabled, false);
+  assert.equal(filter('verbindung').disabled, true);
+  assert.equal(filter('verbindung').checked, false);
   filter('person').click();
   assert.equal(hidden('.pin[data-place="hesta-rell"]'), true);
   assert.equal(hidden('.pin[data-place="blutritual-tannwacht"]'), false);
@@ -963,6 +974,7 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
   assert.equal(find('.pin[aria-current]'), null);
 
   await navigate(() => find('#zoom-out').click());
+  assert.equal(filter('verbindung').disabled, false);
   assert.equal(filter('verbindung').checked, false);
   assert.equal(hidden('.route'), true);
 });
