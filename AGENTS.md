@@ -7,3 +7,14 @@ Die Spielleitung pflegt die D&D-Kampagne als Markdown unter `wiki/`. Node.js erz
 - **Wiki-Artikel oder Kartenpositionen ändern.** Lies den [Redaktionsablauf](docs/wiki-redaktion.md). Die [Wiki-Struktur](docs/wiki-struktur.md) zeigt, wo die Artikel liegen. Die [YAML-Feldregeln](README.md#yaml-metadaten-im-delkareth-wiki) stehen im README.
 - **Chronikband, Kartenlogik oder Workflow ändern.** Lies [scripts/AGENTS.md](scripts/AGENTS.md). Die [Skriptübersicht](scripts/README.md) zeigt die Einstiegspunkte.
 - **Lokal prüfen oder die Lesefassung exportieren.** Die Befehle stehen im [README](README.md#chronikband-lokal-öffnen). Entwürfe und erzeugte Dateien unter `.delkareth/` bleiben lokal.
+
+## GitHub-Issues bearbeiten
+
+Wir erfassen neue Features und Bugs als GitHub-Issues.
+
+1. Sortiere die offenen Issues nach Priorität und technischer Abhängigkeit. Ziehe Refactorings und andere vorbereitende Arbeiten vor, wenn sie die Umsetzung nachfolgender Issues vereinfachen oder erst ermöglichen.
+2. Erstelle für das Issue einen Branch mit der Issue-Nummer und einer Kurzbeschreibung, zum Beispiel `codex/123-kartenfilter`.
+3. Setze das Issue gemäß seiner Beschreibung um.
+4. Lass die Änderungen reviewen. Committe und pushe den Branch nach dem Review und erstelle einen Pull Request, der auf das Issue verweist.
+5. Merge den Pull Request nach dessen Review und lösche den Feature-Branch auf `origin`.
+6. Wechsle auf `main`, lösche den lokalen Feature-Branch und aktualisiere `main` mit `git pull origin main`.
