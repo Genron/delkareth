@@ -143,11 +143,6 @@ Der Wald war wieder still.
 
 Doch tief unter den Bäumen liefen die schwarzen Fäden weiterhin zusammen.
 
-**Hauptartikel**
-
-- [Schatten der Vergangenheit](session-1.md)
-- Schwarze Fäden
-
 **Ereignis**
 
 - [Kampf am Flusslager](../Ereignisse/kampf-am-flusslager.md)

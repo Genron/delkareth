@@ -66,8 +66,3 @@ Der von Saint gerettete Firbolg trat auf die Gruppe zu und stellte sich als Maer
 In der Taverne angekommen, gab Zogthar allen eine Runde Bier aus. Obwohl Witt dem sehr skeptisch entgegensah, da aus dem Bierkrug Pilze wuchsen, war das Bier dennoch köstlich.
 
 Die Gruppe von Abenteurern stand nun vor der Frage, wie sie weitermachen sollte: sollten sie zurück in die Hauptstadt reisen, um ihren Gewinn einzustreichen und dem seltsamen Brief nachzugehen, oder sollten sie bleiben und prüfen, ob mit dem Ableben des Druiden auch der [Fluch](../Ereignisse/verderbnis-fichtenwall.md) auf den Bäumen gelöst worden war?
-
-**Hauptartikel**
-
-- Schatten der Vergangenheit
-- [Schwarze Fäden](session-2.md)
