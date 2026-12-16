@@ -14,12 +14,13 @@ const folders = {
   kreatur: 'Bestiary',
   gegenstand: 'Gegenstände',
   ereignis: 'Kampagne/Ereignisse',
-  session: 'Kampagne/Recap',
+  session: 'Kampagne/Session',
+  recap: 'Kampagne/Session/Recap',
   uebersicht: '',
   karte: 'Karten',
   artikel: '',
 };
-const isReferenceEntry = ({ type }) => !['uebersicht', 'karte', 'artikel'].includes(type);
+const isReferenceEntry = ({ type }) => !['uebersicht', 'karte', 'artikel', 'recap'].includes(type);
 const validId = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const eol = /\r?\n/;
 const slug = (value) => value.toLowerCase().replaceAll('ä', 'ae').replaceAll('ö', 'oe')
@@ -331,7 +332,7 @@ function validate(articles, ids) {
         error('Eine Beziehung braucht ziel und bezeichnung.');
       } else {
         ref(relation.ziel, 'beziehungen.ziel');
-        if (relation.quelle !== undefined) ref(relation.quelle, 'beziehungen.quelle', ['session']);
+        if (relation.quelle !== undefined) ref(relation.quelle, 'beziehungen.quelle', ['session', 'recap']);
       }
     }
     validateMap(article, ids, error);
@@ -354,8 +355,8 @@ function validate(articles, ids) {
       }
     });
     if (meta.hauptartikel !== undefined) {
-      if (type !== 'session') error('hauptartikel ist für typ: session vorgesehen.');
-      const target = ref(meta.hauptartikel, 'hauptartikel');
+      if (type !== 'session' && type !== 'recap') error('hauptartikel ist für typ: session und typ: recap vorgesehen.');
+      const target = ref(meta.hauptartikel, 'hauptartikel', type === 'recap' ? ['session'] : undefined);
       if (target) outgoing.push(target.file);
     }
     if (meta.quellen !== undefined && !Array.isArray(meta.quellen)) error('quellen braucht eine Liste.');
@@ -382,7 +383,8 @@ function prepare(before, draftPaths) {
     const draft = readArticle(fs.readFileSync(source, 'utf8'), source);
     const { meta } = draft;
     if (typeof meta.typ !== 'string' || !Object.hasOwn(folders, meta.typ)) throw new Error(source + ' braucht Frontmatter mit gültigem typ.');
-    const id = meta.id ?? (meta.typ === 'session' ? 'session-' + meta.sessionnummer : slug(draft.title));
+    const session = meta.typ === 'session' && [...oldIds.values()].find((article) => article.session === meta.sessionnummer);
+    const id = meta.id ?? (meta.typ === 'session' ? session?.id ?? 'session-' + meta.sessionnummer : slug(draft.title));
     if (typeof id !== 'string' || !validId.test(id) ||
         (meta.typ === 'session' && (!Number.isSafeInteger(meta.sessionnummer) || meta.sessionnummer < 1))) {
       throw new Error(source + ' braucht eine gültige ID oder Sessionnummer.');

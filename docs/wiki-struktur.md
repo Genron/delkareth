@@ -4,7 +4,7 @@ In der Chronik führt **Wiki-Übersicht** zu den Bereichen des Wikis. Vorschau u
 
 | Bereich | Inhalt |
 | --- | --- |
-| `Kampagne/` | Handlungsstränge, Session-Kapitel in `Kampagne/Recap/session-N.md` und Ereignisse in `Kampagne/Ereignisse/` |
+| `Kampagne/` | Hauptartikel der Chronik in `Kampagne/Session/`, Recaps in `Kampagne/Session/Recap/` und Ereignisse in `Kampagne/Ereignisse/` |
 | `Geographie/` | Länder, Städte und Dörfer, Schauplätze und Wahrzeichen |
 | `Charaktere/` | Spielercharaktere und NPCs. Porträts der Spielercharaktere liegen in `Charaktere/Spielercharaktere/bilder/`. |
 | `Organisationen/` | Gruppen, Gilden und Kulte |

@@ -56,7 +56,7 @@ Jede Markdown-Datei unter `wiki/` enthält `id` und `typ` im YAML-Frontmatter un
 | Feld | Bedeutung |
 | --- | --- |
 | `id` | Eindeutige, dauerhafte Kennung in Kleinbuchstaben und Ziffern, bei Bedarf mit Bindestrichen. Andere Einträge können darauf verweisen. Bei Änderungen an Titel oder Dateiname bleibt die ID gleich. |
-| `typ` | Art des Eintrags. Gültig sind `gebiet`, `ort`, `person`, `organisation`, `kreatur`, `gegenstand`, `ereignis`, `session`, `uebersicht`, `karte` und `artikel`. |
+| `typ` | Art des Eintrags. Gültig sind `gebiet`, `ort`, `person`, `organisation`, `kreatur`, `gegenstand`, `ereignis`, `session`, `recap`, `uebersicht`, `karte` und `artikel`. |
 | `untertyp` | Optionale genauere Einordnung, etwa `dorf`, `wald` oder `npc`. |
 | `aliase` | Optionale Liste bestätigter Namensvarianten für die Atlasregister-Suche und Linkvorschläge, etwa `[Aurin]`. |
 | `uebergeordnet` | Eintrags-ID des übergeordneten Ortes oder Gebiets. |
@@ -66,7 +66,7 @@ Jede Markdown-Datei unter `wiki/` enthält `id` und `typ` im YAML-Frontmatter un
 | `nahe` | Liste von Orts- oder Gebiets-IDs zur ungefähren geografischen Einordnung. |
 | `sessionnummer` | Positive, ganzzahlige und eindeutige Pflichtangabe für `typ: session`. Sie bestimmt die Reihenfolge der Kapitel. |
 | `spieldatum` | Optionales reales Datum der Session im Format `YYYY-MM-DD`. |
-| `hauptartikel` | Optionale ID des ausführlichen Wiki-Artikels zu einem Chronikkapitel. |
+| `hauptartikel` | Optionale ID des zugehörigen Hauptartikels. Ein `recap` verweist damit auf den Artikel vom Typ `session`. |
 | `quellen` | Optionale Liste aus `ziel` (Eintrags-ID) und `text` (Anzeigetext). Ohne `text` erscheint der Titel des Ziels. Ein Eintrag mit nur `text` erscheint als Quellenangabe ohne Link. |
 | `portraet` | Optionaler relativer Pfad zu einem vorhandenen JPEG-, PNG- oder WebP-Bild unter `wiki/`. Das Porträt erscheint in der Infospalte. |
 | `tags` | Optionale Liste mit Stichwörtern als Text. Die Vorschau zeigt sie in der Infospalte. |
@@ -95,7 +95,7 @@ verbindungen:
     typ: reise
 ```
 
-`beziehungen` enthält fachliche Verweise im Register. Jede Beziehung braucht `ziel` und `bezeichnung`. Optional gibt `umgekehrt` den Text beim Zieleintrag an und `quelle` verweist über eine Session-ID auf das belegende Kapitel. Das folgende Beispiel steht bei [Hesta Rell](wiki/Charaktere/NPCs/hesta-rell.md).
+`beziehungen` enthält fachliche Verweise im Register. Jede Beziehung braucht `ziel` und `bezeichnung`. Optional gibt `umgekehrt` den Text beim Zieleintrag an und `quelle` verweist über die ID eines Hauptartikels oder Recaps auf die Fundstelle. Das folgende Beispiel steht bei [Hesta Rell](wiki/Charaktere/NPCs/hesta-rell.md).
 
 ```yaml
 beziehungen:

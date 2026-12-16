@@ -8,7 +8,7 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 
 const repo = path.resolve(__dirname, '..');
 const cli = path.join(__dirname, 'wiki-workflow.cjs');
-const sessionFile = 'Kampagne/Recap/session-4.md';
+const recapFile = 'Kampagne/Session/Recap/session-4.md';
 const bowFile = 'Gegenstände/bogen-der-aeltesten.md';
 const jasperFile = 'Charaktere/NPCs/jasper.md';
 const aurinFile = 'Charaktere/Spielercharaktere/vyranrakis-aurin.md';
@@ -34,9 +34,9 @@ function sandbox(t) {
 
 test('YAML bestimmt Eintragstyp, Kapitelreihenfolge und Infospalte unabhängig vom Dateinamen', (t) => {
   const fixture = sandbox(t);
-  fs.mkdirSync(path.join(fixture.wiki, 'Kampagne', 'Recap'), { recursive: true });
-  fs.writeFileSync(path.join(fixture.wiki, 'Kampagne/Recap/session-1.md'),
-    '---\nid: text\ntyp: artikel\ntags: [Erstes Stichwort, Zweites Stichwort]\n---\n# Ein Artikel\n');
+  fs.mkdirSync(path.join(fixture.wiki, 'Kampagne', 'Session', 'Recap'), { recursive: true });
+  fs.writeFileSync(path.join(fixture.wiki, 'Kampagne/Session/Recap/session-1.md'),
+    '---\nid: text\ntyp: recap\ntags: [Erstes Stichwort, Zweites Stichwort]\n---\n# Ein Recap\n');
   fs.writeFileSync(path.join(fixture.wiki, 'a.md'),
     '---\nid: spaeter\ntyp: session\nsessionnummer: 8\n---\n# Später\n\n*1. Januar 2000*\n');
   fs.writeFileSync(path.join(fixture.wiki, 'z.md'),
@@ -48,7 +48,7 @@ test('YAML bestimmt Eintragstyp, Kapitelreihenfolge und Infospalte unabhängig v
   const document = window.document;
   assert.deepEqual([...document.querySelectorAll('[data-toc-file]')].map((link) => link.dataset.tocFile), ['z.md', 'a.md']);
   assert.equal(document.getElementById('a.md').querySelector('.prose em').textContent, '1. Januar 2000');
-  const article = document.getElementById('Kampagne/Recap/session-1.md');
+  const article = document.getElementById('Kampagne/Session/Recap/session-1.md');
   assert.equal(article.querySelector('.article-details h3').textContent, 'Tags');
   assert.equal(article.querySelector('.article-details p').textContent, 'Erstes Stichwort · Zweites Stichwort');
   assert.doesNotMatch(article.querySelector('.prose').textContent, /Stichwort/);
@@ -141,7 +141,7 @@ test('Wiki-Übersichten verlinken Unterordner und Artikel und listen sonstige Da
     await navigated;
     assert.equal(document.querySelector('.chapter-copy article:not([hidden])').id, file);
   }
-  assert.equal(document.querySelector('.chapter-copy article').id, 'Kampagne/Recap/session-3.md');
+  assert.equal(document.querySelector('.chapter-copy article').id, 'Kampagne/Session/session-3.md');
   await follow(document.querySelector('.wiki-contents-link'), 'index.md');
   const folder = 'Karten & Bilder/index.md';
   await follow(document.getElementById('index.md').querySelector('[data-wiki-file="' + folder + '"]'), folder);
@@ -154,35 +154,35 @@ test('Wiki-Übersichten verlinken Unterordner und Artikel und listen sonstige Da
   assert.equal(files.querySelector('small').textContent, 'karte [alt].md');
   assert.match(files.textContent, /karte\.png/);
   assert.match(document.getElementById(nested + '/Leer/index.md').textContent, /Dieser Ordner ist leer/);
-  assert.ok(document.getElementById('Kampagne/Recap/index.md').querySelector('[data-wiki-file="Kampagne/Recap/session-3.md"]'));
+  assert.ok(document.getElementById('Kampagne/Session/index.md').querySelector('[data-wiki-file="Kampagne/Session/session-3.md"]'));
   assert.equal(fs.existsSync(path.join(fixture.wiki, 'index.md')), false);
 });
 
-test('Session 4 erzeugt Einträge und Links und kann gefahrlos erneut verarbeitet werden', (t) => {
+test('Der Recap zu Session 4 erzeugt Einträge und Links und kann erneut verarbeitet werden', (t) => {
   const fixture = sandbox(t);
   fs.cpSync(path.join(repo, 'wiki'), fixture.wiki, { recursive: true });
   const original = (file) => fs.readFileSync(path.join(repo, 'wiki', file), 'utf8')
     .replaceAll('\r\n', '\n').replace(/^---\n[\s\S]*?\n---\n/, '');
-  for (const file of [sessionFile, bowFile, jasperFile]) fs.unlinkSync(path.join(fixture.wiki, file));
+  for (const file of [recapFile, bowFile, jasperFile]) fs.unlinkSync(path.join(fixture.wiki, file));
 
-  const intake = original(sessionFile)
-    .replace('*[Bogen der Ältesten](../../Gegenst%C3%A4nde/bogen-der-aeltesten.md)*', '*Bogen der Ältesten*')
-    .replace('[Jasper](../../Charaktere/NPCs/jasper.md)', 'Jasper')
-    .replace('[Aurin](../../Charaktere/Spielercharaktere/vyranrakis-aurin.md)', 'Aurin');
-  assert.notEqual(intake, original(sessionFile));
+  const intake = original(recapFile)
+    .replace('*[Bogen der Ältesten](../../../Gegenst%C3%A4nde/bogen-der-aeltesten.md)*', '*Bogen der Ältesten*')
+    .replace('[Jasper](../../../Charaktere/NPCs/jasper.md)', 'Jasper')
+    .replace('[Aurin](../../../Charaktere/Spielercharaktere/vyranrakis-aurin.md)', 'Aurin');
+  assert.notEqual(intake, original(recapFile));
   const sessionSource = 'quellen: [{ziel: session-4, text: Session 4 – Die Narbe der Ältesten}]';
   const drafts = [
-    ...fixture.draft('session-4', ['typ: session', 'sessionnummer: 4', 'spieldatum: 2026-12-10'], intake),
+    ...fixture.draft('session-4', ['id: session-4', 'typ: recap', 'hauptartikel: die-narbe-der-aeltesten'], intake),
     ...fixture.draft('bogen', ['typ: gegenstand', sessionSource], original(bowFile)),
     ...fixture.draft('jasper', ['typ: person', 'untertyp: npc', 'ortsbezuege: [tannwacht]', sessionSource], original(jasperFile)),
     ...fixture.draft('aurin', ['id: vyranrakis-aurin', 'typ: person', 'untertyp: spielercharakter', 'aliase: [Aurin]'], original(aurinFile)),
   ];
   const plan = JSON.parse(fixture.run('plan', ...drafts));
   assert.deepEqual(plan['entwürfe'].filter(({ neu }) => neu).map(({ file }) => file).sort(),
-    [sessionFile, bowFile, jasperFile].sort());
+    [recapFile, bowFile, jasperFile].sort());
   assert.equal(fs.existsSync(path.join(fixture.wiki, bowFile)), false);
   for (const [label, id] of [['Bogen der Ältesten', 'bogen-der-aeltesten'], ['Jasper', 'jasper'], ['Aurin', 'vyranrakis-aurin']]) {
-    assert.ok(plan['vorschläge'].some((item) => item.file === sessionFile && item.label === label &&
+    assert.ok(plan['vorschläge'].some((item) => item.file === recapFile && item.label === label &&
       item.status === 'eindeutig' && item.targets[0] === id), label);
   }
   const staged = path.join(fixture.directory, 'plan.html');
@@ -192,16 +192,16 @@ test('Session 4 erzeugt Einträge und Links und kann gefahrlos erneut verarbeite
   const applied = JSON.parse(fixture.run('apply', ...drafts, '--accept-all'));
   assert.equal(applied.geschrieben.length, 4);
   assert.ok(applied.linksAngelegt >= 3);
-  assert.ok(fixture.read(sessionFile).includes('[Bogen der Ältesten](../../Gegenst%C3%A4nde/bogen-der-aeltesten.md)'));
-  assert.ok(fixture.read(sessionFile).includes('[Jasper](../../Charaktere/NPCs/jasper.md)'));
-  assert.ok(fixture.read(sessionFile).includes('[Aurin](../../Charaktere/Spielercharaktere/vyranrakis-aurin.md)'));
-  const after = fixture.read(sessionFile);
+  assert.ok(fixture.read(recapFile).includes('[Bogen der Ältesten](../../../Gegenst%C3%A4nde/bogen-der-aeltesten.md)'));
+  assert.ok(fixture.read(recapFile).includes('[Jasper](../../../Charaktere/NPCs/jasper.md)'));
+  assert.ok(fixture.read(recapFile).includes('[Aurin](../../../Charaktere/Spielercharaktere/vyranrakis-aurin.md)'));
+  const after = fixture.read(recapFile);
   assert.deepEqual(JSON.parse(fixture.run('apply', ...drafts, '--accept-all')).geschrieben, []);
   assert.deepEqual(JSON.parse(fixture.run('apply', ...drafts)).geschrieben, []);
-  assert.equal(fixture.read(sessionFile), after);
+  assert.equal(fixture.read(recapFile), after);
   const check = JSON.parse(fixture.run('check'));
-  assert.equal(check.dateien, 101);
   const baseline = JSON.parse(execFileSync(process.execPath, [cli, 'check'], { cwd: repo, encoding: 'utf8' }));
+  assert.equal(check.dateien, baseline.dateien);
   assert.ok(check.links >= baseline.links);
 
   const preview = path.join(fixture.directory, 'preview.html');
@@ -216,7 +216,7 @@ test('Session 4 erzeugt Einträge und Links und kann gefahrlos erneut verarbeite
   t.after(() => window.close());
   assert.deepEqual(errors, []);
   assert.equal(window.document.querySelector('article:not([hidden]) h1').textContent, 'Bogen der Ältesten');
-  assert.match(window.document.querySelector('article:not([hidden])').textContent, /Erwähnt in der Chronik.*Die Narbe der Ältesten/s);
+  assert.match(window.document.querySelector('article:not([hidden])').textContent, /Weitere Rückverweise.*Die Narbe der Ältesten/s);
   assert.equal(window.document.querySelectorAll('.contents ol li').length, 4);
   assert.match(window.document.getElementById('Geographie/Städte & Dörfer/tannwacht.md').textContent, /ehemalige Bürgermeisterin.*Hesta Rell/s);
 });
@@ -303,16 +303,15 @@ test('Die Chroniksuche findet Kapiteltitel und lesbare Fundstellen und öffnet K
   assert.equal(document.querySelector('.trail').hidden, true);
   assert.equal(panel.hidden, true);
 
-  search('  TANnwacht  ');
+  search('  MAerun  ');
   assert.equal(panel.hidden, false);
   assert.deepEqual(results().map((link) => link.querySelector('strong').textContent), [
     'Session 1 · Schatten der Vergangenheit',
     'Session 2 · Schwarze Fäden',
-    'Session 4 · Die Narbe der Ältesten',
   ]);
-  assert.ok(results().every((link) => /Tannwacht/.test(link.querySelector('span').textContent)));
+  assert.ok(results().every((link) => /Maerun/.test(link.querySelector('span').textContent)));
   search('session 2 · schwarze   FÄDEN');
-  assert.deepEqual(results().map((link) => link.hash), ['#' + encodeURIComponent('Kampagne/Recap/session-2.md')]);
+  assert.deepEqual(results().map((link) => link.hash), ['#' + encodeURIComponent('Kampagne/Session/session-2.md')]);
   search('www.worldanvil.com');
   assert.equal(panel.querySelector('p').textContent, 'Keine Kapitel gefunden');
   assert.equal(panel.querySelector('p').hidden, false);
@@ -320,12 +319,12 @@ test('Die Chroniksuche findet Kapiteltitel und lesbare Fundstellen und öffnet K
   search('  ');
   assert.equal(panel.hidden, true);
 
-  search('Tannwacht');
+  search('Maerun');
   results()[0].focus();
   results()[0].dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   assert.equal(panel.hidden, true);
   assert.equal(document.activeElement, input);
-  search('Tannwacht');
+  search('Maerun');
   const target = results()[1];
   await navigate(target);
   assert.equal(document.querySelector('#nav-chronik').getAttribute('aria-current'), 'page');
@@ -344,7 +343,7 @@ test('Session 1 verlinkt Tannwacht in beiden Ansichten und führt über den Kapi
   const fixture = sandbox(t);
   const preview = path.join(fixture.directory, 'pilot.html');
   execFileSync(process.execPath, [cli, 'preview', '--output', preview], { cwd: repo });
-  const chapter = 'Kampagne/Recap/session-1.md';
+  const chapter = 'Kampagne/Session/session-1.md';
   const tannwacht = 'Geographie/Städte & Dörfer/tannwacht.md';
   const diagnostics = new VirtualConsole();
   const errors = [];
@@ -355,7 +354,7 @@ test('Session 1 verlinkt Tannwacht in beiden Ansichten und führt über den Kapi
     runScripts: 'dangerously',
     virtualConsole: diagnostics,
     beforeParse(browser) {
-      browser.localStorage.setItem('delkareth-reading-position', 'Kampagne/Recap/session-2.md');
+      browser.localStorage.setItem('delkareth-reading-position', 'Kampagne/Session/session-2.md');
       browser.matchMedia = (query) => ({ matches: query === '(max-width: 620px)' });
       browser.HTMLElement.prototype.scrollIntoView = function () { scrollTargets.push(this.id); };
     },
@@ -387,6 +386,11 @@ test('Session 1 verlinkt Tannwacht in beiden Ansichten und führt über den Kapi
     await navigated;
   };
 
+  assert.equal(article().id, chapter);
+  await click(linkNamed(article(), 'Recap lesen'));
+  assert.equal(article().id, 'Kampagne/Session/Recap/session-1.md');
+  assert.equal(article().querySelector('.chapter-nav'), null);
+  await click(linkNamed(article(), 'Session 1 · Schatten der Vergangenheit · In der Chronik'));
   assert.equal(article().id, chapter);
   assert.equal(window.localStorage.getItem('delkareth-reading-position'), chapter);
   assert.equal(document.getElementById('atlas').hidden, true);
@@ -511,7 +515,7 @@ test('Der Atlas wählt den Ort der aktuellen Karte und berücksichtigt ausdrück
   write('Geographie/Schauplätze/tannwacht.md', '---\nid: tannwacht\ntyp: ort\n' +
     'karte: {id: valryndor, x: 35, y: 47}\n---\n# Tannwacht');
   write('Geographie/Schauplätze/steintor.md', '---\nid: steintor\ntyp: ort\n---\n# Steintor');
-  const chapter = 'Kampagne/Recap/session-1.md';
+  const chapter = 'Kampagne/Session/session-1.md';
   write(chapter, '---\nid: session-1\ntyp: session\nsessionnummer: 1\nschauplaetze: [tannwacht]\n---\n' +
     '# Ankunft in Tannwacht\n\n[Tannwacht](../../Geographie/Schaupl%C3%A4tze/tannwacht.md) in ' +
     '[Valryndor](../../Geographie/L%C3%A4nder/valryndor.md)');

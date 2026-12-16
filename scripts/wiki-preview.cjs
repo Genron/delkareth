@@ -88,7 +88,7 @@ function renderBody(article, { inlineToken, localTarget, articleUrl, localImage 
 const captions = {
   gebiet: 'Reich', ort: 'Schauplatz', person: 'Person', organisation: 'Organisation',
   ereignis: 'Ereignis', gegenstand: 'Gegenstand', kreatur: 'Kreatur',
-  uebersicht: 'Übersicht', karte: 'Karte', artikel: 'Wiki',
+  uebersicht: 'Übersicht', karte: 'Karte', artikel: 'Wiki', recap: 'Recap',
 };
 const subtypeCaptions = { dorf: 'Dorf', wald: 'Wald', kontinent: 'Kontinent', spielercharakter: 'Spielercharakter' };
 const dateFormat = new Intl.DateTimeFormat('de-CH', {
