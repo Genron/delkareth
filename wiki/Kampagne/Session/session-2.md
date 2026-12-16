@@ -6,6 +6,10 @@ recap: session-2
 spieldatum: 2026-08-13
 schauplaetze:
   - fichtenwall
+momente:
+  - ereignisse:
+      - artikel: kampf-am-flusslager
+        szene: der-wald-schlägt-zurück
 ---
 # Schwarze Fäden
 
@@ -138,11 +142,6 @@ Völlig erschöpft kehrte die Gruppe zum Lager zurück. Die vier Abenteurer übe
 Der Wald war wieder still.
 
 Doch tief unter den Bäumen liefen die schwarzen Fäden weiterhin zusammen.
-
-**Hauptartikel**
-
-- [Schatten der Vergangenheit](session-1.md)
-- Schwarze Fäden
 
 **Ereignis**
 

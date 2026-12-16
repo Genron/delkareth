@@ -130,6 +130,157 @@ test('Hauptartikel und Quellen im YAML erzeugen Links und Rückverweise', (t) =>
   assert.match(fixture.fail('check').stderr.toString(), /quellen\.ziel verweist auf eine unbekannte ID \(fehlt\)/);
 });
 
+test('Handlungsstränge nutzen die Reihenfolge im Wiki und erlauben gemeinsame Etappen', (t) => {
+  const fixture = sandbox(t);
+  const write = (id, type, body, extra = '') => fs.writeFileSync(path.join(fixture.wiki, id + '.md'),
+    '---\nid: ' + id + '\ntyp: ' + type + '\n' + extra + '---\n' + body + '\n');
+  write('session-1', 'session', '# Kapitel', 'sessionnummer: 1\n');
+  write('recap-1', 'recap', '# Zusammenfassung', 'hauptartikel: session-1\n');
+  write('beginn', 'ereignis', '# Beginn', 'quellen: [{ziel: recap-1}]\n');
+  write('ende', 'ereignis', '# Ende');
+  write('bogen-a', 'handlungsstrang', '# Erster Bogen\n\n[Beginn](beginn.md)\n\n## Etappen\n\n1. [Ende](ende.md)\n2. [Beginn](beginn.md)');
+  write('bogen-b', 'handlungsstrang', '# Zweiter Bogen\n\n## Etappen\n\n1. [Beginn](beginn.md)');
+
+  fixture.run('apply', '--link', 'bogen-a.md');
+  assert.match(fixture.read('bogen-a.md'), /2\. \[Beginn\]\(beginn\.md\)/);
+  const output = path.join(fixture.directory, 'arc.html');
+  fixture.run('export', '--output', output);
+  const dom = new JSDOM(fs.readFileSync(output, 'utf8'));
+  t.after(() => dom.window.close());
+  const doc = dom.window.document;
+  assert.deepEqual([...doc.querySelectorAll('#bogen-a\\.md .prose ol a')].map((link) => link.textContent), ['Ende', 'Beginn']);
+  const referenceLinks = (id) => [...doc.getElementById(id).querySelector('.entry-details .register-block').querySelectorAll('a')]
+    .map((link) => link.textContent);
+  assert.deepEqual(referenceLinks('beginn.md'), ['Erster Bogen', '← Ende', 'Zweiter Bogen']);
+  assert.deepEqual([...doc.querySelectorAll('.contents [data-chapter-strands="session-1.md"] a')].map((link) => link.textContent),
+    ['Erster Bogen', 'Zweiter Bogen']);
+
+  write('bogen-b', 'handlungsstrang', '# Zweiter Bogen\n\n## Etappen\n\n1. [Kapitel](session-1.md)');
+  assert.match(fixture.fail('check').stderr, /Eine Etappe muss auf ein Ereignis oder eine Szene verweisen/);
+});
+
+test('Die Lesespur springt zum verlinkten Kapitelabschnitt und zeigt dort den Handlungsstrang', async (t) => {
+  const fixture = sandbox(t);
+  const write = (id, type, body, extra = '') => fs.writeFileSync(path.join(fixture.wiki, id + '.md'),
+    '---\nid: ' + id + '\ntyp: ' + type + '\n' + extra + '---\n' + body + '\n');
+  write('session-1', 'session', '# Kapitel\n\n### Rückkehr\n\nEine Szene.', 'sessionnummer: 1\n');
+  write('ereignis', 'ereignis', '# Ereignis');
+  const arc = '# Handlungsstrang\n\n## Lesespur durch die Chronik\n\n1. [Ereignis](ereignis.md)\n';
+  write('bogen', 'handlungsstrang', arc + '2. [Zur Szene](session-1.md#rückkehr)');
+  const output = path.join(fixture.directory, 'scene.html');
+  fixture.run('preview', '--output', output);
+  const scrolled = [];
+  const dom = new JSDOM(fs.readFileSync(output, 'utf8'), {
+    url: 'https://delkareth.test/#bogen.md', runScripts: 'dangerously',
+    beforeParse(browser) {
+      browser.HTMLElement.prototype.scrollIntoView = function () { scrolled.push(this.dataset.scene); };
+    },
+  });
+  t.after(() => dom.window.close());
+  const { document } = dom.window;
+  const sceneLink = document.querySelector('#chapter article .prose a[href*="session-1.md#"]');
+  const changed = new Promise((resolve) => dom.window.addEventListener('hashchange', resolve, { once: true }));
+  sceneLink.click();
+  await changed;
+  assert.equal(document.activeElement.textContent, 'Rückkehr');
+  assert.deepEqual(scrolled, ['rückkehr']);
+  assert.equal(document.activeElement.nextElementSibling.querySelector('a').hash, '#bogen.md');
+
+  write('bogen', 'handlungsstrang', arc + '2. [Zur Szene](session-1.md#falsch)');
+  assert.match(fixture.fail('check').stderr, /fehlende Kapitelüberschrift/);
+});
+
+test('Handlungsstränge filtern den Graphen und wechseln mit der Session in der rechten Spalte', async (t) => {
+  const fixture = sandbox(t);
+  const write = (id, type, body, extra = '') => fs.writeFileSync(path.join(fixture.wiki, id + '.md'),
+    '---\nid: ' + id + '\ntyp: ' + type + '\n' + extra + '---\n' + body + '\n');
+  write('session-1', 'session', '# Erstes Kapitel', [
+    'sessionnummer: 1', 'momente:', '  - ereignisse:',
+    '      - titel: Das Holz fault', '        straenge: [verderbnis-fichtenwall]', '',
+  ].join('\n'));
+  const session4 = [
+    'sessionnummer: 4', 'momente:', '  - ereignisse:', '      - artikel: zeugenbericht',
+    '      - szene: am-dorfplatz', '        straenge: [zeugen]',
+    '  - ereignisse:', '      - artikel: befreiung-der-aeltesten', '        abschluesse: [verderbnis-fichtenwall]',
+    '  - ereignisse:', '      - artikel: buergermeisterwahl-tannwacht', '',
+  ].join('\n');
+  write('session-4', 'session', '# Kapitel\n\n### Am Dorfplatz\n\nZusammenhängende Prosa.', session4);
+  write('befreiung-der-aeltesten', 'ereignis', '# Befreiung');
+  write('buergermeisterwahl-tannwacht', 'ereignis', '# Wahl');
+  write('zeugenbericht', 'ereignis', '# Zeugenbericht');
+  write('verderbnis-fichtenwall', 'handlungsstrang', '# Verderbnis im Fichtenwall\n\n## Etappen\n\n1. [Zeugenbericht](zeugenbericht.md)\n2. [Befreiung](befreiung-der-aeltesten.md)', 'erstellt_am: "2026-12-15"\n');
+  write('handlungsstrang-buergermeisterwahl-tannwacht', 'handlungsstrang', '# Bürgermeisterwahl in Tannwacht\n\n## Etappen\n\n1. [Wahl](buergermeisterwahl-tannwacht.md)', 'erstellt_am: "2026-12-16"\n');
+  write('zeugen', 'handlungsstrang', '# Zeugen\n\n## Etappen\n\n1. [Zeugenbericht](zeugenbericht.md)');
+  const output = path.join(fixture.directory, 'threads.html');
+  fixture.run('preview', '--output', output);
+  const dom = new JSDOM(fs.readFileSync(output, 'utf8'), {
+    url: 'https://delkareth.test/#handlungsstraenge/4', runScripts: 'dangerously',
+    beforeParse(browser) {
+      browser.Element.prototype.getBoundingClientRect = function () {
+        if (this.classList.contains('thread-graph')) return { top: 0, width: 160, height: 1000 };
+        const elements = [...browser.document.querySelectorAll('.thread-session h2, .thread-event')];
+        return { top: elements.indexOf(this) * 60 + 12, width: 200, height: 40 };
+      };
+    },
+  });
+  t.after(() => dom.window.close());
+  const doc = dom.window.document;
+  assert.equal(doc.querySelector('#threads').hidden, false);
+  assert.equal(doc.activeElement.id, 'thread-session-4');
+  assert.equal(doc.getElementById('thread-from').value, '4');
+  assert.equal(doc.querySelector('[data-thread-session="1"]').hidden, true);
+  assert.match(doc.querySelector('#thread-summary').textContent, /3 Handlungsstränge/);
+  assert.match(doc.querySelector('.thread-statuses').textContent, /FichtenwallAbgeschlossen · Session 4/);
+  assert.match(doc.querySelector('.thread-statuses').textContent, /Bürgermeisterwahl in TannwachtOffen/);
+  assert.doesNotMatch(doc.querySelector('.thread-key').textContent, /\bMain\b/);
+  const ending = doc.querySelector('[data-thread-endings="verderbnis-fichtenwall"]').closest('.thread-moment');
+  assert.match(ending.querySelector('.thread-event').textContent, /Fichtenwall · AbschlussBefreiung/);
+  const graph = doc.querySelector('.thread-graph');
+  const branch = (id) => graph.querySelector('[data-graph-branch="' + id + '"]');
+  const fichtenwallPath = branch('verderbnis-fichtenwall').getAttribute('d');
+  const endpoint = graph.querySelector('rect[data-graph-node="end"]');
+  assert.match(fichtenwallPath, /^M [\d.]+ 0 C /);
+  assert.ok(fichtenwallPath.endsWith(' ' + (Number(endpoint.getAttribute('x')) + 4.5) + ' ' + (Number(endpoint.getAttribute('y')) + 4.5)));
+  assert.equal(Number(endpoint.getAttribute('x')) + 4.5, 9);
+  assert.ok(graph.querySelector('circle[data-graph-node="shared"]'));
+  const election = 'handlungsstrang-buergermeisterwahl-tannwacht';
+  assert.match(branch(election).getAttribute('d'), /^M 9 .* C /);
+  assert.equal(graph.querySelectorAll('[data-graph-branch]').length, 3);
+  assert.notEqual(branch('zeugen').dataset.graphLane, branch('verderbnis-fichtenwall').dataset.graphLane);
+  assert.equal(branch(election).dataset.graphLane, branch('verderbnis-fichtenwall').dataset.graphLane);
+  assert.match(doc.getElementById('session-4.md').querySelector('.prose').textContent, /Zusammenhängende Prosa/);
+  const parallel = doc.querySelector('[data-thread-session="4"] .thread-moment');
+  assert.equal(parallel.querySelector('.thread-context').textContent, 'Parallel');
+  assert.deepEqual([...parallel.querySelectorAll('.thread-event-title')].map((link) => link.textContent), ['Zeugenbericht', 'Am Dorfplatz']);
+  assert.equal(parallel.querySelector('.thread-event').querySelectorAll('.thread-tag').length, 2);
+
+  assert.deepEqual([...doc.querySelectorAll('#threads select')].map(({ id }) => id), ['thread-from', 'thread-to']);
+  assert.equal(doc.querySelectorAll('#threads button, #threads input').length, 0);
+
+  const end = doc.querySelector('#thread-to');
+  end.value = '1';
+  end.dispatchEvent(new dom.window.Event('change'));
+  assert.equal(doc.getElementById('thread-from').value, '1');
+  assert.equal(doc.querySelector('[data-thread-session="4"]').hidden, true);
+  assert.equal(doc.querySelector('[data-thread-session="1"]').hidden, false);
+  const navigate = async (file) => {
+    const changed = new Promise((resolve) => dom.window.addEventListener('hashchange', resolve, { once: true }));
+    dom.window.location.hash = file;
+    await changed;
+    return [...doc.querySelectorAll('.contents [data-chapter-strands]:not([hidden]) a')].map((link) => link.textContent);
+  };
+  assert.deepEqual(await navigate('session-1.md'), ['Verderbnis im Fichtenwall']);
+  assert.deepEqual(await navigate('session-4.md'), ['Verderbnis im Fichtenwall', 'Bürgermeisterwahl in Tannwacht', 'Zeugen']);
+  fixture.run('export', '--output', output);
+  const published = fs.readFileSync(output, 'utf8');
+  assert.match(published, /id="nav-threads"/);
+  assert.match(published, /Abgeschlossen · Session 4/);
+  assert.match(published, /data-thread-members="verderbnis-fichtenwall zeugen"/);
+  write('session-4', 'session', '# Kapitel\n\n### Am Dorfplatz', session4 +
+    '  - ereignisse:\n      - titel: Zu spät\n        straenge: [verderbnis-fichtenwall]\n');
+  assert.match(fixture.fail('check').stderr, /folgt auf den Abschluss/);
+});
+
 test('Der öffentliche Export enthält alle Wiki-Artikel und prüft ihre Links', (t) => {
   const fixture = sandbox(t);
   const write = (file, content) => fs.writeFileSync(path.join(fixture.wiki, file), content);

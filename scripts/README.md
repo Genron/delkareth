@@ -11,10 +11,13 @@ Die Befehle stehen unter [Chronikband lokal öffnen](../README.md#chronikband-lo
 | [wiki-workflow.cjs](wiki-workflow.cjs) | Wiki prüfen, Änderungen planen und anwenden, Kartenpositionen schreiben, Vorschau und Export erzeugen |
 | [wiki-preview.cjs](wiki-preview.cjs) | HTML und Navigationsdaten erzeugen |
 | [wiki-markdown.cjs](wiki-markdown.cjs) | Markdown für die Darstellung in Blöcke und Zeilen gliedern |
+| [wiki-threads.cjs](wiki-threads.cjs) | Den Graphen aus den Handlungssträngen und Session-Metadaten im Wiki rendern |
 | [wiki-preview-client.js](wiki-preview-client.js) | Ansichten, Navigation, Suche, Register und Kartenbedienung steuern |
 | [wiki-atlas.cjs](wiki-atlas.cjs) | Kartenblätter, Ausschnitte, Marker und geografische Verbindungen erzeugen |
 | [chronikband.css](assets/chronikband/chronikband.css) | Layout, responsives Verhalten und Typografie |
 | [wiki-workflow.test.cjs](wiki-workflow.test.cjs) | Redaktionellen Ablauf, Export und Navigation prüfen |
+
+Der Workflow prüft die [Session-Metadaten für Handlungsstränge](../README.md#handlungsstränge) und löst Ereignisse, Szenen und Abschlüsse auf. Der Von-bis-Filter begrenzt den angezeigten Sessionbereich. Abgeschlossene Stränge laufen am Abschlussknoten auf die Sessionachse zurück und geben ihre Spur für spätere Verzweigungen frei.
 
 ## Offene Abnahme
 

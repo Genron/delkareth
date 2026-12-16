@@ -4,7 +4,7 @@ const { createHash, randomUUID } = require('node:crypto');
 const { parseArgs } = require('node:util');
 const yaml = require('js-yaml');
 const { mapLevels, markerTypes, coordinate } = require('./wiki-atlas.cjs');
-const { markdownLines } = require('./wiki-markdown.cjs');
+const { articleBlocks, heading, listItem, markdownLines } = require('./wiki-markdown.cjs');
 
 const folders = {
   gebiet: 'Geographie/Länder',
@@ -14,6 +14,7 @@ const folders = {
   kreatur: 'Bestiary',
   gegenstand: 'Gegenstände',
   ereignis: 'Kampagne/Ereignisse',
+  handlungsstrang: 'Kampagne/Handlungsstränge',
   session: 'Kampagne/Session',
   recap: 'Kampagne/Session/Recap',
   uebersicht: '',
@@ -165,11 +166,22 @@ const inlineToken = /!?\[(?:[^\[\]\\\n]|\\.)*\]\(\s*(?:<([^>\r\n]+)>|((?:[^()\s\
 const opaqueLine = /^ {0,3}(?:\[[^\]]+\]:|<!--|<\/?[A-Za-z])|^(?: {4}|\t)|^\s*\|\s*[-:]/;
 
 function scan(article, callback) {
+  let inStages = false;
   for (const { line, kind, offset, number } of markdownLines(article.body)) {
     if (kind !== 'text' || opaqueLine.test(line)) continue;
-    callback(line, offset, number, [...line.matchAll(inlineToken)]);
+    if (article.type === 'handlungsstrang') {
+      const section = heading.exec(line);
+      if (section && section[1].length <= 2) {
+        inStages = section[1] === '##' && ['Etappen', 'Lesespur durch die Chronik'].includes(section[2].replace(/[ \t]+#+$/, ''));
+      }
+    }
+    const item = inStages && listItem.exec(line);
+    const stageLabel = item && !item[1] && /^\d/.test(item[2]) ? item[3] : null;
+    callback(line, offset, number, [...line.matchAll(inlineToken)], stageLabel);
   }
 }
+
+const isStageLink = (label, token) => label !== null && label.startsWith(token[0]) && token[0].startsWith('[');
 
 function localTarget(file, destination) {
   if (!destination || /^(?:[\w+.-]+:|\/\/|#)/.test(destination)) return null;
@@ -178,27 +190,32 @@ function localTarget(file, destination) {
   return path.posix.normalize(path.posix.join(path.posix.dirname(file), decoded));
 }
 
+const linkFragment = (destination) => decodeURIComponent(destination.match(/#(.*)$/)?.[1] ?? '');
+
 function removeRepeatedLinks(articles, selectedFiles) {
   let removed = 0;
   for (const file of selectedFiles) {
     const article = articles.get(file);
-    const seen = new Set();
+    const seen = new Map();
     const edits = [];
-    scan(article, (_line, offset, _number, tokens) => {
+    scan(article, (_line, offset, _number, tokens, stageLabel) => {
       for (const token of tokens) {
         const destination = token[1] ?? token[2];
         if (!destination || token[0].startsWith('!')) continue;
         const local = localTarget(file, destination);
         const key = local ? local + (destination.match(/#.*$/)?.[0] ?? '') : destination;
-        if (seen.has(key)) {
-          edits.push({ start: article.start + offset + token.index, markup: token[0] });
+        const current = { start: article.start + offset + token.index, markup: token[0] };
+        const previous = seen.get(key);
+        if (previous && !(token === tokens[0] && isStageLink(stageLabel, token))) {
+          edits.push(current);
         } else {
-          seen.add(key);
+          if (previous) edits.push(previous);
+          seen.set(key, current);
         }
       }
     });
     if (!edits.length) continue;
-    const raw = edits.reverse().reduce((result, { start, markup }) =>
+    const raw = edits.sort((a, b) => b.start - a.start).reduce((result, { start, markup }) =>
       result.slice(0, start) + markup.slice(1, markup.indexOf('](')) + result.slice(start + markup.length), article.raw);
     articles.set(file, readArticle(raw, file));
     removed += edits.length;
@@ -280,9 +297,72 @@ function validateMap(article, ids, error) {
   }
 }
 
+function compileThreadMoments(articles, ids, arcStages, sceneArcs, sessionAnchors) {
+  const result = new Map();
+  const eventStrands = new Map();
+  const closed = new Set();
+  for (const [file, stages] of arcStages) {
+    for (const stage of stages) {
+      if (!eventStrands.has(stage)) eventStrands.set(stage, []);
+      eventStrands.get(stage).push(articles.get(file).id);
+    }
+  }
+  const sessions = [...articles.values()].filter(({ type }) => type === 'session').sort((a, b) => a.session - b.session);
+  for (const { file, meta } of sessions) {
+    if (meta.momente === undefined) continue;
+    const error = (message) => { throw new Error(file + ' · ' + message); };
+    if (!Array.isArray(meta.momente)) error('momente braucht eine Liste.');
+    const moments = meta.momente.map((moment, index) => {
+      const field = 'momente[' + (index + 1) + ']';
+      if (!plainObject(moment) || !Array.isArray(moment.ereignisse) || !moment.ereignisse.length) {
+        error(field + ' braucht eine Liste mit mindestens einem Ereignis.');
+      }
+      const endings = new Set();
+      const events = moment.ereignisse.map((entry, eventIndex) => {
+        const item = field + '.ereignisse[' + (eventIndex + 1) + ']';
+        if (!plainObject(entry)) error(item + ' braucht ein Mapping.');
+        const { artikel, titel, szene, straenge = [], abschluesse = [] } = entry;
+        const article = ids.get(artikel);
+        const sceneTitle = sessionAnchors.get(file).get(szene);
+        if (artikel !== undefined && article?.type !== 'ereignis') error(item + '.artikel muss auf ein Ereignis verweisen.');
+        if (szene !== undefined && !sceneTitle) error(item + '.szene verweist auf eine unbekannte Kapitelüberschrift.');
+        if (titel !== undefined && !text(titel)) error(item + '.titel braucht einen nicht leeren Text.');
+        const title = titel ?? article?.title ?? sceneTitle;
+        if (!title) error(item + ' braucht artikel, szene oder titel.');
+        for (const [name, values] of [['straenge', straenge], ['abschluesse', abschluesse]]) {
+          if (!Array.isArray(values) || !values.every((id) => ids.get(id)?.type === 'handlungsstrang')) {
+            error(item + '.' + name + ' braucht eine Liste mit gültigen Handlungsstrang-IDs.');
+          }
+        }
+        const strands = [...new Set([...(eventStrands.get(article?.file) ?? []),
+          ...[...(sceneArcs.get(file)?.get(szene) ?? [])].map(({ id }) => id), ...straenge])];
+        if (!strands.length) error(item + ' braucht eine Etappe, einen Szenenlink aus einem Handlungsstrang oder straenge.');
+        for (const id of strands) {
+          if (closed.has(id)) error(item + ' folgt auf den Abschluss des Handlungsstrangs «' + id + '».');
+        }
+        for (const id of abschluesse) {
+          if (!strands.includes(id)) error(item + ' kann nur einen zugehörigen Handlungsstrang abschliessen («' + id + '»).');
+          if (endings.has(id)) error(field + ' schliesst «' + id + '» mehrfach ab.');
+          endings.add(id);
+        }
+        return { title, article, scene: szene, strands, endings: abschluesse };
+      });
+      for (const id of endings) closed.add(id);
+      return events;
+    });
+    result.set(file, moments);
+  }
+  return result;
+}
+
 function validate(articles, ids) {
   const errors = [];
   const links = new Map();
+  const arcStages = new Map();
+  const sceneArcs = new Map();
+  const sessionAnchors = new Map([...articles.values()].filter(({ type }) => type === 'session')
+    .map(({ file, body }) => [file, new Map([...articleBlocks(body)].filter(({ anchor }) => anchor)
+      .map(({ anchor, title }) => [anchor, title]))]));
   const sessions = new Set();
   for (const article of articles.values()) {
     const { file, meta, type, session } = article;
@@ -300,15 +380,21 @@ function validate(articles, ids) {
     } else if (meta.sessionnummer !== undefined) {
       error('sessionnummer ist für typ: session vorgesehen.');
     }
+    if (type !== 'session' && meta.momente !== undefined) error('momente ist für typ: session vorgesehen.');
     if (meta.portraet !== undefined && !text(meta.portraet)) error('portraet braucht einen relativen Bildpfad.');
     if (meta.tags !== undefined && (!Array.isArray(meta.tags) || !meta.tags.every(text))) {
       error('tags braucht eine Liste mit Stichwörtern als Text.');
     }
-    if (meta.spieldatum !== undefined) {
-      const date = typeof meta.spieldatum === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(meta.spieldatum)
-        ? new Date(meta.spieldatum + 'T00:00:00Z') : new Date(NaN);
-      if (type !== 'session' || !Number.isFinite(+date) || date.toISOString().slice(0, 10) !== meta.spieldatum) {
-        error('spieldatum braucht ein gültiges Sessiondatum im Format YYYY-MM-DD.');
+    for (const [field, expectedType, label] of [
+      ['spieldatum', 'session', 'Sessiondatum'],
+      ['erstellt_am', 'handlungsstrang', 'Erstelldatum eines Handlungsstrangs'],
+    ]) {
+      const value = meta[field];
+      if (value === undefined) continue;
+      const date = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+        ? new Date(value + 'T00:00:00Z') : new Date(NaN);
+      if (type !== expectedType || date.toJSON()?.slice(0, 10) !== value) {
+        error(field + ' braucht ein gültiges ' + label + ' im Format YYYY-MM-DD.');
       }
     }
     if (meta.aliase !== undefined && (!Array.isArray(meta.aliase) || !meta.aliase.every(text))) error('aliase braucht eine Liste mit Namen.');
@@ -337,23 +423,50 @@ function validate(articles, ids) {
     }
     validateMap(article, ids, error);
     const outgoing = [];
+    const stages = new Set();
+    let hasStageScene = false;
     if (article.directory) {
       for (const { target } of [...article.directory.folders, ...article.directory.files]) {
         if (target) outgoing.push(target);
       }
-    } else scan(article, (_line, _offset, lineNumber, tokens) => {
+    } else scan(article, (_line, _offset, lineNumber, tokens, stageLabel) => {
+      const stage = tokens[0] && isStageLink(stageLabel, tokens[0]) && (tokens[0][1] ?? tokens[0][2]);
+      if (stageLabel !== null && !stage) error('Zeile ' + lineNumber + ' · Eine Etappe beginnt mit einem Link zu einem Ereignis oder einer Szene.');
       for (const token of tokens) {
         if (token[0].startsWith('!')) continue;
         try {
-          const target = localTarget(file, token[1] ?? token[2]);
-          if (!target) continue;
+          const destination = token[1] ?? token[2];
+          const target = localTarget(file, destination);
+          if (!target) {
+            if (stage && token === tokens[0]) error('Zeile ' + lineNumber + ' · Eine Etappe braucht einen relativen Wiki-Link.');
+            continue;
+          }
           if (!articles.has(target)) error('Zeile ' + lineNumber + ' · fehlendes Linkziel ' + target);
           else outgoing.push(target);
+          const anchor = sessionAnchors.has(target) && linkFragment(destination);
+          if (anchor && !sessionAnchors.get(target).has(anchor)) {
+            error('Zeile ' + lineNumber + ' · fehlende Kapitelüberschrift ' + target + '#' + anchor);
+          } else if (anchor && type === 'handlungsstrang') {
+            if (!sceneArcs.has(target)) sceneArcs.set(target, new Map());
+            const scenes = sceneArcs.get(target);
+            if (!scenes.has(anchor)) scenes.set(anchor, new Set());
+            scenes.get(anchor).add(article);
+          }
+          if (stage && token === tokens[0] && articles.has(target)) {
+            if (anchor) hasStageScene = true;
+            else if (articles.get(target).type !== 'ereignis') error('Zeile ' + lineNumber + ' · Eine Etappe muss auf ein Ereignis oder eine Szene verweisen.');
+            else if (stages.has(target)) error('Zeile ' + lineNumber + ' · Doppelte Etappe (' + target + ').');
+            else stages.add(target);
+          }
         } catch {
           error('Zeile ' + lineNumber + ' · ungültige Pfadkodierung.');
         }
       }
     });
+    if (type === 'handlungsstrang') {
+      if (!stages.size && !hasStageScene) error('Ein Handlungsstrang braucht unter «## Etappen» oder «## Lesespur durch die Chronik» eine nummerierte Liste mit Ereignis- oder Szenenlinks.');
+      arcStages.set(file, [...stages]);
+    }
     if (meta.recap !== undefined) {
       if (type !== 'session') error('recap ist für typ: session vorgesehen.');
       const target = ref(meta.recap, 'recap', ['recap']);
@@ -377,7 +490,7 @@ function validate(articles, ids) {
     links.set(file, outgoing);
   }
   if (errors.length) throw new Error(errors.join('\n'));
-  return links;
+  return { links, arcStages, sceneArcs, threadMoments: compileThreadMoments(articles, ids, arcStages, sceneArcs, sessionAnchors) };
 }
 
 function prepare(before, draftPaths) {
@@ -569,7 +682,7 @@ function parseCommand([command, ...args]) {
 function inspectWiki(sourceArticles, directories) {
   const articles = addDirectoryIndexes(sourceArticles, directories);
   const ids = buildIndex(articles);
-  return { articles, ids, links: validate(articles, ids) };
+  return { articles, ids, ...validate(articles, ids) };
 }
 
 function reviewDrafts(before, directories, { draft, link }) {
@@ -580,7 +693,7 @@ function reviewDrafts(before, directories, { draft, link }) {
   return { ...wiki, sourceArticles: articles, drafts, files, candidates: suggestions(articles, wiki.ids, files) };
 }
 
-function writePreview(root, { articles, ids, links, candidates }, outputPath, editorial) {
+function writePreview(root, { articles, ids, links, arcStages, sceneArcs, threadMoments, candidates }, outputPath, editorial) {
   const output = path.resolve(outputPath ?? (editorial ? '.delkareth/preview.html' : '.delkareth/pages/index.html'));
   const relativeOutput = path.relative(root, output);
   const outsideWiki = path.isAbsolute(relativeOutput) || relativeOutput.startsWith('..' + path.sep);
@@ -589,7 +702,7 @@ function writePreview(root, { articles, ids, links, candidates }, outputPath, ed
   }
   const { renderPreview } = require('./wiki-preview.cjs');
   atomicWrite(output, renderPreview(articles, ids, links,
-    { inlineToken, localTarget, articleUrl, isReferenceEntry, wikiRoot: root, editorial }, candidates));
+    { inlineToken, localTarget, linkFragment, articleUrl, isReferenceEntry, wikiRoot: root, editorial, arcStages, sceneArcs, threadMoments }, candidates));
   return output;
 }
 

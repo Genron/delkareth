@@ -56,7 +56,7 @@ Jede Markdown-Datei unter `wiki/` enthält `id` und `typ` im YAML-Frontmatter un
 | Feld | Bedeutung |
 | --- | --- |
 | `id` | Eindeutige, dauerhafte Kennung in Kleinbuchstaben und Ziffern, bei Bedarf mit Bindestrichen. Andere Einträge können darauf verweisen. Bei Änderungen an Titel oder Dateiname bleibt die ID gleich. |
-| `typ` | Art des Eintrags. Gültig sind `gebiet`, `ort`, `person`, `organisation`, `kreatur`, `gegenstand`, `ereignis`, `session`, `recap`, `uebersicht`, `karte` und `artikel`. |
+| `typ` | Art des Eintrags. Gültig sind `gebiet`, `ort`, `person`, `organisation`, `kreatur`, `gegenstand`, `ereignis`, `handlungsstrang`, `session`, `recap`, `uebersicht`, `karte` und `artikel`. |
 | `untertyp` | Optionale genauere Einordnung, etwa `dorf`, `wald` oder `npc`. |
 | `aliase` | Optionale Liste bestätigter Namensvarianten für die Atlasregister-Suche und Linkvorschläge, etwa `[Aurin]`. |
 | `uebergeordnet` | Eintrags-ID des übergeordneten Ortes oder Gebiets. |
@@ -66,6 +66,7 @@ Jede Markdown-Datei unter `wiki/` enthält `id` und `typ` im YAML-Frontmatter un
 | `nahe` | Liste von Orts- oder Gebiets-IDs zur ungefähren geografischen Einordnung. |
 | `sessionnummer` | Positive, ganzzahlige und eindeutige Pflichtangabe für `typ: session`. Sie bestimmt die Reihenfolge der Kapitel. |
 | `spieldatum` | Optionales reales Datum der Session im Format `YYYY-MM-DD`. |
+| `erstellt_am` | Optionales Erstelldatum eines Handlungsstrangs im Format `YYYY-MM-DD`. Die Chronik sortiert datierte Stränge vom ältesten zum neuesten. Bei gleichem Datum und bei undatierten Strängen entscheidet der Titel. Undatierte Stränge stehen am Ende. |
 | `recap` | Optionale ID eines Artikels vom Typ `recap`. Bei `typ: session` erscheint der Link «Recap lesen» in den Eintragsinfos. |
 | `hauptartikel` | Optionale ID des zugehörigen Hauptartikels. Ein `recap` verweist damit auf den Artikel vom Typ `session`. |
 | `quellen` | Optionale Liste aus `ziel` (Eintrags-ID) und `text` (Anzeigetext). Ohne `text` erscheint der Titel des Ziels. Ein Eintrag mit nur `text` erscheint als Quellenangabe ohne Link. |
@@ -73,6 +74,29 @@ Jede Markdown-Datei unter `wiki/` enthält `id` und `typ` im YAML-Frontmatter un
 | `tags` | Optionale Liste mit Stichwörtern als Text. Die Vorschau zeigt sie in der Infospalte. |
 
 Der Workflow prüft die Referenzen in `ortsbezuege`, `betroffene_laender` und `nahe`. Diese Felder dienen der Datenpflege. Markerpositionen stammen aus `karte`, und `schauplaetze` erscheinen in den Eintragsinfos der Leseansicht. Zeitangaben zur Spielwelt können im Artikeltext stehen. Wie du Änderungen und Linkvorschläge mit `plan` und `apply` bearbeitest, steht im [Redaktionsablauf](docs/wiki-redaktion.md#änderungen-planen-und-übernehmen).
+
+### Handlungsstränge
+
+Ein Artikel mit `typ: handlungsstrang` führt unter `## Lesespur durch die Chronik` oder `## Etappen` eine nummerierte Liste. Jede Zeile beginnt mit einem relativen Markdown-Link zu einem Ereignis oder zu einer Szene. Eine Szene lässt sich über ihre Überschrift verlinken, etwa mit `../Session/session-4.md#die-angekündigte-bürgermeisterwahl`. Das Chronikband springt zur Szene und ergänzt dort automatisch den Rücklink zum Strang. Ein Ereignis kann zu mehreren Strängen gehören. Die Reihenfolge der Ereignisse bestimmt die Navigation zwischen ihren Artikeln. [Beispiel «Verderbnis im Fichtenwall»](wiki/Kampagne/Ereignisse/verderbnis-fichtenwall.md)
+
+Rechts in der Chronik erscheinen die Stränge der geöffneten Session. Dazu zählen die Stränge ihrer `momente`, Stränge mit einem Link auf eine Szene des Kapitels und Stränge, die das Kapitel oder seinen Recap in `quellen` nennen. Die Quellenangabe kann auch bei einem Ereignis des Strangs stehen.
+
+#### Spielreihenfolge, Parallelität und Abschluss
+
+Der Graph liest die Liste `momente` im Frontmatter der Sessions. Die Reihenfolge der Liste entspricht der Spielreihenfolge. Mehrere Einträge unter `ereignisse` im selben Moment liefen parallel. Ein `artikel` verweist per ID auf einen Ereignisartikel. Eine `szene` verlinkt auf eine Überschrift der Session. `titel` kann die Anzeige überschreiben oder eine kurze Beobachtung ohne eigenen Artikel benennen.
+
+Die Zugehörigkeit folgt aus den Ereignis- und Szenenlinks der Handlungsstränge. Mit `straenge` lassen sich weitere IDs ergänzen oder freie Beobachtungen zuordnen. `abschluesse` nennt die zugehörigen Stränge, die an diesem Ereignis enden. Ein gemeinsames Ereignis erscheint als ein Knoten.
+
+```yaml
+momente:
+  - ereignisse:
+      - artikel: befreiung-der-aeltesten
+        szene: die-befreiung-der-ältesten
+        abschluesse: [verderbnis-fichtenwall]
+  - ereignisse:
+      - artikel: buergermeisterwahl-tannwacht
+        szene: die-angekündigte-bürgermeisterwahl
+```
 
 ### Kartenposition und Sichtbarkeit
 
