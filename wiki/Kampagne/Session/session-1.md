@@ -2,13 +2,12 @@
 id: schatten-der-vergangenheit
 typ: session
 sessionnummer: 1
+recap: session-1
 spieldatum: 2026-04-30
 schauplaetze:
   - tannwacht
 ---
 # Schatten der Vergangenheit
-
-[Recap lesen](Recap/session-1.md)
 
 Eine kleine Gruppe von Abenteurern erreichte das Dorf [Tannwacht](../../Geographie/St%C3%A4dte%20%26%20D%C3%B6rfer/tannwacht.md) im Randgebiet des Königreichs [Valryndor](../../Geographie/L%C3%A4nder/valryndor.md). Eine ungleichere Truppe konnte man sich kaum vorstellen: eine Zwergin, ein Halbling, ein Halbork und ein Drachengeborener traten durch das Eingangstor des Dorfes. Sie waren von der [Zunft der Bauherren und Holzmeister](../../Organisationen/zunft-der-bauherren-und-holzmeister.md) aus der Hauptstadt [Aurelion](../../Geographie/St%C3%A4dte%20%26%20D%C3%B6rfer/aurelion.md) beauftragt worden, herauszufinden, weshalb seit einigen Wochen keine Holzlieferungen mehr eintrafen.
 

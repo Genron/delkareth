@@ -149,7 +149,7 @@ function preparePreview(articles, ids, links, suggestions, isReferenceEntry) {
   }
   const pages = [...articles.values()].map((article) => {
     const { file, meta, type, id } = article;
-    const { untertyp, spieldatum, hauptartikel, schauplaetze = [], quellen = [] } = meta;
+    const { untertyp, spieldatum, hauptartikel, recap, schauplaetze = [], quellen = [] } = meta;
     const incoming = backlinks.get(file) ?? [];
     const index = sessionIndices.get(file);
     const chapter = index === undefined ? null : { previous: sessions[index - 1], next: sessions[index + 1] };
@@ -164,6 +164,7 @@ function preparePreview(articles, ids, links, suggestions, isReferenceEntry) {
       people: chapter ? [...new Set(links.get(file))].map((target) => articles.get(target))
         .filter((target) => target?.type === 'person') : [],
       mainArticle: ids.get(hauptartikel),
+      recap: ids.get(recap),
       sources: quellen.map(({ ziel, text }) => ({ target: ids.get(ziel), text })),
       chapterLinks: incoming.filter(({ session }) => session !== null).sort((a, b) => a.session - b.session),
       otherLinks: incoming.filter(({ session }) => session === null),
@@ -206,20 +207,21 @@ function renderDirectory({ folders, files }, link) {
 
 function renderArticle(page, { articleUrl, editorial, bodyHelpers, link, readingLink }) {
   const {
-    article, chapter, caption, date, places, place, people, mainArticle, sources,
+    article, chapter, caption, date, places, place, people, mainArticle, recap, sources,
     chapterLinks, otherLinks, pending, relations, drill, atlasTarget, canEditPosition,
   } = page;
   const { tags = [], portraet, karte } = article.meta;
   const portrait = portraet && bodyHelpers.localImage(article.file, portraet);
   const placeLink = place ? '<a class="paper-link" href="' + escape(place.href) + '">' +
     escape(place.title) + ' im Atlas ↗</a>' : '';
-  const details = !(portrait || tags.length || date || mainArticle || places.length || people.length) ? '' :
+  const details = !(portrait || tags.length || date || mainArticle || recap || places.length || people.length) ? '' :
     '<section class="chapter-only article-details" aria-label="Eintragsinfos">' +
     (chapter ? '<h2 class="entry-details-title">Zur Session</h2>' : '') +
     (portrait ? '<img src="' + escape(portrait) + '" alt="' + escape('Porträt von ' + article.title) + '">' : '') +
     (tags.length ? '<div class="entry-fact"><h3 class="small-title">Tags</h3><p>' +
       tags.map(escape).join(' · ') + '</p></div>' : '') +
     (date ? '<div class="entry-fact"><h3 class="small-title">Spieldatum</h3><p>' + escape(date) + '</p></div>' : '') +
+    (recap ? '<div class="article-actions">' + link(recap, 'Recap lesen') + '</div>' : '') +
     (mainArticle ? '<div class="entry-fact"><h3 class="small-title">Hauptartikel</h3><p>' + link(mainArticle) + '</p></div>' : '') +
     (places.length ? '<div class="entry-fact"><h3 class="small-title">' +
       (places.length === 1 ? 'Schauplatz' : 'Schauplätze') + '</h3><p>' + escape(places.join(' · ')) + '</p></div>' : '') +

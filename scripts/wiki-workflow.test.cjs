@@ -308,6 +308,8 @@ test('Die Chroniksuche findet Kapiteltitel und lesbare Fundstellen und öffnet K
   assert.deepEqual(results().map((link) => link.querySelector('strong').textContent), [
     'Session 1 · Schatten der Vergangenheit',
     'Session 2 · Schwarze Fäden',
+    'Session 3 · Der Gesang des Hirsches',
+    'Session 4 · Die Narbe der Ältesten',
   ]);
   assert.ok(results().every((link) => /Maerun/.test(link.querySelector('span').textContent)));
   search('session 2 · schwarze   FÄDEN');
@@ -387,7 +389,8 @@ test('Session 1 verlinkt Tannwacht in beiden Ansichten und führt über den Kapi
   };
 
   assert.equal(article().id, chapter);
-  await click(linkNamed(article(), 'Recap lesen'));
+  assert.equal(linkNamed(article().querySelector('.prose'), 'Recap lesen'), undefined);
+  await click(visibleLink(article().querySelector('.article-details'), 'Recap lesen'));
   assert.equal(article().id, 'Kampagne/Session/Recap/session-1.md');
   assert.equal(article().querySelector('.chapter-nav'), null);
   await click(linkNamed(article(), 'Session 1 · Schatten der Vergangenheit · In der Chronik'));

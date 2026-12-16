@@ -66,6 +66,7 @@ Jede Markdown-Datei unter `wiki/` enthält `id` und `typ` im YAML-Frontmatter un
 | `nahe` | Liste von Orts- oder Gebiets-IDs zur ungefähren geografischen Einordnung. |
 | `sessionnummer` | Positive, ganzzahlige und eindeutige Pflichtangabe für `typ: session`. Sie bestimmt die Reihenfolge der Kapitel. |
 | `spieldatum` | Optionales reales Datum der Session im Format `YYYY-MM-DD`. |
+| `recap` | Optionale ID eines Artikels vom Typ `recap`. Bei `typ: session` erscheint der Link «Recap lesen» in den Eintragsinfos. |
 | `hauptartikel` | Optionale ID des zugehörigen Hauptartikels. Ein `recap` verweist damit auf den Artikel vom Typ `session`. |
 | `quellen` | Optionale Liste aus `ziel` (Eintrags-ID) und `text` (Anzeigetext). Ohne `text` erscheint der Titel des Ziels. Ein Eintrag mit nur `text` erscheint als Quellenangabe ohne Link. |
 | `portraet` | Optionaler relativer Pfad zu einem vorhandenen JPEG-, PNG- oder WebP-Bild unter `wiki/`. Das Porträt erscheint in der Infospalte. |

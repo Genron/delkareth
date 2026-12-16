@@ -2,13 +2,12 @@
 id: schwarze-faden
 typ: session
 sessionnummer: 2
+recap: session-2
 spieldatum: 2026-08-13
 schauplaetze:
   - fichtenwall
 ---
 # Schwarze Fäden
-
-[Recap lesen](Recap/session-2.md)
 
 In der Taverne [Zur harzigen Kiefer](../../Geographie/Schaupl%C3%A4tze/zur-harzigen-kiefer.md) saß die Gruppe um einen Tisch und beriet über das weitere Vorgehen. [Atreya](../../Charaktere/Spielercharaktere/atreya.md) trank dabei wie gewohnt nur Wasser, während [Zogthar](../../Charaktere/Spielercharaktere/zogthar-glimmerquark.md) sich bereits wieder dem Bier widmete.
 

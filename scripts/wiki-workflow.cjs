@@ -354,6 +354,11 @@ function validate(articles, ids) {
         }
       }
     });
+    if (meta.recap !== undefined) {
+      if (type !== 'session') error('recap ist für typ: session vorgesehen.');
+      const target = ref(meta.recap, 'recap', ['recap']);
+      if (target) outgoing.push(target.file);
+    }
     if (meta.hauptartikel !== undefined) {
       if (type !== 'session' && type !== 'recap') error('hauptartikel ist für typ: session und typ: recap vorgesehen.');
       const target = ref(meta.hauptartikel, 'hauptartikel', type === 'recap' ? ['session'] : undefined);
