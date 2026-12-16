@@ -14,6 +14,7 @@ Die Befehle stehen unter [Chronikband lokal öffnen](../README.md#chronikband-lo
 | [wiki-threads.cjs](wiki-threads.cjs) | Den Graphen aus den Handlungssträngen und Session-Metadaten im Wiki rendern |
 | [wiki-preview-client.js](wiki-preview-client.js) | Ansichten, Navigation, Suche, Register und Kartenbedienung steuern |
 | [wiki-atlas.cjs](wiki-atlas.cjs) | Kartenblätter, Ausschnitte, Marker und geografische Verbindungen erzeugen |
+| [wiki-icons.cjs](wiki-icons.cjs) | Gemeinsame SVG-Symbole für Navigation, Kartenmarker und Filter rendern |
 | [chronikband.css](assets/chronikband/chronikband.css) | Layout, responsives Verhalten und Typografie |
 | [wiki-workflow.test.cjs](wiki-workflow.test.cjs) | Redaktionellen Ablauf, Export und Navigation prüfen |
 

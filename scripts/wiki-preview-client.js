@@ -29,7 +29,7 @@
     return { href: link.hash, label: link.dataset.chapterLabel, passages };
   });
   const compassMap = find('.map');
-  const mapFilters = find('.map-filters');
+  const mapFilters = [...app.querySelectorAll('.map-filters input')];
   const minimumMapScale = 1;
   const maximumMapScale = 6;
   const initialMapView = { scale: minimumMapScale, x: 0, y: 0 };
@@ -64,7 +64,7 @@
     atlasPosition = {
       href: location.hash || '#' + model.home,
       registerOpen: !register.hidden,
-      layers: [...mapFilters.querySelectorAll('input:checked')].map((input) => input.value),
+      layers: mapFilters.filter((input) => input.checked).map((input) => input.value),
       view: mapGestures.getView(),
     };
     clearTimeout(atlasSaveTimer);
@@ -73,18 +73,24 @@
   }
 
   function updateMapFilters() {
-    const enabled = new Set([...mapFilters.querySelectorAll('input:checked')].map((input) => input.value));
+    const enabled = new Set(mapFilters.filter((input) => input.checked).map((input) => input.value));
+    const available = new Set();
     for (const sheet of compassMap.querySelectorAll('[data-sheet]')) {
       const visibleMarkers = new Set();
       for (const feature of sheet.querySelectorAll('[data-map-layer]:not([data-endpoints])')) {
-        feature.toggleAttribute('hidden', !enabled.has(feature.dataset.mapLayer));
+        const layer = feature.dataset.mapLayer;
+        if (!sheet.hidden) available.add(layer);
+        feature.toggleAttribute('hidden', !enabled.has(layer));
         if (!feature.hidden && feature.dataset.place) visibleMarkers.add(feature.dataset.place);
       }
       for (const connection of sheet.querySelectorAll('[data-endpoints]')) {
+        const layer = connection.dataset.mapLayer;
         const endpointsVisible = connection.dataset.endpoints.split(' ').every((id) => visibleMarkers.has(id));
-        connection.toggleAttribute('hidden', !enabled.has(connection.dataset.mapLayer) || !endpointsVisible);
+        if (!sheet.hidden && endpointsVisible) available.add(layer);
+        connection.toggleAttribute('hidden', !enabled.has(layer) || !endpointsVisible);
       }
     }
+    for (const input of mapFilters) input.disabled = !available.has(input.value);
   }
 
   function centerOf({ left, top, width, height }) {
@@ -346,11 +352,14 @@
   }
 
   function renderTrail(index) {
+    const trail = find('.trail');
+    const list = trail.querySelector('ol');
+    if (list.lastElementChild?.dataset.crumb === String(index)) return;
     const items = [];
     for (let current = index; current !== undefined; current = model.levels[current].parent) items.unshift(current);
-    find('.trail').replaceChildren(...items.map((current, position) => {
+    list.replaceChildren(...items.map((current, position) => {
       const level = model.levels[current];
-      const crumb = document.createElement('span');
+      const crumb = document.createElement('li');
       crumb.dataset.crumb = current;
       if (position) {
         const divider = document.createElement('span');
@@ -366,6 +375,7 @@
       crumb.append(label);
       return crumb;
     }));
+    trail.scrollLeft = 0;
   }
 
   function showRegister(route, open) {
@@ -386,6 +396,7 @@
   function renderAtlas(route, position, transition) {
     compassMap.dataset.level = route.level;
     for (const sheet of atlas.querySelectorAll('[data-sheet]')) sheet.hidden = Number(sheet.dataset.sheet) !== route.level;
+    updateMapFilters();
     for (const marker of atlas.querySelectorAll('.pin')) select(marker, marker.dataset.place === route.selected, 'location');
     renderTrail(route.level);
     updateWikiLinks(register.querySelector('.search-results'), route);
@@ -888,16 +899,13 @@
     const destination = event.target.closest('[data-drill]')?.dataset.drill;
     if (destination) location.hash = destination;
   });
-  if (mapFilters) {
-    if (Array.isArray(atlasPosition?.layers)) {
-      for (const input of mapFilters.querySelectorAll('input')) input.checked = atlasPosition.layers.includes(input.value);
-    }
-    mapFilters.addEventListener('change', () => {
-      updateMapFilters();
-      rememberAtlas();
-    });
-    updateMapFilters();
+  if (Array.isArray(atlasPosition?.layers)) {
+    for (const input of mapFilters) input.checked = atlasPosition.layers.includes(input.value);
   }
+  find('.map-filters')?.addEventListener('change', () => {
+    updateMapFilters();
+    rememberAtlas();
+  });
   atlasLink?.addEventListener('click', (event) => {
     if (activeRoute && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) event.preventDefault();
   });

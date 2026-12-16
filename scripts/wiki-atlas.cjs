@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
+const { wikiIcon } = require('./wiki-icons.cjs');
 
 const designAssets = path.join(__dirname, 'assets', 'chronikband');
 const mapSheets = [
@@ -10,6 +11,7 @@ const mapSheets = [
 ];
 const mapLevels = new Map(mapSheets.map((level) => [level.id, level]));
 const markerTypes = new Set(['gebiet', 'ort', 'person', 'ereignis']);
+const layerLabels = { ort: 'Orte', person: 'Personen', ereignis: 'Ereignisse', verbindung: 'Verbindungen' };
 const coordinate = (value) => Number.isFinite(value) && value >= 0 && value <= 100;
 
 function readMapSvg(file) {
@@ -98,10 +100,9 @@ function createAtlas(ids, relations, escape) {
     const areas = [];
     const pins = [...visible.values()].map(({ id, file, title, type, meta }) => {
       const { x, y, flaeche, beschriftung_mobil: mobileLabel } = meta.karte;
+      const mobileOffset = Number.isInteger(mobileLabel) ? ';--mobile-label-offset:' + mobileLabel + 'px' : '';
       const layer = type === 'person' || type === 'ereignis' ? type : 'ort';
       const drill = levels.findIndex((candidate) => candidate.id === id && candidate.parent === index);
-      const realm = index === 0 && type === 'gebiet';
-      const symbol = realm ? '' : flaeche ? '▲' : ({ ort: '◆', person: '●', ereignis: '✧' })[layer];
       if (flaeche) {
         const { x, y, breite, hoehe } = flaeche;
         areas.push('<div class="map-area forest-area" data-map-layer="' + layer +
@@ -111,13 +112,12 @@ function createAtlas(ids, relations, escape) {
       const href = entryHref(id);
       entryTargets.set(file, href);
       routes[href.slice(7)] = { level: index, file, selected: id };
-      return '<a class="pin' + (realm ? ' realm' : '') +
-        (flaeche ? ' area-pin' : '') + '" data-place="' + id + '" data-map-layer="' + layer + '" href="' + href + '"' +
-        (mobileLabel ? ' data-mobile-label="' + mobileLabel + '"' : '') +
+      return '<a class="pin" data-place="' + id + '" data-map-layer="' + layer + '" href="' + href + '"' +
+        (typeof mobileLabel === 'string' ? ' data-mobile-label="' + escape(mobileLabel) + '"' : '') +
         (id === 'tannwacht' ? ' id="atlas-marker"' : '') +
         (drill >= 0 ? ' data-drill="' + levelHref(drill) + '"' : '') +
-        ' aria-label="' + escape(title) + '" style="--x:' + x + '%;--y:' + y + '%">' +
-        (symbol ? '<span class="symbol" aria-hidden="true">' + symbol + '</span>' : '') + escape(title) + '</a>';
+        ' aria-label="' + escape(title) + '" style="--x:' + x + '%;--y:' + y + '%' + mobileOffset + '">' +
+        wikiIcon(layer) + escape(title) + '</a>';
     });
     const base = level.visibility === 'detail'
       ? readMapSvg(path.join(designAssets, level.id + '.svg'))
@@ -140,10 +140,9 @@ function createAtlas(ids, relations, escape) {
       <div class="frame" aria-hidden="true"></div>
       <div class="compass" aria-hidden="true">N<span>✧</span></div>
       <div class="map-filters" role="group" aria-label="Kartenfilter">
-        <label><input type="checkbox" value="ort" checked> Orte</label>
-        <label><input type="checkbox" value="person" checked> Personen</label>
-        <label><input type="checkbox" value="ereignis" checked> Ereignisse</label>
-        <label><input type="checkbox" value="verbindung" checked> Verbindungen</label>
+        ${Object.entries(layerLabels).map(([layer, label]) =>
+          '<label title="' + label + '"><input type="checkbox" value="' + layer + '" checked>' +
+          wikiIcon(layer) + '<span class="control-label">' + label + '</span></label>').join('')}
       </div>
       <div class="map-tools">
         <div class="zoom-buttons" aria-label="Kartenmassstab">

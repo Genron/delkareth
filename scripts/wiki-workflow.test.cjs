@@ -814,7 +814,7 @@ test('Wiki-Koordinaten bestimmen Marker und typisierte Verbindungen auf demselbe
   const originalBody = originalArticle.split(/^---\r?\n/m)[2];
   const newEntry = path.join(fixture.wiki, 'Geographie', 'Schauplätze', 'neue-furt.md');
   fs.writeFileSync(newEntry, '---\nid: neue-furt\ntyp: ort\n' +
-    'karte: {id: valryndor, x: 61, y: 50, sichtbar_auf: [land]}\n' +
+    'karte: {id: valryndor, x: 61, y: 50, sichtbar_auf: [land], beschriftung_mobil: -12}\n' +
     'verbindungen:\n  - {ziel: aurelion, typ: handel}\n  - {ziel: aurelion, typ: fluss}\n' +
     '  - {ziel: steintor, typ: weg}\n---\n# Neue Furt\n');
 
@@ -839,7 +839,9 @@ test('Wiki-Koordinaten bestimmen Marker und typisierte Verbindungen auf demselbe
   const markerCoordinates = ['--x', '--y'].map((property) =>
     tannwachtMarker.style.getPropertyValue(property).replace('%', ''));
   assert.deepEqual(pathToTannwacht(window.document).split(' ').slice(-2), markerCoordinates);
-  assert.ok(find('[data-sheet="1"] .pin[data-place="neue-furt"]'));
+  const newMarker = find('[data-sheet="1"] .pin[data-place="neue-furt"]');
+  assert.equal(newMarker.style.getPropertyValue('--mobile-label-offset'), '-12px');
+  assert.equal(find('.pin[data-place="hesta-rell"]').dataset.mobileLabel, 'oben');
   const routes = [...window.document.querySelectorAll('[data-endpoints="aurelion neue-furt"]')];
   assert.deepEqual(routes.map((route) => route.dataset.connectionType), ['fluss', 'handel']);
   assert.notEqual(routes[0].querySelector('path').getAttribute('d'), routes[1].querySelector('path').getAttribute('d'));
@@ -907,6 +909,10 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
   }
 
   find('#toggle-register').click();
+  assert.equal(filter('ort').disabled, false);
+  assert.equal(filter('person').disabled, true);
+  assert.equal(filter('ereignis').disabled, true);
+  assert.equal(filter('verbindung').disabled, true);
   filter('ort').click();
   assert.equal(register.hidden, true);
   assert.equal(hidden('.map-filters'), false);
@@ -914,17 +920,24 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
 
   await navigate(() => { window.location.hash = '#atlas/valryndor'; });
   assert.equal(filter('ort').checked, false);
+  assert.equal(filter('ort').disabled, false);
+  assert.equal(filter('verbindung').disabled, true);
   assert.equal(hidden('.forest-area'), true);
   assert.equal(hidden('.route'), true);
   assert.equal(registerHeading(), 'Valryndor');
   filter('ort').click();
   assert.equal(hidden('.forest-area'), false);
   assert.equal(hidden('.route'), false);
+  assert.equal(filter('verbindung').disabled, false);
   filter('verbindung').click();
   assert.equal(hidden('.route'), true);
   assert.equal(hidden('#atlas-marker'), false);
 
   await navigate(() => { window.location.hash = '#atlas/tannwacht/karte'; });
+  assert.equal(filter('person').disabled, false);
+  assert.equal(filter('ereignis').disabled, false);
+  assert.equal(filter('verbindung').disabled, true);
+  assert.equal(filter('verbindung').checked, false);
   filter('person').click();
   assert.equal(hidden('.pin[data-place="hesta-rell"]'), true);
   assert.equal(hidden('.pin[data-place="blutritual-tannwacht"]'), false);
@@ -963,6 +976,7 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
   assert.equal(find('.pin[aria-current]'), null);
 
   await navigate(() => find('#zoom-out').click());
+  assert.equal(filter('verbindung').disabled, false);
   assert.equal(filter('verbindung').checked, false);
   assert.equal(hidden('.route'), true);
 });

@@ -7,6 +7,7 @@ karte:
   x: 52
   y: 18
   sichtbar_auf: [welt]
+  beschriftung_mobil: -30
 quellen:
   - text: Delkareth
   - ziel: session-4
