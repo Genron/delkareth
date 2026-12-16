@@ -72,7 +72,7 @@ function renderBody(article, { inlineToken, localTarget, sceneFragment, articleU
   const body = article.body.replace(/^\s*# .*(?:\r?\n|$)/, '');
   if (lead) {
     const firstLine = body.trim().split(/\r?\n/, 1)[0];
-    return firstLine ? '<p>' + inline(firstLine) + '</p>' : '';
+    return firstLine ? '<p class="register-excerpt">' + inline(firstLine) + '</p>' : '';
   }
   function renderList(lines) {
     const items = lines.map((line) => {
@@ -325,9 +325,9 @@ function renderArticle(page, { articleUrl, editorial, bodyHelpers, link, reading
     ? '<button type="button" class="paper-link" data-edit-position="' + escape(article.id) +
       '" data-position="' + escape(JSON.stringify(coordinates)) +
       '" aria-controls="position-editor" aria-expanded="false">Kartenposition wählen</button>' : '';
-  const registerActions = (drill ? '<a class="paper-link article-open" href="' + escape(drill) +
-    '">Hineinzoomen</a>' : '') +
-    (atlasTarget || article.type === 'handlungsstrang' ? '<a class="paper-link article-open" href="' + escape(articleUrl(article.file)) +
+  const registerZoom = drill ? '<div class="article-actions register-zoom">' +
+    '<a class="paper-link" href="' + escape(drill) + '">Hineinzoomen</a></div>' : '';
+  const registerActions = (atlasTarget || article.type === 'handlungsstrang' ? '<a class="paper-link" href="' + escape(articleUrl(article.file)) +
       '">Ganzer Artikel</a>' : '') + position;
   const registerLead = '<div class="register-only">' + renderBody(article, bodyHelpers, true) +
     (registerActions ? '<div class="article-actions">' + registerActions + '</div>' : '') +
@@ -346,7 +346,7 @@ function renderArticle(page, { articleUrl, editorial, bodyHelpers, link, reading
   const body = article.directory ? renderDirectory(article.directory, link) : renderBody(article, bodyHelpers);
   return '<article id="' + escape(article.file) + '" hidden><div class="reading-main"><div class="small-title">' + escape(caption) +
     '</div><h1 tabindex="-1">' + escape(article.title) + '</h1>' +
-    registerLead + '<div class="prose">' + body + '</div>' + pager +
+    registerZoom + registerLead + '<div class="prose">' + body + '</div>' + pager +
     '</div><div class="entry-details">' + details + atlasAction +
     renderSection('Teil von', arcItems) +
     renderSection('Quellen', sources.map(({ target, text }) => target ? link(target, text) : escape(text)), true) +
@@ -401,7 +401,6 @@ function renderDocument({ atlas, sessions, register, pages, clientModel }, artic
     <section class="atlas" id="atlas" aria-label="Atlas" hidden>
       ${atlas?.map ?? ''}
       <aside class="register" id="atlas-register" aria-label="Atlasregister" hidden>
-        <div class="register-head"><span class="small-title">Register</span><button type="button" id="close-register">Schliessen</button></div>
         <div class="search"><input id="search" type="search" aria-label="Eintrag suchen" placeholder="Namen suchen …" autocomplete="off">
           <ul class="search-results" aria-label="Suchergebnisse" hidden>${register.map((article) =>
             '<li data-search="' + escape([article.title, ...(article.meta.aliase ?? [])].join(' ').toLocaleLowerCase('de')) + '">' +

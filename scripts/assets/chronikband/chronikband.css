@@ -148,14 +148,16 @@
   background:var(--page); color:var(--ink); overflow-wrap:anywhere;
 }
 #delkareth-chronikband .register { min-height:0; overflow:auto; border-inline-start:1px solid var(--paper-rule); }
-#delkareth-chronikband .register-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 8px; }
 #delkareth-chronikband .register .reading-main { display:flex; flex-direction:column; }
-#delkareth-chronikband .register h1 { order:-1; margin:0; }
-#delkareth-chronikband .register h1 + .register-only { margin-top:.2em; }
+#delkareth-chronikband .register h1 { order:-2; margin:0; }
+#delkareth-chronikband .register .register-zoom { order:-1; margin-top:.2em; }
+#delkareth-chronikband .register-excerpt:not(:focus-within) {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden;
+}
 #delkareth-chronikband .register .reading-main > .small-title { margin-top:.94em; }
 #delkareth-chronikband .register h1[tabindex="-1"]:focus { outline:none; }
 #delkareth-chronikband .small-title { color:var(--muted-ink); font-size:var(--text-compact); text-transform:uppercase; font-weight:700; letter-spacing:.08em; }
-#delkareth-chronikband .register .search { position:relative; display:block; margin:.94em 0 1.6em; }
+#delkareth-chronikband .register .search { position:relative; display:block; margin:0 0 1.6em; }
 #delkareth-chronikband .search input { width:100%; padding:8px 10px; border:1px solid var(--paper-rule); border-radius:3px; background:var(--page); }
 #delkareth-chronikband .search input::placeholder { color:var(--muted-ink); opacity:1; }
 #delkareth-chronikband .search-results {
@@ -357,7 +359,7 @@
   #delkareth-chronikband .pin.realm { font-size:var(--text-standard); }
   #delkareth-chronikband .app-nav :is(a,button),#delkareth-chronikband .trail :is(a,button),#delkareth-chronikband .zoom-buttons :is(a,button),
   #delkareth-chronikband .paper-link,#delkareth-chronikband .contents :is(a,button),#delkareth-chronikband .chapter-nav :is(a,button),
-  #delkareth-chronikband .register-head button,#delkareth-chronikband .map-filters label { min-height:44px; }
+  #delkareth-chronikband .map-filters label { min-height:44px; }
   #delkareth-chronikband .zoom-buttons :is(a,button),#delkareth-chronikband .app-nav .sidebar-button { min-width:44px; }
 }
 @media(min-width:621px) and (max-height:30rem) {
