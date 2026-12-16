@@ -6,6 +6,12 @@ recap: session-1
 spieldatum: 2026-04-30
 schauplaetze:
   - tannwacht
+momente:
+  - ereignisse:
+      - titel: Im Fichtenwall fault das Holz von innen
+        straenge: [verderbnis-fichtenwall]
+  - ereignisse:
+      - artikel: blutritual-tannwacht
 ---
 # Schatten der Vergangenheit
 

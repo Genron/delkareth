@@ -10,6 +10,8 @@
   const pages = new Map([...parked.querySelectorAll('article')].map((page) => [page.id, page]));
   const atlasLink = find('#nav-atlas');
   const chronicleLink = find('#nav-chronik');
+  const threads = find('#threads');
+  const threadsLink = find('#nav-threads');
   const readingPositionKey = 'delkareth-reading-position';
   const atlasPositionKey = 'delkareth-atlas-position';
   let readingPosition;
@@ -405,6 +407,13 @@
   function renderChapter(file) {
     const heading = placeArticle(file, find('.chapter-copy'));
     for (const item of tocLinks) select(item, item.dataset.tocFile === file);
+    for (const group of chapter.querySelectorAll('[data-chapter-strands]')) group.hidden = group.dataset.chapterStrands !== file;
+    const threadsAction = find('#chapter-threads');
+    if (threadsAction) {
+      const session = tocLinks.find((item) => item.dataset.tocFile === file)?.dataset.session;
+      threadsAction.hidden = !session;
+      if (session) threadsAction.querySelector('a').hash = 'handlungsstraenge/' + session;
+    }
     const place = model.chapterPlaces[file];
     const atlasAction = find('.chapter-map');
     atlasAction.hidden = !place;
@@ -542,7 +551,10 @@
 
   function render(event) {
     closePositionEditor();
-    let key = routeKeyFromHash(location.hash) || model.home;
+    const sceneOffset = location.hash.indexOf('#', 1);
+    const scene = sceneOffset < 0 ? '' : routeKeyFromHash(location.hash.slice(sceneOffset));
+    const routeHash = sceneOffset < 0 ? location.hash : location.hash.slice(0, sceneOffset);
+    let key = routeKeyFromHash(routeHash) || model.home;
     const rememberedKey = routeKeyFromHash(atlasPosition?.href);
     const reloadingAtlas = !event && key === rememberedKey &&
       performance.getEntriesByType?.('navigation')[0]?.type === 'reload';
@@ -560,12 +572,26 @@
     activeRoute = atlasRoute(key);
     if (activeRoute && position?.selected === false) activeRoute = { level: activeRoute.level };
     const isAtlas = Boolean(activeRoute);
+    const threadsRoute = threads && /^(?:handlungsstraenge|fadenansicht)(?:\/(\d+))?$/.exec(key);
+    if (threads) threads.hidden = !threadsRoute;
     atlas.hidden = find('.trail').hidden = registerButton.hidden = !isAtlas;
-    chapter.hidden = chronicleSearch.hidden = isAtlas;
+    chapter.hidden = chronicleSearch.hidden = isAtlas || Boolean(threadsRoute);
     chapterSearch.value = '';
     closeChapterResults();
     select(atlasLink, isAtlas);
-    select(chronicleLink, !isAtlas);
+    select(chronicleLink, !isAtlas && !threadsRoute);
+    select(threadsLink, Boolean(threadsRoute));
+    if (threadsRoute) {
+      pendingMapTransition = null;
+      mapGestures.showSheet(null);
+      const session = threadsRoute[1] && find('#thread-session-' + threadsRoute[1]);
+      if (session) threadControls.showSession(threadsRoute[1]);
+      else threadControls.draw();
+      threads.scrollTop = 0;
+      (session || find('#threads-title'))?.focus({ preventScroll: true });
+      session?.scrollIntoView?.({ block: 'start' });
+      return;
+    }
     const readingFile = pages.has(key) ? key : model.fallback;
     if (!isAtlas && pages.has(key)) {
       readingPosition = key;
@@ -576,6 +602,8 @@
     const transition = pendingMapTransition?.destination === location.hash ? pendingMapTransition : null;
     pendingMapTransition = null;
     const heading = isAtlas ? renderAtlas(activeRoute, position, transition) : renderChapter(readingFile);
+    const sceneHeading = scene && !isAtlas && [...(placedPage?.querySelectorAll('[data-scene]') ?? [])]
+      .find((element) => element.dataset.scene === scene);
     if (isAtlas) rememberAtlas();
     else mapGestures.showSheet(null);
     if (event) {
@@ -585,10 +613,165 @@
       } else {
         chapter.scrollTop = 0;
       }
-      heading?.focus({ preventScroll: true });
+      (sceneHeading || heading)?.focus({ preventScroll: true });
       if (!position && activeRoute?.file && !activeRoute.overview && !register.hidden) scrollToRegister();
     }
+    if (sceneHeading) sceneHeading.scrollIntoView?.({ block: 'start' });
   }
+
+  function drawThreadGraph(svg, sessions, tracks, from) {
+    const intervals = new Map(tracks.map((track) => [track.id, { ...track, start: Infinity, end: Infinity }]));
+    const moments = sessions.flatMap(({ section, number, moments }) =>
+      moments.map((moment) => ({ ...moment, section, number })));
+    for (const [index, { events }] of moments.entries()) {
+      for (const { tracks: members, endings } of events) {
+        for (const id of members) {
+          const track = intervals.get(id);
+          if (!track) continue;
+          track.start = Math.min(track.start, index);
+          if (endings.includes(id)) track.end = Math.min(track.end, index);
+        }
+      }
+    }
+
+    const branches = [...intervals.values()].filter(({ start }) => Number.isFinite(start)).sort((a, b) => a.start - b.start);
+    const occupiedUntil = [];
+    for (const branch of branches) {
+      const free = occupiedUntil.findIndex((end) => end < branch.start);
+      branch.lane = free < 0 ? occupiedUntil.length : free;
+      branch.previousEnd = occupiedUntil[branch.lane];
+      occupiedUntil[branch.lane] = branch.end;
+    }
+    svg.parentElement.style.setProperty('--thread-lanes', Math.max(1, occupiedUntil.length));
+    const frame = svg.getBoundingClientRect();
+    if (!frame.width || !frame.height) return;
+    const axis = 9;
+    const gutter = 17;
+    const laneX = (index) => gutter + (index + .5) * (frame.width - gutter) / Math.max(1, occupiedUntil.length);
+    const yOf = (element) => {
+      const { top, height } = element.getBoundingClientRect();
+      return top + height / 2 - frame.top;
+    };
+    const points = [];
+    const endingsY = new Map();
+    const headings = sessions.filter(({ section }) => !section.hidden).map(({ section }) => yOf(section.querySelector('h2')));
+    const firstMoment = moments.findIndex(({ number }) => number >= from);
+    for (const [index, { section, events }] of moments.entries()) {
+      if (section.hidden) continue;
+      for (const { card, tracks: members, endings } of events) {
+        const lanes = members.map((id) => intervals.get(id)).filter((track) => track && index <= track.end);
+        if (!lanes.length) continue;
+        const ending = lanes.find(({ id }) => endings.includes(id));
+        const y = yOf(card);
+        if (ending) endingsY.set(index, y);
+        points.push({ x: ending ? axis : laneX(Math.min(...lanes.map(({ lane }) => lane))), y, lanes, ending, endings });
+      }
+    }
+
+    svg.replaceChildren();
+    if (!headings.length) return;
+    svg.setAttribute('viewBox', `0 0 ${frame.width} ${frame.height}`);
+    function shape(tag, classes, attributes) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      node.setAttribute('class', classes);
+      for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+      svg.append(node);
+    }
+    const lastY = Math.max(headings.at(-1), points.at(-1)?.y ?? 0);
+    const trunk = `M ${axis} ${headings[0]} V ${Math.min(frame.height, lastY + 22)}`;
+    shape('path', 'thread-trunk', { d: trunk });
+    for (const heading of headings) shape('circle', 'thread-session-node', { cx: axis, cy: heading, r: 3.5 });
+
+    for (const track of branches) {
+      const nodes = points.filter(({ lanes }) => lanes.includes(track));
+      const first = nodes[0];
+      if (!first) continue;
+      const lane = laneX(track.lane);
+      const branchY = Math.max(headings[0], first.y - 32, endingsY.get(track.previousEnd) ?? 0);
+      const start = track.start < firstMoment ? { x: lane, y: 0 } : { x: axis, y: branchY };
+      let previous = start;
+      let d = `M ${start.x} ${start.y}`;
+      function curve(x, y) {
+        const mid = (previous.y + y) / 2;
+        d += ` C ${previous.x} ${mid} ${x} ${mid} ${x} ${y}`;
+        previous = { x, y };
+      }
+      for (const node of nodes) {
+        const startBend = Math.min(14, (node.y - previous.y) / 3);
+        curve(lane, previous.y + startBend);
+        curve(lane, node.y - startBend);
+        curve(node.x, node.y);
+        if (node.endings.includes(track.id)) break;
+      }
+      const last = nodes.find(({ endings }) => endings.includes(track.id)) ?? nodes.at(-1);
+      if (!last.endings.includes(track.id)) curve(lane, Math.min(frame.height, last.y + 24));
+      shape('path', 'thread-branch', { d, 'data-thread-tone': track.tone, 'data-graph-branch': track.id, 'data-graph-lane': track.lane });
+    }
+    for (const { x, y, lanes, ending } of points) {
+      const attributes = { 'data-thread-tone': (ending ?? lanes[0]).tone, 'data-graph-node': ending ? 'end' : lanes.length > 1 ? 'shared' : 'event' };
+      if (ending) shape('rect', 'thread-graph-node', { ...attributes, x: x - 4.5, y: y - 4.5, width: 9, height: 9, rx: 1.5 });
+      else shape('circle', 'thread-graph-node', { ...attributes, cx: x, cy: y, r: lanes.length > 1 ? 5.5 : 4 });
+    }
+  }
+
+  function setupThreadControls() {
+    const from = find('#thread-from');
+    const to = find('#thread-to');
+    const sessions = [...threads.querySelectorAll('[data-thread-session]')].map((section) => ({
+      section, number: Number(section.dataset.threadSession),
+      moments: [...section.querySelectorAll('.thread-moment')].map((row) => ({
+        events: [...row.querySelectorAll('[data-thread-members]')].map((card) => ({
+          card, tracks: card.dataset.threadMembers.split(' '), endings: card.dataset.threadEndings?.split(' ') ?? [],
+        })),
+      })),
+    }));
+    const tracks = [...new Map([...threads.querySelectorAll('[data-thread-id]')].map(({ dataset }) =>
+      [dataset.threadId, { id: dataset.threadId, tone: dataset.threadTone }])).values()].sort((a, b) => a.tone - b.tone);
+    const svg = threads.querySelector('.thread-graph');
+
+    function draw() {
+      if (!threads.hidden) drawThreadGraph(svg, sessions, tracks, Number(from.value));
+    }
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(draw);
+      observer.observe(threads.querySelector('.thread-timeline'));
+    }
+
+    function refresh() {
+      const activeTracks = new Set();
+      let sessionCount = 0;
+      let eventCount = 0;
+      for (const { section, number, moments } of sessions) {
+        section.hidden = number < Number(from.value) || number > Number(to.value);
+        if (section.hidden) continue;
+        sessionCount++;
+        for (const { events } of moments) {
+          eventCount += events.length;
+          for (const event of events) {
+            for (const track of event.tracks) activeTracks.add(track);
+          }
+        }
+      }
+      const summary = [sessionCount + (sessionCount === 1 ? ' Session' : ' Sessions'),
+        activeTracks.size + (activeTracks.size === 1 ? ' Handlungsstrang' : ' Handlungsstränge') + ' im Zeitraum',
+        eventCount + (eventCount === 1 ? ' sichtbares Ereignis' : ' sichtbare Ereignisse')];
+      find('#thread-summary').textContent = summary.join(' · ');
+      draw();
+    }
+
+    from.addEventListener('change', () => {
+      if (Number(from.value) > Number(to.value)) to.value = from.value;
+      refresh();
+    });
+    to.addEventListener('change', () => {
+      if (Number(to.value) < Number(from.value)) from.value = to.value;
+      refresh();
+    });
+    refresh();
+    return { draw, showSession(number) { from.value = to.value = number; refresh(); } };
+  }
+
+  const threadControls = threads && setupThreadControls();
 
   function closeRegister() {
     if (!activeRoute) return;

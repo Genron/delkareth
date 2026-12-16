@@ -6,6 +6,10 @@ recap: session-2
 spieldatum: 2026-08-13
 schauplaetze:
   - fichtenwall
+momente:
+  - ereignisse:
+      - artikel: kampf-am-flusslager
+        szene: der-wald-schlägt-zurück
 ---
 # Schwarze Fäden
 

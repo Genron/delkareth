@@ -79,4 +79,21 @@ function* markdownBlocks(body) {
   if (type === 'code' || lines.length) yield { lines, type };
 }
 
-module.exports = { heading, listItem, markdownBlocks, markdownLines, quote, tableCells };
+function* articleBlocks(body) {
+  const used = new Set();
+  for (const block of markdownBlocks(body.replace(/^\s*# .*(?:\r?\n|$)/, ''))) {
+    if (block.type !== 'heading') {
+      yield block;
+      continue;
+    }
+    const [, markers, label] = heading.exec(block.lines[0]);
+    const title = label.replace(/[ \t]+#+$/, '');
+    const base = title.toLowerCase().replace(/[^\p{L}\p{M}\p{N}_\s-]/gu, '').replace(/\s/g, '-');
+    let anchor = base;
+    for (let suffix = 1; used.has(anchor); suffix++) anchor = base + '-' + suffix;
+    used.add(anchor);
+    yield { ...block, title, anchor, level: Math.max(2, markers.length) };
+  }
+}
+
+module.exports = { articleBlocks, heading, listItem, markdownBlocks, markdownLines, quote, tableCells };
