@@ -188,13 +188,13 @@ function indexReferences(articles, ids, links, suggestions) {
 }
 
 function preparePreview(articles, ids, links, suggestions, isReferenceEntry, arcStages, sceneArcs, threadMoments) {
-  const atlas = createAtlas(ids, escape);
+  const { backlinks, relations, pending } = indexReferences(articles, ids, links, suggestions);
+  const atlas = createAtlas(ids, relations, escape);
   const sessions = [...articles.values()].filter(({ session }) => session !== null)
     .sort((a, b) => a.session - b.session);
   const sessionIndices = new Map(sessions.map(({ file }, index) => [file, index]));
   const register = [...ids.values()].filter((article) => article.type !== 'session' && isReferenceEntry(article))
     .sort((a, b) => a.title.localeCompare(b.title, 'de'));
-  const { backlinks, relations, pending } = indexReferences(articles, ids, links, suggestions);
   const arcs = register.filter(({ type }) => type === 'handlungsstrang');
   const stageMemberships = new Map();
   const sessionArcs = new Map();
@@ -267,7 +267,7 @@ function preparePreview(articles, ids, links, suggestions, isReferenceEntry, arc
 
   const fallback = sessions[0]?.file ?? ids.get('wiki-index')?.file ?? articles.keys().next().value;
   const clientModel = {
-    home: atlas ? atlas.worldHref.slice(1) : fallback, fallback,
+    home: atlas ? atlas.initialHref.slice(1) : fallback, fallback,
     routes: atlas?.routes ?? {}, levels: atlas?.levels ?? [], drill: atlas?.drillTargets ?? {},
     atlasTargets: atlas ? Object.fromEntries(atlas.entryTargets) : {},
     chapterPlaces,
@@ -428,7 +428,7 @@ function renderDocument({ atlas, sessions, register, pages, clientModel }, artic
         <h2 class="entry-details-title">Kapitel</h2>
         <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapter-list">Inhaltsverzeichnis <span aria-hidden="true">⌄</span></button>
         <ol id="chapter-list">${contents}</ol>
-        <div class="chapter-map" hidden><a href="${escape(atlas?.worldHref ?? '#index.md')}">Im Atlas öffnen</a></div>
+        <div class="chapter-map" hidden><a href="${escape(atlas?.levels[0].href ?? '#index.md')}">Im Atlas öffnen</a></div>
         ${sessionThreads}
         ${threads ? '<div class="wiki-contents-link" id="chapter-threads" hidden><a class="paper-link" href="#handlungsstraenge">Session im Graphen</a></div>' : ''}
         <a class="paper-link wiki-contents-link" href="${escape(articleUrl('index.md'))}">Wiki-Übersicht</a>

@@ -721,7 +721,7 @@ test('Session 1 verlinkt Tannwacht in beiden Ansichten und führt über den Kapi
   assert.deepEqual(errors, []);
 });
 
-test('Der Atlas wählt den Ort der aktuellen Karte und berücksichtigt ausdrückliche Ziele', async (t) => {
+test('Der Atlas startet mit dem am besten verknüpften Weltkartenmarker und wählt auf freier Karte den Kartenort', async (t) => {
   const fixture = sandbox(t);
   function write(file, content) {
     const destination = path.join(fixture.wiki, file);
@@ -731,10 +731,11 @@ test('Der Atlas wählt den Ort der aktuellen Karte und berücksichtigt ausdrück
   write('Geographie/delkareth.md', '---\nid: delkareth\ntyp: gebiet\n---\n# Delkareth');
   write('Geographie/Länder/valryndor.md', '---\nid: valryndor\ntyp: gebiet\n' +
     'karte: {id: delkareth, x: 53, y: 47}\n---\n# Valryndor');
-  write('Geographie/Länder/eldarion.md', '---\nid: eldarion\ntyp: gebiet\n---\n# Eldarion');
+  write('Geographie/Länder/eldarion.md', '---\nid: eldarion\ntyp: gebiet\n' +
+    'karte: {id: delkareth, x: 30, y: 40}\n---\n# Eldarion');
   write('Geographie/Schauplätze/aurelion.md', '---\nid: aurelion\ntyp: ort\n---\n# Aurelion');
   write('Geographie/Schauplätze/tannwacht.md', '---\nid: tannwacht\ntyp: ort\n' +
-    'karte: {id: valryndor, x: 35, y: 47}\n---\n# Tannwacht');
+    'uebergeordnet: valryndor\nkarte: {id: valryndor, x: 35, y: 47}\n---\n# Tannwacht');
   write('Geographie/Schauplätze/steintor.md', '---\nid: steintor\ntyp: ort\n---\n# Steintor');
   const chapter = 'Kampagne/Session/session-1.md';
   write(chapter, '---\nid: session-1\ntyp: session\nsessionnummer: 1\nschauplaetze: [tannwacht]\n---\n' +
@@ -743,7 +744,7 @@ test('Der Atlas wählt den Ort der aktuellen Karte und berücksichtigt ausdrück
   const preview = path.join(fixture.directory, 'auswahl.html');
   fixture.run('preview', '--output', preview);
   const { window } = new JSDOM(fs.readFileSync(preview, 'utf8'), {
-    url: 'file:///auswahl.html', runScripts: 'dangerously',
+    url: 'https://delkareth.example/auswahl.html', runScripts: 'dangerously',
   });
   t.after(() => window.close());
   const { document } = window;
@@ -757,8 +758,17 @@ test('Der Atlas wählt den Ort der aktuellen Karte und berücksichtigt ausdrück
     await changed;
   }
 
+  assert.equal(selected(), 'valryndor');
+  assert.equal(registerHeading(), 'Valryndor');
+  await navigate(() => document.querySelector('.pin[data-place="eldarion"]').click());
+  assert.equal(selected(), 'eldarion');
+  assert.equal(registerHeading(), 'Eldarion');
+  document.querySelector('.map-viewport').click();
+  assert.equal(window.location.hash, '#atlas/delkareth');
   assert.equal(selected(), undefined);
   assert.equal(registerHeading(), 'Delkareth');
+  await navigate(() => window.history.back());
+  assert.equal(selected(), 'eldarion');
   await navigate(() => document.querySelector('.pin[data-place="valryndor"]').click());
   assert.equal(selected(), 'valryndor');
   const registerZoom = register.querySelector('h1 + .register-zoom a');
@@ -778,10 +788,13 @@ test('Der Atlas wählt den Ort der aktuellen Karte und berücksichtigt ausdrück
   assert.equal(selected(), 'tannwacht');
   document.getElementById('atlas-marker').click();
   assert.equal(registerHeading(), 'Tannwacht', 'Erneute Markerauswahl öffnet das Register');
+  toggle.click();
   document.querySelector('.map-viewport').click();
   assert.equal(register.hidden, true);
   assert.equal(selected(), undefined);
   assert.equal(document.getElementById('zoom-in').disabled, true);
+  toggle.click();
+  assert.equal(registerHeading(), 'Valryndor');
 
   await navigate(() => { window.location.hash = '#atlas/tannwacht/karte'; });
   assert.equal(selected(), undefined);
@@ -946,7 +959,7 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
   await navigate(() => find('#nav-chronik').click());
   await navigate(() => find('#nav-atlas').click());
   assert.equal(find('#atlas-map').dataset.level, '3');
-  assert.equal(register.hidden, true);
+  assert.equal(registerHeading(), 'Tannwacht');
   assert.equal(find('.pin[aria-current]'), null);
 
   await navigate(() => find('#zoom-out').click());
