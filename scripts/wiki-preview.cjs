@@ -192,6 +192,18 @@ function renderSection(title, items, chapterOnly = false) {
     items.map((item) => '<li>' + item + '</li>').join('') + '</ul></section>';
 }
 
+function renderDirectory({ folders, files }, link) {
+  const groups = [['Ordner', folders], ['Dateien', files]];
+  const sections = groups.filter(([, items]) => items.length).map(([heading, items]) =>
+    '<section class="directory-group"><h2>' + heading + '</h2><ul>' +
+    items.map(({ name, title, target }) => {
+      const entry = target ? link({ file: target }, title ?? name) : escape(name);
+      const filename = title && title !== name ? '<small>' + escape(name) + '</small>' : '';
+      return '<li>' + entry + filename + '</li>';
+    }).join('') + '</ul></section>');
+  return sections.join('') || '<p>Dieser Ordner ist leer.</p>';
+}
+
 function renderArticle(page, { articleUrl, editorial, bodyHelpers, link, readingLink }) {
   const {
     article, chapter, caption, date, places, place, people, mainArticle, sources,
@@ -235,9 +247,10 @@ function renderArticle(page, { articleUrl, editorial, bodyHelpers, link, reading
     ' · ' + item.targets.map((target) => link(target)).join(', ') + '<br><small>' + escape(item.context) + '</small>');
   const relationItems = relations.map(({ label, target, evidence }) =>
     escape(label) + ' · ' + link(target) + (evidence ? ' · ' + link(evidence, 'Quelle') : ''));
+  const body = article.directory ? renderDirectory(article.directory, link) : renderBody(article, bodyHelpers);
   return '<article id="' + escape(article.file) + '" hidden><div class="reading-main"><div class="small-title">' + escape(caption) +
     '</div><h1 tabindex="-1">' + escape(article.title) + '</h1>' +
-    registerLead + '<div class="prose">' + renderBody(article, bodyHelpers) + '</div>' + pager +
+    registerLead + '<div class="prose">' + body + '</div>' + pager +
     '</div><div class="entry-details">' + details + atlasAction +
     renderSection('Quellen', sources.map(({ target, text }) => target ? link(target, text) : escape(text)), true) +
     renderSection('Linkprüfung', suggestionItems) +
@@ -315,6 +328,7 @@ function renderDocument({ atlas, sessions, register, clientModel }, pages, { art
         <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapter-list">Inhaltsverzeichnis <span aria-hidden="true">⌄</span></button>
         <ol id="chapter-list">${contents}</ol>
         <div class="chapter-map" hidden><a href="${escape(atlas?.worldHref ?? '#index.md')}">Im Atlas öffnen</a></div>
+        <a class="paper-link wiki-contents-link" href="${escape(articleUrl('index.md'))}">Wiki-Übersicht</a>
       </nav>
       <div class="chapter"><div class="chapter-copy"></div></div>
     </section>

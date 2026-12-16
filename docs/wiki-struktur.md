@@ -1,15 +1,15 @@
 # Aufbau des Delkareth-Wikis
 
-Die [Wiki-Startseite](../wiki/index.md) führt zu den Bereichen der Kampagne. Innerhalb der Bereiche verlinken `index.md`-Artikel auf die zugehörigen Einträge.
+In der Chronik führt **Wiki-Übersicht** zu den Bereichen des Wikis. Vorschau und Export erzeugen für jeden Ordner eine `index.md`-Übersicht mit seinen direkten Unterordnern und Dateien. Markdown-Artikel lassen sich von dort öffnen. Andere Dateien wie Porträts erscheinen mit ihrem Dateinamen.
 
 | Bereich | Inhalt |
 | --- | --- |
-| [Kampagne](../wiki/Kampagne/index.md) | Handlungsstränge, [Session-Kapitel](../wiki/Kampagne/Recap/index.md) in `Kampagne/Recap/session-N.md` und [Ereignisse](../wiki/Kampagne/Ereignisse/index.md) |
-| [Geographie](../wiki/Geographie/index.md) | Länder, Städte und Dörfer, Schauplätze und Wahrzeichen |
-| [Charaktere](../wiki/Charaktere/index.md) | Spielercharaktere und NPCs. Porträts der Spielercharaktere liegen in `Charaktere/Spielercharaktere/bilder/`. |
-| [Organisationen](../wiki/Organisationen/index.md) | Gruppen, Gilden und Kulte |
-| [Bestiary](../wiki/Bestiary/index.md) | Kreaturen |
-| [Gegenstände](../wiki/Gegenst%C3%A4nde/index.md) | Ausrüstung und besondere Fundstücke |
+| `Kampagne/` | Handlungsstränge, Session-Kapitel in `Kampagne/Recap/session-N.md` und Ereignisse in `Kampagne/Ereignisse/` |
+| `Geographie/` | Länder, Städte und Dörfer, Schauplätze und Wahrzeichen |
+| `Charaktere/` | Spielercharaktere und NPCs. Porträts der Spielercharaktere liegen in `Charaktere/Spielercharaktere/bilder/`. |
+| `Organisationen/` | Gruppen, Gilden und Kulte |
+| `Bestiary/` | Kreaturen |
+| `Gegenstände/` | Ausrüstung und besondere Fundstücke |
 | [Karte von Delkareth](../wiki/Karten/delkareth.md) und [Welt-Meta](../wiki/welt-meta.md) | Kartenartikel und Angaben zur Welt |
 
 Die Verzeichnisse helfen beim Auffinden der Artikel. Die geografische Hierarchie ergibt sich aus `uebergeordnet`. Feldregeln und Beispiele stehen in den [YAML-Metadaten](../README.md#yaml-metadaten-im-delkareth-wiki).

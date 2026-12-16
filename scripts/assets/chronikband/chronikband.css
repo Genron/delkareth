@@ -237,6 +237,7 @@
   background:var(--page); overflow-wrap:anywhere;
 }
 #delkareth-chronikband .contents .toc-toggle { display:none; }
+#delkareth-chronikband .wiki-contents-link { grid-column:1/-1; justify-self:start; }
 #delkareth-chronikband .contents ol { list-style:none; margin:.67em 0 1.2em; padding:0; }
 #delkareth-chronikband .contents :is(a,button) { text-align:left; }
 #delkareth-chronikband .contents li { min-width:0; }
@@ -323,6 +324,11 @@ body { margin:0; }
 #delkareth-chronikband .prose a { color:var(--verdigris); text-decoration-color:#9dad92; }
 #delkareth-chronikband .prose img { display:block; max-width:100%; height:auto; }
 #delkareth-chronikband .prose :is(ul,ol,blockquote,pre) { margin:0; }
+#delkareth-chronikband .directory-group ul { padding:0; list-style:none; }
+#delkareth-chronikband .directory-group li {
+  padding:.4em 0; border-bottom:1px solid var(--paper-rule); overflow-wrap:anywhere;
+}
+#delkareth-chronikband .directory-group small { display:block; }
 #delkareth-chronikband .prose pre { white-space:pre-wrap; }
 #delkareth-chronikband .prose table { border-collapse:collapse; width:100%; }
 #delkareth-chronikband .prose :is(td,th) { padding:5px; text-align:left; border-bottom:1px solid var(--paper-rule); }

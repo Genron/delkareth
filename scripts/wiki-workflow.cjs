@@ -31,14 +31,23 @@ const plainObject = (value) => value && Object.getPrototypeOf(value) === Object.
 const text = (value) => typeof value === 'string' && value.trim().length > 0;
 const articleUrl = (file) => '#' + encodeURIComponent(file);
 
-function walk(root, folder = '') {
-  return fs.readdirSync(path.join(root, folder), { withFileTypes: true })
-    .sort((a, b) => a.name.localeCompare(b.name, 'de'))
-    .flatMap((entry) => {
-      const file = path.posix.join(folder, entry.name);
-      if (entry.isDirectory()) return walk(root, file);
-      return entry.isFile() && file.endsWith('.md') ? [file] : [];
-    });
+function walk(root) {
+  const files = [];
+  const directories = new Map();
+  function visit(current) {
+    directories.set(current, []);
+    const entries = fs.readdirSync(path.join(root, current), { withFileTypes: true })
+      .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+    for (const entry of entries) {
+      const file = path.posix.join(current, entry.name);
+      if (entry.isDirectory()) visit(file);
+      if (!entry.isFile()) continue;
+      directories.get(current).push(entry.name);
+      if (file.endsWith('.md')) files.push(file);
+    }
+  }
+  visit('');
+  return { files, directories };
 }
 
 function readArticle(raw, file) {
@@ -68,9 +77,64 @@ function readArticle(raw, file) {
 }
 
 function load(root) {
-  return new Map(walk(root).map((file) => [
+  const { files, directories } = walk(root);
+  const articles = new Map(files.map((file) => [
     file, readArticle(fs.readFileSync(path.join(root, file), 'utf8'), file),
   ]));
+  return { articles, directories };
+}
+
+function addDirectoryIndexes(articles, directories) {
+  const indexes = new Map([...directories.keys()].map((folder) => [folder, { folders: [], files: [] }]));
+  const articleNames = new Map();
+  for (const file of articles.keys()) {
+    const parent = path.posix.dirname(file);
+    if (!articleNames.has(parent)) articleNames.set(parent, []);
+    articleNames.get(parent).push(path.posix.basename(file));
+    for (let folder = path.posix.dirname(file); folder !== '.'; folder = path.posix.dirname(folder)) {
+      if (!indexes.has(folder)) indexes.set(folder, { folders: [], files: [] });
+    }
+  }
+  for (const [folder, entries] of indexes) {
+    if (folder) {
+      const parent = path.posix.dirname(folder);
+      indexes.get(parent === '.' ? '' : parent).folders.push({
+        name: path.posix.basename(folder), target: path.posix.join(folder, 'index.md'),
+      });
+    }
+    const names = new Set([...(directories.get(folder) ?? []), ...(articleNames.get(folder || '.') ?? [])]);
+    for (const name of names) {
+      if (name === 'index.md') continue;
+      const file = path.posix.join(folder, name);
+      const article = articles.get(file);
+      entries.files.push({ name, title: article?.title, target: article?.file });
+    }
+  }
+
+  const result = new Map(articles);
+  const usedIds = new Set([...articles.values()].map(({ id }) => id));
+  for (const [folder, entries] of indexes) {
+    const file = path.posix.join(folder, 'index.md');
+    const existing = articles.get(file);
+    const title = existing?.title ?? (folder ? path.posix.basename(folder) : 'Delkareth');
+    const base = folder ? 'index-' + (slug(folder) || 'ordner') : 'wiki-index';
+    let id = base;
+    for (let suffix = 2; usedIds.has(id); suffix++) id = base + '-' + suffix;
+    id = existing?.id ?? id;
+    usedIds.add(id);
+    const groups = [['Ordner', entries.folders], ['Dateien', entries.files]];
+    const sections = groups.map(([heading, items]) => {
+      items.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+      return ['## ' + heading, '', ...items.map(({ name, target }) => {
+        const label = name.replace(/[\\[\]]/g, '\\$&');
+        const relative = target && path.posix.relative(folder, target);
+        return '- ' + (target ? '[' + label + '](<' + encodePath(relative) + '>)' : label);
+      })].join('\n');
+    });
+    const raw = '---\nid: ' + id + '\ntyp: uebersicht\n---\n# ' + title + '\n\n' + sections.join('\n\n') + '\n';
+    result.set(file, { ...readArticle(raw, file), directory: entries });
+  }
+  return result;
 }
 
 function buildIndex(articles) {
@@ -272,7 +336,11 @@ function validate(articles, ids) {
     }
     validateMap(article, ids, error);
     const outgoing = [];
-    scan(article, (_line, _offset, lineNumber, tokens) => {
+    if (article.directory) {
+      for (const { target } of [...article.directory.folders, ...article.directory.files]) {
+        if (target) outgoing.push(target);
+      }
+    } else scan(article, (_line, _offset, lineNumber, tokens) => {
       for (const token of tokens) {
         if (token[0].startsWith('!')) continue;
         try {
@@ -491,17 +559,18 @@ function parseCommand([command, ...args]) {
   return { command, values };
 }
 
-function inspectWiki(articles) {
+function inspectWiki(sourceArticles, directories) {
+  const articles = addDirectoryIndexes(sourceArticles, directories);
   const ids = buildIndex(articles);
   return { articles, ids, links: validate(articles, ids) };
 }
 
-function reviewDrafts(before, { draft, link }) {
+function reviewDrafts(before, directories, { draft, link }) {
   const { articles, drafts } = draft.length ? prepare(before, draft) :
     { articles: new Map(before), drafts: new Set() };
-  const wiki = inspectWiki(articles);
+  const wiki = inspectWiki(articles, directories);
   const files = new Set([...drafts, ...link.map((file) => file.replaceAll('\\', '/'))]);
-  return { ...wiki, drafts, files, candidates: suggestions(articles, wiki.ids, files) };
+  return { ...wiki, sourceArticles: articles, drafts, files, candidates: suggestions(articles, wiki.ids, files) };
 }
 
 function writePreview(root, { articles, ids, links, candidates }, outputPath, editorial) {
@@ -517,7 +586,7 @@ function writePreview(root, { articles, ids, links, candidates }, outputPath, ed
   return output;
 }
 
-function applyReview(root, before, { articles, ids, files, candidates }, values) {
+function applyReview(root, before, directories, { sourceArticles: articles, ids, files, candidates }, values) {
   const accepted = candidates.filter((item) => item.status === 'eindeutig' &&
     (values['accept-all'] || values.accept.includes(item.confirmation)));
   if (values.accept.some((confirmation) => !accepted.some((item) => item.confirmation === confirmation))) {
@@ -525,7 +594,7 @@ function applyReview(root, before, { articles, ids, files, candidates }, values)
   }
   applyLinks(articles, ids, accepted);
   const repeatsRemoved = removeRepeatedLinks(articles, files);
-  validate(articles, ids);
+  inspectWiki(articles, directories);
   const written = saveChanges(root, before, articles);
   return {
     geschrieben: written, linksAngelegt: accepted.length, wiederholteLinksEntfernt: repeatsRemoved,
@@ -534,18 +603,18 @@ function applyReview(root, before, { articles, ids, files, candidates }, values)
 }
 
 function runCommand(command, root, values) {
-  const before = load(root);
+  const { articles: before, directories } = load(root);
   if (command === 'position') return saveMapPosition(root, before, values);
   if (command === 'check') {
-    const { articles, ids, links } = inspectWiki(before);
+    const { articles, ids, links } = inspectWiki(before, directories);
     return {
       dateien: articles.size, eintraege: ids.size,
       links: [...links.values()].reduce((sum, outgoing) => sum + outgoing.length, 0),
     };
   }
-  if (command === 'export') return writePreview(root, inspectWiki(before), values.output, false);
+  if (command === 'export') return writePreview(root, inspectWiki(before, directories), values.output, false);
 
-  const review = reviewDrafts(before, values);
+  const review = reviewDrafts(before, directories, values);
   if (command === 'preview') return writePreview(root, review, values.output, true);
   if (command === 'plan') {
     return {
@@ -553,7 +622,7 @@ function runCommand(command, root, values) {
       vorschläge: review.candidates,
     };
   }
-  return applyReview(root, before, review, values);
+  return applyReview(root, before, directories, review, values);
 }
 
 function main() {

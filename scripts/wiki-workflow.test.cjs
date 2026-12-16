@@ -77,7 +77,7 @@ test('Hauptartikel und Quellen im YAML erzeugen Links und Rückverweise', (t) =>
     '  - { text: Überlieferung ohne Artikel }\n---\n# Am Fluss\n\n[Der Abend](kapitel.md)\n');
 
   const output = path.join(fixture.directory, 'preview.html');
-  assert.equal(JSON.parse(fixture.run('check')).links, 3);
+  assert.equal(JSON.parse(fixture.run('check')).links, 6);
   fixture.run('preview', '--output', output);
   const { window } = new JSDOM(fs.readFileSync(output, 'utf8'));
   t.after(() => window.close());
@@ -107,7 +107,7 @@ test('Der öffentliche Export enthält alle Wiki-Artikel und prüft ihre Links',
   const { window } = new JSDOM(published);
   t.after(() => window.close());
   const { document } = window;
-  assert.deepEqual([...document.querySelectorAll('#pages article')].map(({ id }) => id), ['bruecke.md', 'fluss.md']);
+  assert.deepEqual([...document.querySelectorAll('#pages article')].map(({ id }) => id), ['bruecke.md', 'fluss.md', 'index.md']);
   assert.equal(document.getElementById('fluss.md').querySelector('.prose a[href="#bruecke.md"]').textContent,
     'Die alte Brücke');
   assert.equal(document.getElementById('position-editor'), null);
@@ -117,6 +117,45 @@ test('Der öffentliche Export enthält alle Wiki-Artikel und prüft ihre Links',
   assert.equal(result.status, 1);
   assert.match(result.stderr.toString(), /fluss\.md[^\n]*fehlt\.md/);
   assert.equal(fs.readFileSync(output, 'utf8'), published);
+});
+
+test('Wiki-Übersichten verlinken Unterordner und Artikel und listen sonstige Dateien', async (t) => {
+  const fixture = sandbox(t);
+  const nested = 'Karten & Bilder/Äussere Karte';
+  fs.mkdirSync(path.join(fixture.wiki, nested, 'Leer'), { recursive: true });
+  fs.writeFileSync(path.join(fixture.wiki, nested, 'karte [alt].md'),
+    '---\nid: alte-karte\ntyp: karte\n---\n# Alte Karte\n\n[Übersicht](index.md)\n');
+  fs.writeFileSync(path.join(fixture.wiki, nested, 'karte.png'), '');
+  const draft = fixture.draft('abend', ['typ: session', 'sessionnummer: 3'], '# Ein neuer Abend\n');
+  const output = path.join(fixture.directory, 'preview.html');
+  fixture.run('check');
+  fixture.run('preview', ...draft, '--output', output);
+  const { window } = new JSDOM(fs.readFileSync(output, 'utf8'), {
+    url: 'file:///preview.html', runScripts: 'dangerously',
+  });
+  t.after(() => window.close());
+  const document = window.document;
+  async function follow(link, file) {
+    const navigated = new Promise((resolve) => window.addEventListener('hashchange', resolve, { once: true }));
+    link.click();
+    await navigated;
+    assert.equal(document.querySelector('.chapter-copy article:not([hidden])').id, file);
+  }
+  assert.equal(document.querySelector('.chapter-copy article').id, 'Kampagne/Recap/session-3.md');
+  await follow(document.querySelector('.wiki-contents-link'), 'index.md');
+  const folder = 'Karten & Bilder/index.md';
+  await follow(document.getElementById('index.md').querySelector('[data-wiki-file="' + folder + '"]'), folder);
+  const overview = nested + '/index.md';
+  await follow(document.getElementById(folder).querySelector('[data-wiki-file="' + overview + '"]'), overview);
+  const [folders, files] = document.getElementById(overview).querySelectorAll('.directory-group');
+  assert.equal(folders.querySelector('h2').textContent, 'Ordner');
+  assert.equal(files.querySelector('h2').textContent, 'Dateien');
+  assert.equal(files.querySelector('a').textContent, 'Alte Karte');
+  assert.equal(files.querySelector('small').textContent, 'karte [alt].md');
+  assert.match(files.textContent, /karte\.png/);
+  assert.match(document.getElementById(nested + '/Leer/index.md').textContent, /Dieser Ordner ist leer/);
+  assert.ok(document.getElementById('Kampagne/Recap/index.md').querySelector('[data-wiki-file="Kampagne/Recap/session-3.md"]'));
+  assert.equal(fs.existsSync(path.join(fixture.wiki, 'index.md')), false);
 });
 
 test('Session 4 erzeugt Einträge und Links und kann gefahrlos erneut verarbeitet werden', (t) => {
@@ -161,7 +200,7 @@ test('Session 4 erzeugt Einträge und Links und kann gefahrlos erneut verarbeite
   assert.deepEqual(JSON.parse(fixture.run('apply', ...drafts)).geschrieben, []);
   assert.equal(fixture.read(sessionFile), after);
   const check = JSON.parse(fixture.run('check'));
-  assert.equal(check.dateien, 99);
+  assert.equal(check.dateien, 101);
   const baseline = JSON.parse(execFileSync(process.execPath, [cli, 'check'], { cwd: repo, encoding: 'utf8' }));
   assert.ok(check.links >= baseline.links);
 
@@ -215,7 +254,7 @@ test('Codeblöcke behalten Leerzeilen und bleiben von der Linkprüfung ausgenomm
     '  ~~~~markdown', ...code, '  ~~~~~', '', 'Hier erschien Alva.', '',
   ].join('\r\n'));
 
-  assert.equal(JSON.parse(fixture.run('check')).links, 0);
+  assert.equal(JSON.parse(fixture.run('check')).links, 2);
   const { vorschläge: proposed } = JSON.parse(fixture.run('plan', '--link', guide));
   assert.equal(proposed.length, 1);
   assert.equal(proposed[0].context, 'Hier erschien Alva.');
