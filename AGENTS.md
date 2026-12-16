@@ -18,3 +18,11 @@ Wir erfassen neue Features und Bugs als GitHub-Issues.
 4. Lass die Änderungen reviewen. Committe und pushe den Branch nach dem Review und erstelle einen Pull Request, der auf das Issue verweist.
 5. Merge den Pull Request nach dessen Review und lösche den Feature-Branch auf `origin`.
 6. Wechsle auf `main`, lösche den lokalen Feature-Branch und aktualisiere `main` mit `git pull origin main`.
+
+## Entwicklungsgrundsätze
+
+- Schreibe Code so, dass er sich gezielt erweitern lässt. Orientiere dich an etablierten Entwicklungsgrundsätzen wie SOLID. Lesbarkeit und Wartbarkeit haben Vorrang.
+- Erweitere oder passe vorhandenen Code bevorzugt an. Führe neue Klassen oder Funktionen ein, wenn sie eine eigene Verantwortung übernehmen oder den Code verständlicher machen.
+- Pflege Konfiguration bevorzugt in Markdown-Dateien, etwa im vorhandenen YAML-Frontmatter, und lies die Werte im Code ein.
+- Prüfe vor jedem Pull Request, ob die Änderungen toten Code hinterlassen oder Ineffizienzen im betroffenen Code vorliegen.
+- Aktualisiere die betroffenen `README.md`- und `AGENTS.md`-Dateien, wenn die Änderung dort dokumentierte Informationen betrifft.
