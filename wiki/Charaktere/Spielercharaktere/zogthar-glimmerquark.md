@@ -8,8 +8,14 @@ tags:
   - Sorcerer / Aberrant Mind
 aliase:
   - Zogthar
+beziehungen:
+  - ziel: eldarion
+    bezeichnung: stammte aus
+    quelle: session-4
 ---
 # Zogthar Glimmerquark
+
+Zogthar stammte aus [Eldarion](../../Geographie/L%C3%A4nder/eldarion.md), aus dem südlichen Teil der [Berge im Norden](../../Geographie/Schaupl%C3%A4tze/nordberge.md).
 
 Ein jovialer Kumpane, der nie ohne seinen [Bierkrug](../../Gegenst%C3%A4nde/zogthars-bierkrug.md) anzutreffen war. Der Krug wurde augenscheinlich nie leer.  
 

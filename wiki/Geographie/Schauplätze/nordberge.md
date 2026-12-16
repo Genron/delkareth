@@ -7,4 +7,4 @@ quellen:
 ---
 # Berge im Norden
 
-[Zogthar Glimmerquark](../../Charaktere/Spielercharaktere/zogthar-glimmerquark.md) erzählte, dass er aus dem südlichen Teil der Berge im Norden stamme. Er vermutete, dass seine Heimat zu [Eldarion](../L%C3%A4nder/eldarion.md) gehörte.
+[Zogthar Glimmerquark](../../Charaktere/Spielercharaktere/zogthar-glimmerquark.md) stammte aus dem südlichen Teil dieser Berge in [Eldarion](../L%C3%A4nder/eldarion.md).

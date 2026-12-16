@@ -14,4 +14,4 @@ quellen:
 ---
 # Eldarion
 
-Eldarion war eines der sieben Gebiete von [Delkareth](../delkareth.md). [Zogthar Glimmerquark](../../Charaktere/Spielercharaktere/zogthar-glimmerquark.md) vermutete, dass seine Heimat in Eldarion lag. Er beschrieb sie als den südlichen Teil der [Berge im Norden](../Schaupl%C3%A4tze/nordberge.md).
+Eldarion war eines der sieben Gebiete von [Delkareth](../delkareth.md). [Zogthar Glimmerquark](../../Charaktere/Spielercharaktere/zogthar-glimmerquark.md) stammte aus Eldarion, aus dem südlichen Teil der [Berge im Norden](../Schaupl%C3%A4tze/nordberge.md).
