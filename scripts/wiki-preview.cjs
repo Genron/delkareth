@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createAtlas, designAssets, markerTypes } = require('./wiki-atlas.cjs');
-const { markdownBlocks } = require('./wiki-markdown.cjs');
+const { heading, listItem, markdownBlocks, quote, tableCells } = require('./wiki-markdown.cjs');
 
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
@@ -10,6 +10,9 @@ const wikiLinkAttributes = (file) => ' data-wiki-file="' + escape(file) + '"';
 const imageTypes = new Map([
   ['.jpeg', 'image/jpeg'], ['.jpg', 'image/jpeg'], ['.png', 'image/png'], ['.webp', 'image/webp'],
 ]);
+const calloutLabels = {
+  note: 'Hinweis', tip: 'Tipp', important: 'Wichtig', warning: 'Warnung', caution: 'Achtung',
+};
 
 function wikiImage(root, article, destination) {
   if (!destination || /^(?:[\w+.-]+:|[\\/#])/.test(destination)) return null;
@@ -25,8 +28,12 @@ function wikiImage(root, article, destination) {
 
 function renderBody(article, { inlineToken, localTarget, articleUrl, localImage }, lead = false) {
   const formatText = (value) => escape(value)
+    .replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/(?<![\p{L}\p{N}_])__([^_]+)__(?![\p{L}\p{N}_])/gu, '<strong>$1</strong>')
+    .replace(/(?<![\p{L}\p{N}_])_([^_]+)_(?![\p{L}\p{N}_])/gu, '<em>$1</em>')
+    .replace(/~~([^~]+)~~/g, '<del>$1</del>');
   function inline(value) {
     let result = '';
     let cursor = 0;
@@ -50,6 +57,8 @@ function renderBody(article, { inlineToken, localTarget, articleUrl, localImage 
           escape(match[0].slice(2, match[0].indexOf('](')) || 'Bild öffnen') + '</a>';
       } else if (match[0].startsWith('`')) {
         result += '<code>' + escape(match[0].replace(/^`+|`+$/g, '')) + '</code>';
+      } else if (/^\\[!-/:-@\[-`{-~]$/.test(match[0])) {
+        result += escape(match[0].slice(1));
       } else {
         result += formatText(match[0]);
       }
@@ -62,27 +71,70 @@ function renderBody(article, { inlineToken, localTarget, articleUrl, localImage 
     const firstLine = body.trim().split(/\r?\n/, 1)[0];
     return firstLine ? '<p>' + inline(firstLine) + '</p>' : '';
   }
-  return Array.from(markdownBlocks(body), ({ lines, code }) => {
-    if (code) return '<pre><code>' + escape(lines.join('\n')) + '</code></pre>';
-    if (lines.every((line) => /^[-*]\s/.test(line))) {
-      return '<ul>' + lines.map((line) => '<li>' + inline(line.slice(2)) + '</li>').join('') + '</ul>';
+  function renderList(lines) {
+    const items = lines.map((line) => {
+      const [, indent, marker, text] = listItem.exec(line);
+      return { depth: indent.replace(/\t/g, '    ').length, start: parseInt(marker, 10) || 0, ordered: /^\d/.test(marker), text };
+    });
+    let index = 0;
+    function group({ depth, ordered, start }) {
+      const tag = ordered ? 'ol' : 'ul';
+      let result = '<' + tag + (ordered && start !== 1 ? ' start="' + start + '"' : '') + '>';
+      while (items[index]?.depth === depth && items[index].ordered === ordered) {
+        const { text } = items[index++];
+        const task = /^\[([ xX])\](?:\s+|$)(.*)$/.exec(text);
+        result += task ? '<li class="markdown-task"><input type="checkbox" disabled aria-label="' +
+          (task[1] === ' ' ? 'Offen' : 'Erledigt') + '"' + (task[1] === ' ' ? '' : ' checked') + '> ' + inline(task[2]) :
+          '<li>' + inline(text);
+        while (items[index]?.depth > depth) result += group(items[index]);
+        result += '</li>';
+      }
+      return result + '</' + tag + '>';
     }
-    if (lines.every((line) => line.startsWith('|'))) {
-      const rows = lines.map((line) => line.slice(1, -1).split('|').map((cell) => cell.trim()));
-      const cells = (row, tag) => row.map((cell) => '<' + tag + '>' + inline(cell) + '</' + tag + '>').join('');
-      return '<table><thead><tr>' + cells(rows[0], 'th') + '</tr></thead><tbody>' +
-        rows.slice(2).map((row) => '<tr>' + cells(row, 'td') + '</tr>').join('') + '</tbody></table>';
-    }
-    const heading = lines.length === 1 && /^(#{2,6})\s+(.+)$/.exec(lines[0]);
-    if (heading) {
-      const level = heading[1].length;
-      return '<h' + level + '>' + inline(heading[2]) + '</h' + level + '>';
-    }
-    if (lines.every((line) => line.startsWith('>'))) {
-      return '<blockquote>' + lines.map((line) => inline(line.slice(1).trimStart())).join('<br>') + '</blockquote>';
-    }
-    return '<p>' + lines.map(inline).join('<br>') + '</p>';
-  }).join('\n');
+    let result = '';
+    while (index < items.length) result += group(items[index]);
+    return result;
+  }
+
+  function renderTable(lines) {
+    const [header, separators, ...rows] = lines.map(tableCells);
+    const alignments = separators.map((cell) => cell.endsWith(':') ?
+      (cell.startsWith(':') ? 'center' : 'right') : '');
+    const cells = (row, tag) => header.map((_, index) => '<' + tag +
+      (tag === 'th' ? ' scope="col"' : '') +
+      (alignments[index] ? ' class="align-' + alignments[index] + '"' : '') + '>' +
+      inline(row[index] ?? '') + '</' + tag + '>').join('');
+    return '<div class="markdown-table" tabindex="0" role="region" aria-label="Tabelle"><table><thead><tr>' +
+      cells(header, 'th') + '</tr></thead><tbody>' +
+      rows.map((row) => '<tr>' + cells(row, 'td') + '</tr>').join('') + '</tbody></table></div>';
+  }
+
+  function renderBlocks(markdown) {
+    return Array.from(markdownBlocks(markdown), ({ lines, type }) => {
+      if (type === 'code') return '<pre><code>' + escape(lines.join('\n')) + '</code></pre>';
+      if (type === 'divider') return '<hr>';
+      if (type === 'list') return renderList(lines);
+      if (type === 'table') return renderTable(lines);
+      if (type === 'heading') {
+        const [, markers, title] = heading.exec(lines[0]);
+        const level = Math.max(2, markers.length);
+        return '<h' + level + '>' + inline(title.replace(/[ \t]+#+$/, '')) + '</h' + level + '>';
+      }
+      if (type === 'quote') {
+        const [first, ...rest] = lines.map((line) => line.replace(quote, ''));
+        const callout = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*$/i.exec(first);
+        if (callout) {
+          const kind = callout[1].toLowerCase();
+          return '<aside class="markdown-callout callout-' + kind + '" aria-label="' + calloutLabels[kind] +
+            '"><p class="callout-label">' + calloutLabels[kind] + '</p>' +
+            renderBlocks(rest.join('\n')) + '</aside>';
+        }
+        return '<blockquote>' + renderBlocks([first, ...rest].join('\n')) + '</blockquote>';
+      }
+      return '<p>' + lines.map((line) => inline(line.trimEnd())).join('<br>') + '</p>';
+    }).join('\n');
+  }
+  return renderBlocks(body);
 }
 
 const captions = {

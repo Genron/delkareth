@@ -7,6 +7,20 @@
 - Suche bei erwähnten Orten, Gebieten und Personen nach vorhandenen Zielen anhand von IDs, Namen und bestätigten Aliasen. Verlinke pro Artikel nur die erste Erwähnung desselben Ziels als relativen Markdown-Link. Kläre neue Artikel, unbestätigte Aliasse und mehrdeutige Ziele mit der Spielleitung anhand der Fundstelle und ihres Kontexts.
 - Markdown-Links liefern Erwähnungen und Rückverweise. Erfasse fachliche Beziehungen mit Bezeichnung und, falls vorhanden, einem Quellenkapitel. Pflege die geografische Hierarchie über `uebergeordnet` im untergeordneten Artikel. Kartenmarker und geografische Verbindungen stammen aus den Wiki-Metadaten. Ein Ort kann bis zur Verortung einem bekannten Gebiet zugeordnet bleiben.
 
+## Markdown im Chronikband
+
+| Format | Schreibweise |
+| --- | --- |
+| Zitat oder Stimmen | Eine Zeile mit `> …` pro Stimme. Aufeinanderfolgende Zeilen bilden einen Zitatblock. |
+| Dialog | `> **Name:** Gesprochener Text` hebt den Sprecher hervor. |
+| Überschrift | `## Szene` bis `###### Detail`. Die erste `#`-Überschrift liefert den Artikeltitel. |
+| Liste und Aufgaben | `- Eintrag`, `1. Schritt`, `- [ ] Offen` und `- [x] Erledigt`. Rücke Unterpunkte ein. |
+| Tabelle | Trenne Spalten mit senkrechten Strichen und setze unter die Kopfzeile eine Zeile mit Bindestrichen je Spalte. Doppelpunkte am Anfang oder Ende dieser Trennfelder legen die Ausrichtung fest. |
+| Hinweiskasten | Beginne mit `> [!NOTE]` und schreibe den Inhalt auf den folgenden Zeilen mit `>`. Weitere Typen sind `TIP`, `IMPORTANT`, `WARNING` und `CAUTION`. |
+| Szenentrenner | Setze `---` auf eine eigene Zeile im Artikeltext. |
+
+Absätze können Fett- und Kursivschrift, Durchstreichungen, Links, Bilder und Inline-Code enthalten. Für mehrzeilige Codeblöcke verwende drei Backticks oder Tilden auf eigenen Zeilen.
+
 ## Änderungen planen und übernehmen
 
 1. Lege vollständige Markdown-Entwürfe in `.delkareth/eingang/` ab. Richte ihre relativen Links am späteren Pfad unter `wiki/` aus.

@@ -32,6 +32,41 @@ function sandbox(t) {
   };
 }
 
+test('Das Chronikband rendert Markdown-Blöcke und Sprachzeilen auch ohne trennende Leerzeilen', (t) => {
+  const fixture = sandbox(t);
+  fs.writeFileSync(path.join(fixture.wiki, 'stimmen.md'), [
+    '---', 'id: stimmen', 'typ: session', 'sessionnummer: 3', '---', '# Im Wald',
+    '## Stimmen im Dunkeln', 'Die Gruppe hörte _leise_ Stimmen.',
+    '> „Es ist dunkel …“', '> **Saint:** „Ich höre dich.“',
+    '---', '3. Näher treten', '   - [x] Umsehen', '   - [ ] Antworten', '4. Lauschen',
+    '',
+    '| Spuren | Anzahl |', '| --- | ---: |', '| Hufe \\| Pfoten | 2 |',
+    '',
+    '> [!NOTE]', '> **Die Stimmen** verstummten.', '>',
+    '> Der Wind blieb.', 'Die Gruppe ging ~~weiter~~ zurück.',
+    '```markdown', '> [!WARNING]', '---', '```',
+  ].join('\n'));
+  const output = path.join(fixture.directory, 'preview.html');
+  fixture.run('preview', '--output', output);
+  const { window } = new JSDOM(fs.readFileSync(output, 'utf8'));
+  t.after(() => window.close());
+  const prose = window.document.querySelector('[id="stimmen.md"] .prose');
+  assert.deepEqual([...prose.children].map((child) => child.localName),
+    ['h2', 'p', 'blockquote', 'hr', 'ol', 'div', 'aside', 'p', 'pre']);
+  assert.equal(prose.querySelector('p em').textContent, 'leise');
+  assert.equal(prose.querySelector('blockquote strong').textContent, 'Saint:');
+  assert.equal(prose.querySelectorAll('blockquote br').length, 1);
+  assert.equal(prose.querySelector('ol').start, 3);
+  assert.deepEqual([...prose.querySelectorAll('ol ul input')].map(({ checked, disabled }) => [checked, disabled]),
+    [[true, true], [false, true]]);
+  assert.equal(prose.querySelector('.markdown-table tbody td').textContent, 'Hufe | Pfoten');
+  assert.equal(prose.querySelector('.align-right').textContent, 'Anzahl');
+  assert.deepEqual([...prose.querySelectorAll('.callout-note p')].map((p) => p.textContent),
+    ['Hinweis', 'Die Stimmen verstummten.', 'Der Wind blieb.']);
+  assert.equal(prose.querySelector('del').textContent, 'weiter');
+  assert.equal(prose.querySelector('pre code').textContent, '> [!WARNING]\n---');
+});
+
 test('YAML bestimmt Eintragstyp, Kapitelreihenfolge und Infospalte unabhängig vom Dateinamen', (t) => {
   const fixture = sandbox(t);
   fs.mkdirSync(path.join(fixture.wiki, 'Kampagne', 'Session', 'Recap'), { recursive: true });

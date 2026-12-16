@@ -1,5 +1,9 @@
 const lineEnding = /\r?\n/;
 const fence = /^ {0,3}(`{3,}|~{3,})(.*)$/;
+const heading = /^ {0,3}(#{1,6})[ \t]+(.+?)\s*$/;
+const divider = /^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/;
+const quote = /^ {0,3}>[ \t]?/;
+const listItem = /^([ \t]*)([-+*]|\d{1,9}[.)])[ \t]+(.*)$/;
 
 function* markdownLines(body) {
   let openingFence;
@@ -28,19 +32,51 @@ function* markdownLines(body) {
   }
 }
 
-function* markdownBlocks(body) {
-  let lines = [];
-  let code = false;
-  for (const { line, kind } of markdownLines(body)) {
-    if (kind === 'code-start' || kind === 'code-end' || (!code && !line.trim())) {
-      if (code || lines.length) yield { lines, code };
-      lines = [];
-      code = kind === 'code-start';
-    } else {
-      lines.push(line);
-    }
-  }
-  if (code || lines.length) yield { lines, code };
+function blockType(line) {
+  if (heading.test(line)) return 'heading';
+  if (divider.test(line)) return 'divider';
+  if (quote.test(line)) return 'quote';
+  if (listItem.test(line)) return 'list';
+  return 'text';
 }
 
-module.exports = { markdownBlocks, markdownLines };
+function tableCells(line) {
+  const cells = line.trim().split(/(?<!\\)\|/);
+  if (cells[0] === '') cells.shift();
+  if (cells.at(-1) === '') cells.pop();
+  return cells.map((cell) => cell.trim());
+}
+
+function* markdownBlocks(body) {
+  const source = [...markdownLines(body)];
+  let lines = [];
+  let type = 'text';
+  for (const [index, { line, kind }] of source.entries()) {
+    if (type === 'code' && kind === 'code') {
+      lines.push(line);
+      continue;
+    }
+    if (kind === 'code-start' || kind === 'code-end' || !line.trim()) {
+      if (type === 'code' || lines.length) yield { lines, type };
+      lines = [];
+      type = kind === 'code-start' ? 'code' : 'text';
+      continue;
+    }
+    const next = source[index + 1];
+    let nextType = blockType(line);
+    if (nextType === 'text' && line.includes('|')) {
+      const separators = next?.kind === 'text' ? tableCells(next.line) : [];
+      if (type === 'table' || (separators.length && separators.length === tableCells(line).length &&
+          separators.every((cell) => /^:?-+:?$/.test(cell)))) nextType = 'table';
+    }
+    if (nextType !== type || nextType === 'heading' || nextType === 'divider') {
+      if (lines.length) yield { lines, type };
+      lines = [];
+      type = nextType;
+    }
+    lines.push(line);
+  }
+  if (type === 'code' || lines.length) yield { lines, type };
+}
+
+module.exports = { heading, listItem, markdownBlocks, markdownLines, quote, tableCells };

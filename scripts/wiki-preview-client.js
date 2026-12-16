@@ -25,7 +25,7 @@
   const searchableChapters = tocLinks.map((link) => {
     const prose = pages.get(link.dataset.tocFile).querySelector('.prose').cloneNode(true);
     for (const lineBreak of prose.querySelectorAll('br')) lineBreak.replaceWith(' ');
-    const passages = [...prose.querySelectorAll(':scope > :not(ul, table), li, th, td')]
+    const passages = [...prose.querySelectorAll(':scope > :not(ul, ol, .markdown-table), li, th, td')]
       .map((block) => compactText(block.textContent)).filter(Boolean);
     return { href: link.hash, label: link.dataset.chapterLabel, passages };
   });
