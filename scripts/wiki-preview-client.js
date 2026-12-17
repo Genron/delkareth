@@ -115,7 +115,7 @@
 
   function navigateMapGesture({ detail, toParent }) {
     const level = model.levels[activeRoute.level];
-    const destination = toParent ? model.levels[level.parent]?.href : detail;
+    const destination = toParent ? level.parentHref : detail;
     if (!destination) return false;
     pendingMapTransition = { destination, returnMarker: toParent ? level.href : undefined };
     location.hash = destination;
@@ -403,7 +403,7 @@
     updateWikiLinks(register.querySelector('.search-results'), route);
     const level = model.levels[route.level];
     find('#map-scale').textContent = level.scale;
-    setZoomButton(find('#zoom-out'), model.levels[level.parent]?.href, 'Herauszoomen');
+    setZoomButton(find('#zoom-out'), level.parentHref, 'Herauszoomen');
     const drill = Object.hasOwn(model.drill, route.selected) ? model.drill[route.selected] : undefined;
     setZoomButton(find('#zoom-in'), drill, 'Hineinzoomen');
     const open = typeof position?.registerOpen === 'boolean' ? position.registerOpen : Boolean(route.file);
@@ -675,7 +675,7 @@
         chapter.scrollTop = 0;
       }
       (sceneHeading || heading)?.focus({ preventScroll: true });
-      if (!position && activeRoute?.file && !activeRoute.overview && !register.hidden) scrollToRegister();
+      if (!position && !transition && activeRoute?.file && !activeRoute.overview && !register.hidden) scrollToRegister();
     }
     if (sceneHeading) sceneHeading.scrollIntoView?.({ block: 'start' });
   }
@@ -873,7 +873,12 @@
     for (const item of results.querySelectorAll('li')) item.hidden = !item.dataset.search.includes(query);
   });
   for (const button of atlas.querySelectorAll('.zoom-buttons button')) {
-    button.addEventListener('click', () => { if (button.dataset.destination) location.hash = button.dataset.destination; });
+    button.addEventListener('click', () => {
+      const { destination } = button.dataset;
+      if (!destination) return;
+      if (button.id === 'zoom-out') pendingMapTransition = { destination };
+      location.hash = destination;
+    });
   }
   compassMap?.addEventListener('click', (event) => {
     if (!activeRoute || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
