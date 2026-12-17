@@ -139,6 +139,9 @@ function createAtlas(ids, relations, escape) {
       <div class="map-viewport">${sheets.join('')}</div>
       <div class="frame" aria-hidden="true"></div>
       <div class="compass" aria-hidden="true">N<span>✧</span></div>
+      <button type="button" id="toggle-register" aria-controls="atlas-register" aria-expanded="false" title="Register">
+        ${wikiIcon('register')}<span class="control-label">Register</span>
+      </button>
       <div class="map-filters" role="group" aria-label="Kartenfilter">
         ${Object.entries(layerLabels).map(([layer, label]) =>
           '<label title="' + label + '"><input type="checkbox" value="' + layer + '" checked>' +

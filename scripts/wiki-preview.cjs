@@ -401,9 +401,6 @@ function renderDocument({ atlas, sessions, register, pages, clientModel }, artic
       ${atlas ? `<a id="nav-atlas" href="#atlas" title="Atlas">${wikiIcon('atlas')}<span class="control-label">Atlas</span></a>` : ''}
       <a id="nav-chronik" href="${escape(articleUrl(fallback))}" title="Chronik">${wikiIcon('chronik')}<span class="control-label">Chronik</span></a>
       ${threads ? `<a id="nav-threads" href="#handlungsstraenge" title="Handlungsstränge">${wikiIcon('handlungsstraenge')}<span class="control-label">Handlungsstränge</span></a>` : ''}
-      <button type="button" id="toggle-register" class="sidebar-button" aria-controls="atlas-register" aria-expanded="false" title="Register" hidden>
-        ${wikiIcon('register')}<span class="control-label">Register</span>
-      </button>
     </nav>
   </header>
   <main>
