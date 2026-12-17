@@ -45,14 +45,8 @@ function renderThreads(sessions, moments, ids, { articleUrl, escape }) {
     (session === current ? ' selected' : '') + '>Session ' + session + '</option>').join('');
   return '<section id="threads" class="threads" aria-labelledby="threads-title" hidden>' +
     '<div class="threads-inner"><h1 id="threads-title" tabindex="-1">Handlungsstränge</h1>' +
-    '<div class="threads-toolbar">' +
-    '<div id="thread-search" class="search" role="search" aria-label="Handlungsstränge">' +
-    '<input type="search" aria-label="Stränge und Ereignisse suchen" placeholder="Stränge und Ereignisse suchen …" autocomplete="off" aria-controls="thread-search-results">' +
-    '<span class="search-status" role="status"></span>' +
-    '<div id="thread-search-results" class="search-results search-popover" hidden>' +
-    '<ul aria-label="Suchergebnisse"></ul><p hidden>Keine Treffer gefunden.</p></div></div>' +
     '<div class="thread-range" role="group" aria-label="Sessionbereich"><label>Von <select id="thread-from">' + options(sessions[0].session) +
-    '</select></label><label>Bis <select id="thread-to">' + options(sessions.at(-1).session) + '</select></label></div></div>' +
+    '</select></label><label>Bis <select id="thread-to">' + options(sessions.at(-1).session) + '</select></label></div>' +
     '<p id="thread-summary" class="thread-summary" aria-live="polite"></p>' +
     '<ul class="thread-statuses" aria-label="Status der Handlungsstränge">' + statuses + '</ul>' +
     '<div class="thread-key" aria-hidden="true"><span>Ereignisse in Spielreihenfolge</span></div>' +

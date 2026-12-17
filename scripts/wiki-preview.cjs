@@ -389,6 +389,14 @@ function renderDocument({ atlas, sessions, register, pages, clientModel }, artic
         <ul aria-label="Gefundene Kapitel"></ul>
       </div>
     </div>
+    ${threads ? `<div id="thread-search" class="search" role="search" aria-label="Handlungsstränge" hidden>
+      <input type="search" aria-label="Stränge und Ereignisse suchen" placeholder="Stränge suchen …" autocomplete="off" aria-controls="thread-search-results">
+      <span class="search-status" role="status"></span>
+      <div id="thread-search-results" class="search-results search-popover" hidden>
+        <p hidden>Keine Treffer gefunden.</p>
+        <ul aria-label="Suchergebnisse"></ul>
+      </div>
+    </div>` : ''}
     <nav class="app-nav" aria-label="Hauptnavigation">
       ${atlas ? `<a id="nav-atlas" href="#atlas" title="Atlas">${wikiIcon('atlas')}<span class="control-label">Atlas</span></a>` : ''}
       <a id="nav-chronik" href="${escape(articleUrl(fallback))}" title="Chronik">${wikiIcon('chronik')}<span class="control-label">Chronik</span></a>

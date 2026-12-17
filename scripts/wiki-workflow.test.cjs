@@ -255,7 +255,11 @@ test('Handlungsstränge filtern den Graphen und wechseln mit der Session in der 
   assert.equal(parallel.querySelector('.thread-event').querySelectorAll('.thread-tag').length, 2);
 
   assert.deepEqual([...doc.querySelectorAll('#threads select')].map(({ id }) => id), ['thread-from', 'thread-to']);
-  const search = doc.querySelector('#thread-search input');
+  const threadSearch = doc.querySelector('.mast > #thread-search');
+  const chronicleSearch = doc.querySelector('#chronicle-search');
+  assert.equal(threadSearch.hidden, false);
+  assert.equal(chronicleSearch.hidden, true);
+  const search = threadSearch.querySelector('input');
   const results = doc.querySelector('#thread-search-results');
   const query = (value) => {
     search.value = value;
@@ -283,9 +287,13 @@ test('Handlungsstränge filtern den Graphen und wechseln mit der Session in der 
   await sceneOpen;
   assert.equal(doc.activeElement.dataset.scene, 'am-dorfplatz');
   assert.equal(results.hidden, true);
+  assert.equal(threadSearch.hidden, true);
+  assert.equal(chronicleSearch.hidden, false);
   const threadsOpen = new Promise((resolve) => dom.window.addEventListener('hashchange', resolve, { once: true }));
   dom.window.location.hash = 'handlungsstraenge/4';
   await threadsOpen;
+  assert.equal(threadSearch.hidden, false);
+  assert.equal(chronicleSearch.hidden, true);
   assert.equal(search.value, '');
 
   const end = doc.querySelector('#thread-to');

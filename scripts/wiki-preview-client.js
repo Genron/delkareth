@@ -19,6 +19,7 @@
   try { readingPosition = localStorage.getItem(readingPositionKey); } catch {}
   try { atlasPosition = JSON.parse(localStorage.getItem(atlasPositionKey)); } catch {}
   const chronicleSearch = find('#chronicle-search');
+  const threadSearch = find('#thread-search');
   const tocLinks = [...chapter.querySelectorAll('[data-toc-file]')];
   const compactText = (text) => text.replace(/\s+/g, ' ').trim();
   const searchableChapters = tocLinks.map((link) => {
@@ -525,7 +526,7 @@
         names: compactText(link.dataset.searchNames).toLocaleLowerCase('de'),
       };
     });
-    return setupSearch(find('#thread-search'),
+    return setupSearch(threadSearch,
       (query) => entries.filter(({ names }) => names.includes(query.toLocaleLowerCase('de'))),
       (count) => count === 1 ? '1 Treffer gefunden' : count + ' Treffer gefunden');
   }
@@ -633,7 +634,7 @@
     activeRoute = atlasRoute(key);
     const isAtlas = Boolean(activeRoute);
     const threadsRoute = threads && /^(?:handlungsstraenge|fadenansicht)(?:\/(\d+))?$/.exec(key);
-    if (threads) threads.hidden = !threadsRoute;
+    if (threads) threads.hidden = threadSearch.hidden = !threadsRoute;
     atlas.hidden = find('.trail').hidden = registerButton.hidden = !isAtlas;
     chapter.hidden = chronicleSearch.hidden = isAtlas || Boolean(threadsRoute);
     resetChapterSearch();

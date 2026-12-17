@@ -77,7 +77,7 @@ Der Workflow prüft die Referenzen in `ortsbezuege`, `betroffene_laender` und `n
 
 ### Handlungsstränge
 
-Die Suche in der Ansicht «Handlungsstränge» findet Stränge, Ereignisse und Szenen anhand ihrer Namen, auch ausserhalb des gewählten Sessionbereichs. Die Treffer führen zu den jeweiligen Artikeln oder zur Szene im Sessionkapitel.
+Die Suche in der Kopfzeile der Ansicht «Handlungsstränge» findet Stränge, Ereignisse und Szenen anhand ihrer Namen, auch ausserhalb des gewählten Sessionbereichs. Die Treffer führen zu den jeweiligen Artikeln oder zur Szene im Sessionkapitel.
 
 Ein Artikel mit `typ: handlungsstrang` führt unter `## Lesespur durch die Chronik` oder `## Etappen` eine nummerierte Liste. Jede Zeile beginnt mit einem relativen Markdown-Link zu einem Ereignis oder zu einer Szene. Eine Szene lässt sich über ihre Überschrift verlinken, etwa mit `../Session/session-4.md#die-angekündigte-bürgermeisterwahl`. Das Chronikband springt zur Szene und ergänzt dort automatisch den Rücklink zum Strang. Ein Ereignis kann zu mehreren Strängen gehören. Die Reihenfolge der Ereignisse bestimmt die Navigation zwischen ihren Artikeln. [Beispiel «Verderbnis im Fichtenwall»](wiki/Kampagne/Ereignisse/verderbnis-fichtenwall.md)
 
