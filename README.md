@@ -20,7 +20,7 @@ node scripts/wiki-workflow.cjs preview
 
 Im Atlas öffnet und schliesst «Register» oben rechts auf der Karte das Atlasregister. Auf schmalen Fenstern steht dort das Registersymbol. Der Kompass steht oben links. Beim Herauszoomen auf die übergeordnete Karte wählt der Atlas dort den Ort der verlassenen Kartenebene aus. So führt Herauszoomen von Steintor auf der Waldkarte zu Fichtenwall auf der Regionalkarte und danach zu Valryndor auf der Weltkarte.
 
-Marker mit Lupensymbol und abgerundetem Rahmen haben eine Detailkarte. Ein Klick auf den Marker öffnet den Eintrag im Register. «Hineinzoomen» im Register oder `+` auf der Karte öffnet die Detailkarte zur Auswahl.
+Türkis hinterlegte Marker haben eine Detailkarte. Ein Klick auf den Marker öffnet den Eintrag im Register. «Hineinzoomen» im Register oder `+` auf der Karte öffnet die Detailkarte zur Auswahl.
 
 «Chronik» öffnet beim ersten Besuch die Zeitachse. Dort führen Ereignisknoten und Titel zur passenden Szene im vollständigen Sessionkapitel. Das Menü «Quests» blendet einzelne Spuren oder alle abgeschlossenen Quests aus.
 

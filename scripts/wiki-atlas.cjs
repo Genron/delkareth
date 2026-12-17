@@ -120,7 +120,7 @@ function createAtlas(ids, relations, escape) {
         (id === 'tannwacht' ? ' id="atlas-marker"' : '') +
         (drill >= 0 ? ' data-drill="' + levelHref(drill) + '" aria-describedby="map-detail-hint"' : '') +
         ' aria-label="' + escape(title) + '" style="--x:' + x + '%;--y:' + y + '%' + mobileOffset + '">' +
-        wikiIcon(drill >= 0 ? 'zoom-in' : layer) + escape(title) + '</a>';
+        wikiIcon(layer) + escape(title) + '</a>';
     });
     const base = level.visibility === 'detail'
       ? readMapSvg(path.join(designAssets, level.id + '.svg'))

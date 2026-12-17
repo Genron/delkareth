@@ -781,7 +781,9 @@ test('Der Atlas startet mit dem am besten verknüpften Weltkartenmarker und wäh
   assert.equal(registerHeading(), 'Valryndor');
   const valryndorPin = document.querySelector('.pin[data-place="valryndor"]');
   const eldarionPin = document.querySelector('.pin[data-place="eldarion"]');
-  assert.notEqual(valryndorPin.querySelector('.wiki-icon').innerHTML, eldarionPin.querySelector('.wiki-icon').innerHTML);
+  assert.equal(valryndorPin.querySelector('.wiki-icon').innerHTML, eldarionPin.querySelector('.wiki-icon').innerHTML);
+  assert.equal(valryndorPin.dataset.drill, '#atlas/valryndor');
+  assert.equal(eldarionPin.hasAttribute('data-drill'), false);
   const detailHint = document.getElementById(valryndorPin.getAttribute('aria-describedby'));
   assert.equal(detailHint?.textContent, 'Detailkarte verfügbar');
   assert.equal(eldarionPin.hasAttribute('aria-describedby'), false);
