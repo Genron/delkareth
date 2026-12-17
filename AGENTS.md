@@ -8,6 +8,12 @@ Die Spielleitung pflegt die D&D-Kampagne als Markdown unter `wiki/`. Node.js erz
 - **Chronikband, Kartenlogik oder Workflow ändern.** Lies [scripts/AGENTS.md](scripts/AGENTS.md). Die [Skriptübersicht](scripts/README.md) zeigt die Einstiegspunkte.
 - **Lokal prüfen oder die Lesefassung exportieren.** Die Befehle stehen im [README](README.md#chronikband-lokal-öffnen). Entwürfe und erzeugte Dateien unter `.delkareth/` bleiben lokal.
 
+## Git-Linien der Zeitachse
+
+- Eine Git-Linie steht für einen Handlungsstrang. Nimm ein Ereignis als Etappe auf, wenn es den Strang beginnt, voranbringt oder abschliesst. Dazu zählen Entscheidungen, neue Erkenntnisse und Folgen, die den weiteren Verlauf prägen.
+- Die erste Etappe legt den Ursprung fest. Gehört sie auch zu einem früher begonnenen Strang, zweigt die neue Linie am gemeinsamen Ereignis von ihm ab. Gibt es mehrere solche Stränge, zählt der zuletzt begonnene. Eigenständige Stränge und Stränge mit ausgeblendetem Ursprung zweigen von der Hauptlinie ab.
+- Erfasse ein gemeinsames Ereignis einmal und ordne es allen betroffenen Strängen zu. Markiere mit `abschluesse` genau die Stränge, die an diesem Knoten enden. Die übrigen beteiligten Stränge laufen weiter. Die Feldregeln stehen im [README](README.md#spielreihenfolge-parallelität-und-abschluss).
+
 ## GitHub-Issues bearbeiten
 
 Wir erfassen neue Features und Bugs als GitHub-Issues.
