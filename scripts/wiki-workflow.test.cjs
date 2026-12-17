@@ -242,11 +242,13 @@ test('Die Zeitachse erhält alte Sessionlinks und findet Stränge und Szenen', a
   const graph = doc.querySelector('.thread-graph');
   const branch = (id) => graph.querySelector('[data-graph-branch="' + id + '"]');
   const fichtenwallPath = branch('verderbnis-fichtenwall').getAttribute('d');
+  const junction = graph.querySelector('circle[data-graph-node="shared"]');
   const endpoint = graph.querySelector('rect[data-graph-node="end"]');
   assert.match(fichtenwallPath, /^M 9 .* C /);
   assert.ok(fichtenwallPath.endsWith(' ' + (Number(endpoint.getAttribute('x')) + 4.5) + ' ' + (Number(endpoint.getAttribute('y')) + 4.5)));
   assert.equal(Number(endpoint.getAttribute('x')) + 4.5, 9);
-  assert.ok(graph.querySelector('circle[data-graph-node="shared"]'));
+  assert.ok(branch('zeugen').getAttribute('d').startsWith(
+    'M ' + junction.getAttribute('cx') + ' ' + junction.getAttribute('cy') + ' C '));
   const election = 'handlungsstrang-buergermeisterwahl-tannwacht';
   assert.match(branch(election).getAttribute('d'), /^M 9 .* C /);
   assert.equal(graph.querySelectorAll('[data-graph-branch]').length, 3);
@@ -843,9 +845,6 @@ test('Die Zeitachse filtert einzelne und abgeschlossene Quests unter Beibehaltun
   const fixture = sandbox(t);
   fs.cpSync(path.join(repo, 'wiki'), fixture.wiki, { recursive: true });
   const sessionFile = 'Kampagne/Session/session-4.md';
-  fs.writeFileSync(path.join(fixture.wiki, sessionFile), fixture.read(sessionFile).replace(
-    '        abschluesse: [verderbnis-fichtenwall]',
-    '        straenge: [handlungsstrang-buergermeisterwahl-tannwacht]\n        abschluesse: [verderbnis-fichtenwall]'));
   const preview = path.join(fixture.directory, 'zeitachse.html');
   fixture.run('preview', '--output', preview);
   const html = fs.readFileSync(preview, 'utf8');
@@ -880,6 +879,8 @@ test('Die Zeitachse filtert einzelne und abgeschlossene Quests unter Beibehaltun
   const nodes = () => find('.thread-graph').querySelectorAll('[aria-label="Die Befreiung der Ältesten"]');
   const wahl = find('[data-quest-filter="handlungsstrang-buergermeisterwahl-tannwacht"]');
   const forest = find('[data-quest-filter="verderbnis-fichtenwall"]');
+  const artefacts = find('[data-quest-filter="handlungsstrang-schwarze-artefakte"]');
+  const artefactPath = () => find('[data-graph-branch="handlungsstrang-schwarze-artefakte"]').getAttribute('d');
   const completed = find('#thread-show-completed');
   const liberation = cardNamed('Die Befreiung der Ältesten');
   const ritual = cardNamed('Das Blutritual in Tannwacht');
@@ -897,7 +898,7 @@ test('Die Zeitachse filtert einzelne und abgeschlossene Quests unter Beibehaltun
   assert.equal(find('#thread-to'), null);
   const filters = find('.thread-quest-filters');
   assert.equal(filters.open, false);
-  assert.equal(find('#thread-quest-count').textContent, '2 von 2 sichtbar');
+  assert.equal(find('#thread-quest-count').textContent, '3 von 3 sichtbar');
   filters.querySelector('summary').click();
   assert.equal(filters.open, true);
   assert.equal(liberation.querySelectorAll('.thread-tag:not([hidden])').length, 2);
@@ -917,16 +918,24 @@ test('Die Zeitachse filtert einzelne und abgeschlossene Quests unter Beibehaltun
   assert.deepEqual(new Set(sessionHeadings), eventHeadings);
   assert.equal(nodes().length, 1);
   assert.equal(nodes()[0].getAttribute('href'), liberation.querySelector('a').getAttribute('href'));
+  const junction = find('[aria-label="Die Spur des schwarzen Auges"] [data-graph-node="shared"]');
+  assert.ok(artefactPath().startsWith(
+    'M ' + junction.getAttribute('cx') + ' ' + junction.getAttribute('cy') + ' C '));
 
   forest.click();
-  assert.equal(find('#thread-quest-count').textContent, '1 von 2 sichtbar');
+  assert.equal(find('#thread-quest-count').textContent, '2 von 3 sichtbar');
   assert.equal(ritual.hidden, true);
   assert.equal(liberation.hidden, false);
   assert.equal(liberation.querySelectorAll('.thread-tag:not([hidden])').length, 1);
   assert.equal(nodes().length, 1);
   assert.equal(find('[data-graph-branch="verderbnis-fichtenwall"]'), null);
+  assert.match(artefactPath(), /^M 9 /);
   wahl.click();
-  assert.equal(find('#thread-quest-count').textContent, '0 von 2 sichtbar');
+  assert.equal(find('#thread-quest-count').textContent, '1 von 3 sichtbar');
+  assert.equal(liberation.hidden, false);
+  assert.equal(nodes().length, 1);
+  artefacts.click();
+  assert.equal(find('#thread-quest-count').textContent, '0 von 3 sichtbar');
   assert.equal(liberation.hidden, true);
   assert.equal(nodes().length, 0);
 
@@ -959,23 +968,28 @@ test('Die Zeitachse filtert einzelne und abgeschlossene Quests unter Beibehaltun
   assert.equal(find('#threads').hidden, false);
   assert.equal(forest.checked, true);
   assert.equal(ritual.hidden, false);
-  assert.equal(window.document.activeElement, cardNamed('Hesta Rells Erklärung').querySelector('a'));
+  assert.equal(window.document.activeElement, cardNamed('Hesta Rell berichtet vom Waldfluch').querySelector('a'));
   await navigate(() => liberation.querySelector('a').click());
   assert.equal(window.document.activeElement.dataset.scene, 'die-befreiung-der-ältesten');
   assert.match(find('.chapter-copy > article').textContent, /Gaben des Waldes/);
-  const graphTones = new Map([...liberation.querySelectorAll('.thread-tag')].map((tag) => [
-    '#zeitachse/quest/' + tag.dataset.threadId, tag.dataset.threadTone,
+  const questTones = (elements) => new Map([...elements].map((element) => [
+    element.hash ?? '#zeitachse/quest/' + element.dataset.threadId, element.dataset.threadTone,
   ]));
-  for (const container of [window.document.activeElement.nextElementSibling, find('.chapter-strands:not([hidden])')]) {
-    const links = [...container.querySelectorAll('a')];
-    assert.equal(links.length, graphTones.size);
-    for (const link of links) assert.equal(link.dataset.threadTone, graphTones.get(link.hash));
-  }
+  const sceneTags = liberation.querySelectorAll('.thread-tag');
+  const electionTags = cardNamed('Die angekündigte Bürgermeisterwahl').querySelectorAll('.thread-tag');
+  const sceneLinks = window.document.activeElement.nextElementSibling.querySelectorAll('a');
+  const chapterLinks = find('.chapter-strands:not([hidden])').querySelectorAll('a');
+  assert.deepEqual(questTones(sceneLinks), questTones(sceneTags));
+  assert.deepEqual(questTones(chapterLinks), questTones([...sceneTags, ...electionTags]));
   await navigate(() => window.history.back());
   assert.equal(find('#threads').hidden, false);
   await navigate(() => { window.location.hash = encodeURIComponent(sessionFile) + '#die-gaben-des-waldes'; });
   assert.equal(find('.chapter-copy > article').id, sessionFile);
-  assert.deepEqual(bookmarks, ['die-gaben-des-waldes']);
+  await navigate(() => { window.location.hash = encodeURIComponent('Kampagne/Session/session-1.md') + '#hesta-rells-erklärung'; });
+  assert.equal(find('.chapter-copy > article').id, 'Kampagne/Session/session-1.md');
+  await navigate(() => { window.location.hash = encodeURIComponent('Kampagne/Session/session-3.md') + '#tiefer-in-den-fichtenwall'; });
+  assert.equal(find('.chapter-copy > article').id, 'Kampagne/Session/session-3.md');
+  assert.deepEqual(bookmarks, ['die-gaben-des-waldes', 'hesta-rells-erklärung', 'tiefer-in-den-fichtenwall']);
   assert.deepEqual(browserErrors, []);
 });
 

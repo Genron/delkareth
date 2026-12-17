@@ -10,7 +10,11 @@ momente:
   - ereignisse:
       - artikel: befreiung-der-aeltesten
         szene: die-befreiung-der-ältesten
-        abschluesse: [verderbnis-fichtenwall]
+        abschluesse:
+          - verderbnis-fichtenwall
+  - ereignisse:
+      - szene: zogthar-und-der-schwarze-kristall
+        zusammenfassung: 'Beim Versuch, mit dem Kristall Kontakt aufzunehmen, geriet Zogthars Geist in Gefangenschaft. Er hörte eine unbekannte Stimme und konnte sich befreien.'
   - ereignisse:
       - artikel: buergermeisterwahl-tannwacht
         szene: die-angekündigte-bürgermeisterwahl
@@ -43,6 +47,8 @@ Die Gefährten erhielten Gaben des Waldes.
 - **Alle** erhielten [Wasser](../../Gegenst%C3%A4nde/quellwasser-fichtenwall.md) aus der [Quelle](../../Geographie/Schaupl%C3%A4tze/quelle-fichtenwall.md), das wie ein *[Potion of Healing](../../Gegenst%C3%A4nde/potion-of-healing.md)* wirkte.
 
 <!-- anker: zurück-nach-tannwacht -->
+
+## Zogthar und der schwarze Kristall
 
 Saint verstaute den schwarzen Kristall in seinem Rucksack. Als Zogthar versuchte, mit ihm Kontakt aufzunehmen, geriet sein Geist in Gefangenschaft. Eine unbekannte Stimme sagte „Du hast hier nichts verloren.“ Dann hörte er ein Lachen. Erst ein erfolgreicher Rettungswurf befreite ihn.
 

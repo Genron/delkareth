@@ -446,16 +446,18 @@ function renderDocument({ atlas, sessions, register, pages, clientModel }, artic
       </aside>
     </section>
     <section class="chronicle" id="chapter" aria-label="Chronik" hidden>
-      <nav class="contents" aria-label="Inhaltsverzeichnis">
-        <h2 class="entry-details-title">Kapitel</h2>
-        <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapter-list">Inhaltsverzeichnis ${wikiIcon('chevron-down')}</button>
-        <ol id="chapter-list">${graph ? '<li><a id="chapter-timeline" href="#zeitachse">Zeitachse</a></li>' : ''}${contents}</ol>
-        <div class="chapter-map" hidden><a href="${escape(atlas?.levels[0].href ?? '#index.md')}">Im Atlas öffnen</a></div>
-        ${sessionThreads}
-        ${graph ? '<div class="wiki-contents-link" id="chapter-threads" hidden><a class="paper-link" href="#zeitachse">Session in der Zeitachse</a></div>' : ''}
-        <a class="paper-link wiki-contents-link" href="${escape(articleUrl('index.md'))}">Wiki-Übersicht</a>
-      </nav>
-      <div class="chapter"><div class="chapter-copy">${graph}</div></div>
+      <div class="chronicle-layout">
+        <nav class="contents" aria-label="Inhaltsverzeichnis">
+          <h2 class="entry-details-title">Kapitel</h2>
+          <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapter-list">Inhaltsverzeichnis ${wikiIcon('chevron-down')}</button>
+          <ol id="chapter-list">${graph ? '<li><a id="chapter-timeline" href="#zeitachse">Zeitachse</a></li>' : ''}${contents}</ol>
+          <div class="chapter-map" hidden><a href="${escape(atlas?.levels[0].href ?? '#index.md')}">Im Atlas öffnen</a></div>
+          ${sessionThreads}
+          ${graph ? '<div class="wiki-contents-link" id="chapter-threads" hidden><a class="paper-link" href="#zeitachse">Session in der Zeitachse</a></div>' : ''}
+          <a class="paper-link wiki-contents-link" href="${escape(articleUrl('index.md'))}">Wiki-Übersicht</a>
+        </nav>
+        <div class="chapter"><div class="chapter-copy">${graph}</div></div>
+      </div>
     </section>
     <div id="pages" hidden>${articlesHtml}</div>
   </main>

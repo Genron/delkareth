@@ -9,12 +9,14 @@ schauplaetze:
 momente:
   - ereignisse:
       - titel: Im Fichtenwall fault das Holz von innen
-        szene: hesta-rells-erklärung
-        zusammenfassung: Hesta Rell erklärte der Gruppe, dass die Baumstämme von innen verfaulten. Der Druide wollte den Fluch mit einem Ritual bannen.
-        straenge: [verderbnis-fichtenwall]
+        szene: hesta-rell-berichtet-vom-waldfluch
+        zusammenfassung: 'Die Gruppe untersuchte die ausgebliebenen Holzlieferungen. Hesta Rell erklärte, dass die Stämme von innen faulten und der Druide den vermeintlichen Fluch mit einem Ritual bannen wollte.'
   - ereignisse:
       - artikel: blutritual-tannwacht
         szene: das-blutritual-in-tannwacht
+  - ereignisse:
+      - szene: die-spur-des-schwarzen-auges
+        zusammenfassung: Beim toten Druiden fand die Gruppe ein schwarzes Prisma und eine mit einem schwarzen Auge unterzeichnete Schriftrolle. Sie enthielt den Auftrag für das Ritual in Tannwacht.
 ---
 # Schatten der Vergangenheit
 
@@ -34,7 +36,9 @@ Die Gruppe traf auf dem [Dorfplatz](../../Geographie/Schaupl%C3%A4tze/dorfplatz-
 
 Eine Halbelfe stand vor dem Konstrukt und bellte diverse Befehle. Es sah so aus, als hätte sie hier das Sagen. Neben ihr stand ein großer, dünner Mann, der wie ein [Druide](../../Bestiary/vael-edrik.md) aussah. Etwas weiter weg half ein [Firbolg](../../Charaktere/NPCs/maerun-moosbart.md) beim Aufbau.
 
-## Hesta Rells Erklärung
+<!-- anker: hesta-rells-erklärung -->
+
+## Hesta Rell berichtet vom Waldfluch
 
 Lurama sprach die Halbelfe an. Es stellte sich heraus, dass sie die Bürgermeisterin Hesta Rell war. Auf die Fragen von Lurama gab Hesta Rell nur vage Auskunft, was diese in Rage versetzte. Um die Situation zu entschärfen, schaltete sich Witt ein und übernahm die Verhandlung. Hesta Rell erklärte den Abenteurern, dass der [Wald](../../Geographie/Wahrzeichen/fichtenwall.md) verflucht sei, denn seit Kurzem würden die Baumstämme im Inneren verfaulen. Um dem entgegenzuwirken, wolle der Druide ein [Ritual](../Ereignisse/blutritual-tannwacht.md) durchführen, um den Fluch zu bannen.
 
@@ -61,6 +65,8 @@ Vyranrakis und Zogthar versuchten, den zweiten Megalithen in Brand zu stecken, d
 Da das unheilige Ritual beendet war, klärte sich der Himmel auf, und die unnatürliche Dunkelheit verschwand. Der Schatten stieß einen schmerzverzerrten Schrei aus. Vyranrakis nutzte diesen Moment der Schwäche und kanalisierte als Paladin seine heilige Macht in sein Schwert. Dieses leuchtete auf, und er trennte damit den Kopf des Schattens von seinem durchlässigen Körper.
 
 Direkt nach dem finalen Schlag entbrannte eine hitzige Diskussion zwischen Saint und Vyranrakis. Vyranrakis fragte ihn, warum er den Druiden nicht getötet habe. Saint antwortete, dass persönliche Umstände ihn auf den Druiden aufmerksam gemacht hätten und dass er ihn anschließend gern verhört hätte. Vyranrakis glaubte ihm nicht, packte ihn am Handgelenk und wirkte Sense, um zu sehen, ob Saint wirklich der war, der er vorgab zu sein. Daraufhin sah Vyranrakis, dass Saint von dunklen Schatten umgeben war, er selbst als Person aber nicht davon betroffen war. Saint wertete diese Aktion als persönlichen Angriff. Bevor die Situation eskalieren konnte, wirkte Zogthar Emotions auf Saint, um ihn zu beruhigen.
+
+## Die Spur des schwarzen Auges
 
 Sie durchsuchten die Leiche des Druiden und fanden bei ihm drei Phiolen [Schlangengift](../../Gegenst%C3%A4nde/schlangengift.md), ein [Unheiliges schwarzes Prisma](../../Gegenst%C3%A4nde/unheiliges-schwarzes-prisma.md) und eine [Schriftrolle](../../Gegenst%C3%A4nde/schriftrolle-des-schwarzen-auges.md) . Sowohl Zogthar als auch Vyranrakis nahmen bei der Kugel eine böse Aura wahr. Die Schriftrolle enthielt Instruktionen an den Druiden, nach Aurelion zu reisen, sich dort mit den Utensilien für das Ritual einzudecken und es anschließend in Tannwacht durchzuführen. Unterzeichnet war die Schriftrolle mit dem [Symbol eines schwarzen Auges](../../Organisationen/kult-des-schwarzen-auges.md), das schwarze Tränen weinte. Als Vyranrakis dieses Symbol sah, wurde eine Erinnerung in ihm wach.
 

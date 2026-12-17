@@ -8,12 +8,20 @@ schauplaetze:
   - fichtenwall
 momente:
   - ereignisse:
+      - szene: die-verderbnis-hielt-an
+        zusammenfassung: 'Torven zeigte der Gruppe frisch geschnittenes Holz mit faulem Kern. Die Gefährten beschlossen, mit Maerun nach der Ursache im Fichtenwall zu suchen.'
+  - ereignisse:
+      - szene: die-schwarzen-fäden
+        zusammenfassung: 'Vael Edriks Prisma machte ein Netz aus schwarzen Fäden sichtbar, das tief im Wald zusammenlief. Aurin folgte den Fäden.'
+  - ereignisse:
       - artikel: kampf-am-flusslager
         szene: der-wald-schlägt-zurück
 ---
 # Schwarze Fäden
 
 In der Taverne [Zur harzigen Kiefer](../../Geographie/Schaupl%C3%A4tze/zur-harzigen-kiefer.md) saß die Gruppe um einen Tisch und beriet über das weitere Vorgehen. [Atreya](../../Charaktere/Spielercharaktere/atreya.md) trank dabei wie gewohnt nur Wasser, während [Zogthar](../../Charaktere/Spielercharaktere/zogthar-glimmerquark.md) sich bereits wieder dem Bier widmete.
+
+## Die Verderbnis hielt an
 
 Kurz darauf betrat der Holzfäller [Torven Eichner](../../Charaktere/NPCs/torven-eichner.md) die Taverne und zeigte ihnen ein frisch geschnittenes Stück Holz. Von außen wirkte es gesund, doch im Inneren war es erneut verfault. Damit war klar, dass die [Verderbnis](../Ereignisse/verderbnis-fichtenwall.md) trotz des Todes des [Druiden](../../Bestiary/vael-edrik.md) weiterhin bestand.
 
@@ -65,7 +73,7 @@ Die Gruppe setzte ihren Weg fort.
 
 Nach einiger Zeit entdeckte Atreya zwischen den Bäumen den Umriss einer riesigen Gestalt. Sie wollte die anderen darauf aufmerksam machen, doch als sie sich umdrehte und wieder zurückblickte, war nichts mehr zu sehen.
 
-<!-- anker: die-schwarzen-fäden -->
+## Die schwarzen Fäden
 
 Während die Gruppe weiter in den Wald vordrang, bemerkte Vyranrakis, dass das [schwarze Prisma](../../Gegenst%C3%A4nde/unheiliges-schwarzes-prisma.md) von Vael Edrik plötzlich eiskalt geworden war. Er gab es an Zogthar weiter.
 

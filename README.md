@@ -26,7 +26,7 @@ node scripts/wiki-workflow.cjs preview
 
 Im Atlas öffnet und schliesst «Register» oben rechts auf der Karte das Atlasregister. Auf schmalen Fenstern steht dort das Registersymbol. Der Kompass steht oben links. Beim Herauszoomen auf die übergeordnete Karte wählt der Atlas dort den Ort der verlassenen Kartenebene aus. So führt Herauszoomen von Steintor auf der Waldkarte zu Fichtenwall auf der Regionalkarte und danach zu Valryndor auf der Weltkarte.
 
-Türkis hinterlegte Marker haben eine Detailkarte. Ein Klick auf den Marker öffnet den Eintrag im Register. «Hineinzoomen» im Register oder `+` auf der Karte öffnet die Detailkarte zur Auswahl.
+Marker mit Detailkarte haben eine dunkelblaue Fläche und einen hellen Rand. Die übrigen Marker haben eine helle Fläche und einen dunkelblauen Rand. Ein goldener Ring markiert die Auswahl. Ein Klick auf den Marker öffnet den Eintrag im Register. «Hineinzoomen» im Register oder `+` auf der Karte öffnet die Detailkarte zur Auswahl.
 
 «Chronik» öffnet beim ersten Besuch die Zeitachse. Dort führen Ereignisknoten und Titel zur passenden Szene im vollständigen Sessionkapitel. Das Menü «Quests» blendet einzelne Spuren oder alle abgeschlossenen Quests aus.
 
@@ -102,6 +102,8 @@ Die Zeitachse liest die Liste `momente` im Frontmatter der Sessions. Die Reihenf
 Wenn ein Ereignisartikel genau einer Szene zugeordnet ist, führen seine bisherigen Chroniklinks direkt dorthin. Bei mehreren Szenenzielen oder ohne Szenenziel bleibt der Artikel über seinen Direktlink lesbar.
 
 Die Zugehörigkeit folgt aus den Ereignis- und Szenenlinks der Handlungsstränge. Mit `straenge` lassen sich weitere IDs ergänzen oder freie Beobachtungen zuordnen. `abschluesse` nennt die zugehörigen Stränge, die an diesem Ereignis enden. Ein gemeinsames Ereignis erscheint als ein Knoten.
+
+Ein neuer Strang zweigt an seiner ersten Etappe von einem bestehenden Strang ab, wenn das Ereignis zu beiden gehört. Gehört es zu mehreren bestehenden Strängen, bestimmt der zuletzt begonnene den Ursprung. Eigenständige Stränge und Stränge mit ausgeblendetem Ursprung zweigen von der Hauptlinie ab.
 
 ```yaml
 momente:

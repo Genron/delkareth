@@ -20,6 +20,8 @@ Die Befehle stehen unter [Chronikband lokal öffnen](../README.md#chronikband-lo
 
 Der Workflow prüft die [Session-Metadaten für Handlungsstränge](../README.md#handlungsstränge) und löst Ereignisse, Szenen und Abschlüsse auf. Die Git-Spuren stehen links, die Ereigniskarten in der mittleren Lesespalte. Gemeinsame Ereignisse haben einen Knoten, solange mindestens eine ihrer Questspuren sichtbar ist. Die Filter im Menü «Quests» werden im Browser gespeichert.
 
+Der Client bestimmt Abzweigungen anhand der ersten Etappe eines Strangs. Eine gemeinsame erste Etappe verbindet die neue Spur mit dem jüngsten bereits begonnenen Strang dieses Ereignisses.
+
 ## Offene Abnahme
 
 - [ ] **Zeitachse lokal prüfen.** «Chronik» öffnen, «Befreiung der Ältesten» anklicken und die Landeposition in Session 4 prüfen. Zur Zeitachse zurückkehren und die abgeschlossenen Quests ausblenden. Die Ankündigung der Bürgermeisterwahl bleibt sichtbar. Auf einem schmalen Fenster die Ausrichtung der Knoten links zu den Ereigniskarten prüfen.

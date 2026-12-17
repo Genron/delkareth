@@ -696,7 +696,7 @@
     (sceneHeading || bookmark)?.scrollIntoView?.({ block: 'start' });
   }
 
-  function drawThreadGraph(svg, sessions, tracks) {
+  function drawThreadGraph(svg, sessions, tracks, visibleTracks) {
     const intervals = new Map(tracks.map((track) => [track.id, { ...track, start: Infinity, end: Infinity }]));
     const moments = sessions.flatMap(({ section, number, moments }) =>
       moments.map((moment) => ({ ...moment, section, number })));
@@ -705,13 +705,20 @@
         for (const id of members) {
           const track = intervals.get(id);
           if (!track) continue;
-          track.start = Math.min(track.start, index);
+          if (index < track.start) {
+            track.start = index;
+            track.origin = members.map((member) => intervals.get(member))
+              .filter(({ start }) => start < index)
+              .sort((a, b) => b.start - a.start)[0]?.id;
+          }
           if (endings.includes(id)) track.end = Math.min(track.end, index);
         }
       }
     }
 
-    const branches = [...intervals.values()].filter(({ start }) => Number.isFinite(start)).sort((a, b) => a.start - b.start);
+    const branches = visibleTracks.map(({ id }) => intervals.get(id))
+      .filter(({ start }) => Number.isFinite(start)).sort((a, b) => a.start - b.start);
+    const visibleIds = new Set(branches.map(({ id }) => id));
     const occupiedUntil = [];
     for (const branch of branches) {
       const free = occupiedUntil.findIndex((end) => end < branch.start);
@@ -736,12 +743,15 @@
       if (section.hidden) continue;
       for (const { card, tracks: members, endings } of events) {
         if (card.hidden) continue;
-        const lanes = members.map((id) => intervals.get(id)).filter((track) => track && index <= track.end);
+        const lanes = members.filter((id) => visibleIds.has(id)).map((id) => intervals.get(id));
         if (!lanes.length) continue;
         const ending = lanes.find(({ id }) => endings.includes(id));
+        const origin = lanes.find(({ start, origin }) => start === index && lanes.some(({ id }) => id === origin));
+        const parentLane = origin && intervals.get(origin.origin).lane;
         const y = yOf(card);
         if (ending) endingsY.set(index, y);
-        points.push({ x: ending ? axis : laneX(Math.min(...lanes.map(({ lane }) => lane))), y, lanes, ending, endings, card });
+        const x = ending ? axis : laneX(parentLane ?? Math.min(...lanes.map(({ lane }) => lane)));
+        points.push({ x, y, lanes, ending, endings, card });
       }
     }
 
@@ -766,7 +776,8 @@
       if (!first) continue;
       const lane = laneX(track.lane);
       const branchY = Math.max(headings[0], first.y - 32, endingsY.get(track.previousEnd) ?? 0);
-      const start = { x: axis, y: branchY };
+      const origin = first.lanes.find(({ id }) => id === track.origin);
+      const start = origin ? first : { x: axis, y: branchY };
       let previous = start;
       let d = `M ${start.x} ${start.y}`;
       function curve(x, y) {
@@ -774,7 +785,7 @@
         d += ` C ${previous.x} ${mid} ${x} ${mid} ${x} ${y}`;
         previous = { x, y };
       }
-      for (const node of nodes) {
+      for (const node of origin ? nodes.slice(1) : nodes) {
         const startBend = Math.min(14, (node.y - previous.y) / 3);
         curve(lane, previous.y + startBend);
         curve(lane, node.y - startBend);
@@ -835,7 +846,7 @@
     }
 
     function draw() {
-      if (!threads.hidden) drawThreadGraph(svg, sessions, visibleTracks);
+      if (!threads.hidden) drawThreadGraph(svg, sessions, tracks, visibleTracks);
     }
     if (typeof ResizeObserver === 'function') {
       const observer = new ResizeObserver(draw);
