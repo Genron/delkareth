@@ -23,3 +23,4 @@ Der Workflow prüft die [Session-Metadaten für Handlungsstränge](../README.md#
 ## Offene Abnahme
 
 - [ ] **Auf einem echten Smartphone prüfen.** App-Höhe, Scrollen, Touch-Zoom, Markerabstände, Register unter der Karte, Chroniksuche und Inhaltsverzeichnis prüfen. Den Weg Session 1 → Tannwacht → «Tannwacht im Atlas» → Hesta Rell → zurück zu Session 1 durchspielen.
+- [ ] **Inhaltsverzeichnis und Tastaturfokus prüfen.** Auf einem schmalen Fenster das Inhaltsverzeichnis öffnen und schliessen. Der Pfeil zeigt abwechselnd nach oben und unten und bleibt auf gleicher Höhe. Per Tastatur ein Kapitel und über die Suche eine Szene öffnen. Die jeweilige Überschrift erhält den Fokus ohne sichtbaren Rand. Mit Tab zu einem Link oder Button weitergehen und den sichtbaren Fokusrand prüfen.

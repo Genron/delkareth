@@ -23,6 +23,7 @@
 #delkareth-chronikband small { font-size:var(--text-compact); }
 #delkareth-chronikband button { background:none; border:0; padding:0; }
 #delkareth-chronikband :is(button,input):focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+#delkareth-chronikband :is(h1,h2,h3,h4,h5,h6)[tabindex="-1"]:focus { outline:none; }
 #delkareth-chronikband .wiki-icon { width:1.125em; height:1.125em; flex:none; }
 #delkareth-chronikband .mast {
   display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px 16px;
@@ -168,7 +169,6 @@
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden;
 }
 #delkareth-chronikband .register .reading-main > .small-title { margin-top:.94em; }
-#delkareth-chronikband .register h1[tabindex="-1"]:focus { outline:none; }
 #delkareth-chronikband .small-title { color:var(--muted-ink); font-size:var(--text-compact); text-transform:uppercase; font-weight:700; letter-spacing:.08em; }
 #delkareth-chronikband .register .search { position:relative; display:block; margin:0 0 1.6em; }
 #delkareth-chronikband .search input { width:100%; padding:8px 10px; border:1px solid var(--paper-rule); border-radius:3px; background:var(--page); }
@@ -368,8 +368,8 @@
   }
   #delkareth-chronikband .contents > .entry-details-title { display:none; }
   #delkareth-chronikband .contents .toc-toggle { grid-column:1; grid-row:1; display:flex; gap:6px; align-items:center; font-weight:700; }
-  #delkareth-chronikband .toc-toggle span { color:var(--verdigris); }
-  #delkareth-chronikband .toc-toggle[aria-expanded="true"] span { rotate:180deg; }
+  #delkareth-chronikband .toc-toggle .wiki-icon { color:var(--verdigris); }
+  #delkareth-chronikband .toc-toggle[aria-expanded="true"] .wiki-icon { rotate:180deg; }
   #delkareth-chronikband .contents ol { grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; margin:5px 0; }
   #delkareth-chronikband .contents .toc-toggle[aria-expanded="false"] + ol { display:none; }
   #delkareth-chronikband .chapter-map { grid-column:2; grid-row:1; display:block; }
