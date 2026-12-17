@@ -22,10 +22,9 @@ tags:
 # Hesta Rell
 
 Hesta Rell war die Bürgermeisterin von [Tannwacht](../../Geographie/St%C3%A4dte%20%26%20D%C3%B6rfer/tannwacht.md).
+Sie war die Mutter von [Tobias Rell](tobias-rell.md).
 
-##### [Schatten der Vergangenheit](../../Kampagne/Session/session-1.md)
+## [Schatten der Vergangenheit](../../Kampagne/Session/session-1.md)
 
 Aus Sorge um die Zukunft ihres Dorfes unterstützte sie den [Druiden des Kults](../../Bestiary/vael-edrik.md) unwissentlich bei seinem [Blutritual](../../Kampagne/Ereignisse/blutritual-tannwacht.md), in der Annahme, dass dieser die Bäume des [Fichtenwalls](../../Geographie/Wahrzeichen/fichtenwall.md) von dem [Fluch](../../Kampagne/Ereignisse/verderbnis-fichtenwall.md) befreien wollte.  
 Als [Zogthar Glimmerquark](../Spielercharaktere/zogthar-glimmerquark.md) die Runen des Blutrituals genauer betrachtete, packte der Druide Hesta Rell und schnitt ihr die Kehle auf.
-
-Sie war die Mutter von [Tobias Rell](tobias-rell.md).

@@ -11,4 +11,6 @@ quellen:
 ---
 # Kampf am Flusslager
 
+## [Schwarze Fäden](../Session/session-2.md)
+
 Am [Flusslager](../../Geographie/Schaupl%C3%A4tze/flusslager.md) wurde die Gruppe von [Holzwesen](../../Bestiary/holzwesen.md) angegriffen, nachdem [Saint](../../Charaktere/Spielercharaktere/saint.md) eines der Wesen aus dem Boden gerissen hatte. Die Gefährten wehrten sie mit Feuer ab. [Maerun Moosbart](../../Charaktere/NPCs/maerun-moosbart.md) wurde leicht verletzt.

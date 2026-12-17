@@ -14,4 +14,8 @@ quellen:
 ---
 # Steintor im Fichtenwall
 
-Zwei grosse Steine zu beiden Seiten eines Pfades markierten die Grenze zum [verbotenen Teil des Fichtenwalls](verbotener-waldteil.md). [Maerun Moosbart](../../Charaktere/NPCs/maerun-moosbart.md) erklärte, dass er bis dahin nie über diese Grenze hinausgegangen war.
+Zwei grosse Steine zu beiden Seiten eines Pfades markierten die Grenze zum [verbotenen Teil des Fichtenwalls](verbotener-waldteil.md).
+
+## [Schwarze Fäden](../../Kampagne/Session/session-2.md)
+
+[Maerun Moosbart](../../Charaktere/NPCs/maerun-moosbart.md) erklärte, dass er bis dahin nie über diese Grenze hinausgegangen war.

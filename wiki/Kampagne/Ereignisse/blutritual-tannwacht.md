@@ -17,4 +17,6 @@ quellen:
 ---
 # Blutritual in Tannwacht
 
+## [Schatten der Vergangenheit](../Session/session-1.md)
+
 [Vael Edrik](../../Bestiary/vael-edrik.md) veranlasste in [Tannwacht](../../Geographie/St%C3%A4dte%20%26%20D%C3%B6rfer/tannwacht.md) den Bau einer Ritualanlage auf dem [Dorfplatz](../../Geographie/Schaupl%C3%A4tze/dorfplatz-tannwacht.md). Er tötete [Hesta Rell](../../Charaktere/NPCs/hesta-rell.md) und öffnete dadurch ein Portal. Die Gruppe durchtrennte die Ketten, die den [Portalkristall](../../Gegenst%C3%A4nde/portalkristall.md) hielten, und schloss so das Portal.

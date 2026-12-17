@@ -5,6 +5,12 @@ Das Chronikband verbindet den Atlas von Delkareth mit der Zeitachse und den Sess
 - [Wiki-Struktur](docs/wiki-struktur.md) und [Redaktionsablauf](docs/wiki-redaktion.md) für die Kampagnenpflege
 - [Skriptübersicht](scripts/README.md) für die technische Arbeit am Chronikband
 
+## Wiki-Einträge nach Sessions gliedern
+
+Allgemeine Beschreibungen stehen am Anfang des Artikels. Was in einer Session geschah, steht in einem eigenen Abschnitt. Verwende pro Session eine `##`-Unterüberschrift mit dem genauen Titel des Hauptartikels. Verlinke den Titel mit einem relativen Markdown-Link auf das Sessionkapitel. Ergänze weitere Abschnitte in Spielreihenfolge und sammle mehrere Ereignisse derselben Session unter derselben Überschrift. Im Text kannst du bei Bedarf direkt auf eine Szene verlinken.
+
+Im Artikel über Elia Bommel steht zum Beispiel `## [Schatten der Vergangenheit](../../Kampagne/Session/session-1.md)`. In den Sessionkapiteln selbst bezeichnen `##`-Überschriften weiterhin die einzelnen Szenen.
+
 ## Chronikband lokal öffnen
 
 Im Projektordner mit Node.js 26 und npm ausführen. Der GitHub-Pages-Workflow verwendet ebenfalls Node.js 26.

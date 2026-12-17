@@ -83,7 +83,10 @@ function renderBody(article, helpers, lead = false) {
   }
   const body = article.body.replace(/^\s*# .*(?:\r?\n|$)/, '');
   if (lead) {
-    const firstLine = body.trim().split(/\r?\n/, 1)[0];
+    let firstLine = body.trim().split(/\r?\n/, 1)[0];
+    if (heading.test(firstLine)) {
+      firstLine = [...articleBlocks(article.body)].find(({ type }) => type === 'text')?.lines[0];
+    }
     return firstLine ? '<p class="register-excerpt">' + inline(firstLine) + '</p>' : '';
   }
   function renderList(lines) {

@@ -11,4 +11,10 @@ quellen:
 ---
 # Flusslager im Fichtenwall
 
+## [Schwarze Fäden](../../Kampagne/Session/session-2.md)
+
 Die Gruppe schlug am Ufer eines Flusses im [Fichtenwall](../Wahrzeichen/fichtenwall.md) ihr Lager auf. [Atreya](../../Charaktere/Spielercharaktere/atreya.md) sah am anderen Ufer [Brannoc](../../Charaktere/NPCs/brannoc.md). Später wurde das Lager von [Holzwesen](../../Bestiary/holzwesen.md) angegriffen. Die Gruppe kehrte nach dem [Kampf](../../Kampagne/Ereignisse/kampf-am-flusslager.md) ins Lager zurück.
+
+## [Der Gesang des Hirsches](../../Kampagne/Session/session-3.md)
+
+Nach der Nacht am Fluss führte [Maerun Moosbart](../../Charaktere/NPCs/maerun-moosbart.md) die Gruppe vom Lager tiefer in den Wald.

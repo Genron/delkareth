@@ -9,4 +9,6 @@ quellen:
 ---
 # Schlangengift von Vael Edrik
 
+## [Schatten der Vergangenheit](../Kampagne/Session/session-1.md)
+
 Nach dem [Blutritual](../Kampagne/Ereignisse/blutritual-tannwacht.md) fand die Gruppe drei Phiolen Schlangengift bei [Vael Edrik](../Bestiary/vael-edrik.md).
