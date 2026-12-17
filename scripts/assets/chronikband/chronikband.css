@@ -110,6 +110,7 @@
   cursor:pointer;
 }
 #delkareth-chronikband .pin .wiki-icon { color:var(--gold); }
+#delkareth-chronikband .pin[data-drill] { border-radius:999px; }
 #delkareth-chronikband .map-area { position:absolute; z-index:1; pointer-events:none; }
 #delkareth-chronikband .forest-area {
   border-radius:53% 43% 49% 46%;

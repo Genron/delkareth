@@ -118,9 +118,9 @@ function createAtlas(ids, relations, escape) {
       return '<a class="pin" data-place="' + id + '" data-map-layer="' + layer + '" href="' + href + '"' +
         (typeof mobileLabel === 'string' ? ' data-mobile-label="' + escape(mobileLabel) + '"' : '') +
         (id === 'tannwacht' ? ' id="atlas-marker"' : '') +
-        (drill >= 0 ? ' data-drill="' + levelHref(drill) + '"' : '') +
+        (drill >= 0 ? ' data-drill="' + levelHref(drill) + '" aria-describedby="map-detail-hint"' : '') +
         ' aria-label="' + escape(title) + '" style="--x:' + x + '%;--y:' + y + '%' + mobileOffset + '">' +
-        wikiIcon(layer) + escape(title) + '</a>';
+        wikiIcon(drill >= 0 ? 'zoom-in' : layer) + escape(title) + '</a>';
     });
     const base = level.visibility === 'detail'
       ? readMapSvg(path.join(designAssets, level.id + '.svg'))
@@ -143,6 +143,7 @@ function createAtlas(ids, relations, escape) {
       <svg class="map-definitions" width="0" height="0" aria-hidden="true"><defs>
         <g id="atlas-world-geometry">${worldPaths}</g>
       </defs></svg>
+      <span id="map-detail-hint" hidden>Detailkarte verfügbar</span>
       <div class="map-viewport">${sheets.join('')}</div>
       <div class="frame" aria-hidden="true"></div>
       <div class="compass" aria-hidden="true">N<span>✧</span></div>

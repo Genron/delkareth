@@ -770,7 +770,13 @@ test('Der Atlas startet mit dem am besten verknüpften Weltkartenmarker und wäh
 
   assert.equal(selected(), 'valryndor');
   assert.equal(registerHeading(), 'Valryndor');
-  await navigate(() => document.querySelector('.pin[data-place="eldarion"]').click());
+  const valryndorPin = document.querySelector('.pin[data-place="valryndor"]');
+  const eldarionPin = document.querySelector('.pin[data-place="eldarion"]');
+  assert.notEqual(valryndorPin.querySelector('.wiki-icon').innerHTML, eldarionPin.querySelector('.wiki-icon').innerHTML);
+  const detailHint = document.getElementById(valryndorPin.getAttribute('aria-describedby'));
+  assert.equal(detailHint?.textContent, 'Detailkarte verfügbar');
+  assert.equal(eldarionPin.hasAttribute('aria-describedby'), false);
+  await navigate(() => eldarionPin.click());
   assert.equal(selected(), 'eldarion');
   assert.equal(registerHeading(), 'Eldarion');
   document.querySelector('.map-viewport').click();
@@ -779,7 +785,7 @@ test('Der Atlas startet mit dem am besten verknüpften Weltkartenmarker und wäh
   assert.equal(registerHeading(), 'Delkareth');
   await navigate(() => window.history.back());
   assert.equal(selected(), 'eldarion');
-  await navigate(() => document.querySelector('.pin[data-place="valryndor"]').click());
+  await navigate(() => valryndorPin.click());
   assert.equal(selected(), 'valryndor');
   const registerZoom = register.querySelector('h1 + .register-zoom a');
   assert.equal(registerZoom?.textContent, 'Hineinzoomen');
