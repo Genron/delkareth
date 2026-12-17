@@ -109,10 +109,11 @@
 #delkareth-chronikband .pin {
   --control-hover:#d6b57b; --control-pressed:#c39e67;
   --pin-highlight:var(--gold);
+  --pin-shadow:0 2px 9px #12222255;
   position:absolute; z-index:2; left:var(--x); top:var(--y); transform:translate(-50%,-50%);
   display:flex; justify-content:center; align-items:center; gap:6px; min-height:32px; padding:4px 9px;
   border:1px solid #dac297a6; border-radius:3px; white-space:nowrap;
-  background:#142e38; color:#fff2d9; box-shadow:0 2px 9px #12222255;
+  background:#142e38; color:#fff2d9; box-shadow:var(--pin-shadow);
   font-size:var(--text-compact); font-weight:700; line-height:1.4;
   cursor:pointer;
 }
@@ -129,9 +130,13 @@
 }
 #delkareth-chronikband .pin:is([aria-current="location"],:hover,:active) { z-index:4; color:#172d33; }
 #delkareth-chronikband .pin:is([aria-current="location"],:hover,:active) .wiki-icon { color:inherit; }
-#delkareth-chronikband .pin:focus-visible { z-index:5; outline-color:var(--ivory); }
 #delkareth-chronikband .pin[aria-current="location"] {
-  background:var(--pin-highlight); box-shadow:0 0 0 1px var(--navy-deep),0 0 0 3px var(--pin-highlight);
+  --pin-shadow:0 0 0 1px var(--navy-deep),0 0 0 3px var(--pin-highlight);
+  background:var(--pin-highlight);
+}
+#delkareth-chronikband .pin:focus-visible {
+  z-index:5; outline-color:var(--ivory);
+  box-shadow:var(--pin-shadow),0 0 0 7px var(--navy-deep);
 }
 #delkareth-chronikband .route { position:absolute; z-index:1; inset:0; width:100%; height:100%; pointer-events:none; }
 #delkareth-chronikband .route path { stroke:#294e4a; stroke-width:1.35; stroke-dasharray:4 4; vector-effect:non-scaling-stroke; fill:none; }
