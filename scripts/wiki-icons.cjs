@@ -3,6 +3,7 @@ const shapes = {
   chronik: '<path d="M12 6c-3-3-6-3-9-2v15c3-1 6-1 9 2 3-3 6-3 9-2V4c-3-1-6-1-9 2Zm0 0v15"/>',
   handlungsstraenge: '<path d="M5 20V4m0 12c0-6 14-3 14-9V4"/><circle cx="5" cy="4" r="2"/><circle cx="19" cy="4" r="2"/><circle cx="5" cy="20" r="2"/>',
   register: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
+  'chevron-down': '<path d="m6 9 6 6 6-6"/>',
   ort: '<path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>',
   'zoom-in': '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5M10.5 7.5v6m-3-3h6"/>',
   person: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2z"/>',

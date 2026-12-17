@@ -432,7 +432,7 @@ function renderDocument({ atlas, sessions, register, pages, clientModel }, artic
     <section class="chronicle" id="chapter" aria-label="Chronik" hidden>
       <nav class="contents" aria-label="Inhaltsverzeichnis">
         <h2 class="entry-details-title">Kapitel</h2>
-        <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapter-list">Inhaltsverzeichnis <span aria-hidden="true">⌄</span></button>
+        <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapter-list">Inhaltsverzeichnis ${wikiIcon('chevron-down')}</button>
         <ol id="chapter-list">${contents}</ol>
         <div class="chapter-map" hidden><a href="${escape(atlas?.levels[0].href ?? '#index.md')}">Im Atlas öffnen</a></div>
         ${sessionThreads}
