@@ -190,7 +190,7 @@ test('Die Lesespur springt zum verlinkten Kapitelabschnitt und zeigt dort den Ha
   assert.match(fixture.fail('check').stderr, /fehlende Kapitelüberschrift/);
 });
 
-test('Handlungsstränge filtern den Graphen und wechseln mit der Session in der rechten Spalte', async (t) => {
+test('Die Zeitachse erhält alte Sessionlinks und findet Stränge und Szenen', async (t) => {
   const fixture = sandbox(t);
   const write = (id, type, body, extra = '') => fs.writeFileSync(path.join(fixture.wiki, id + '.md'),
     '---\nid: ' + id + '\ntyp: ' + type + '\n' + extra + '---\n' + body + '\n');
@@ -200,12 +200,13 @@ test('Handlungsstränge filtern den Graphen und wechseln mit der Session in der 
   ].join('\n'));
   const session4 = [
     'sessionnummer: 4', 'momente:', '  - ereignisse:', '      - artikel: zeugenbericht',
-    '      - szene: am-dorfplatz', '        titel: Begegnung auf dem Platz', '        straenge: [zeugen]',
+    '      - szene: am-dorfplatz', '        titel: Begegnung auf dem Platz',
+    '        zusammenfassung: Die Gruppe befragte einen Zeugen.', '        straenge: [zeugen]',
     '  - ereignisse:', '      - artikel: befreiung-der-aeltesten', '        abschluesse: [verderbnis-fichtenwall]',
     '  - ereignisse:', '      - artikel: buergermeisterwahl-tannwacht', '',
   ].join('\n');
-  write('session-4', 'session', '# Kapitel\n\n### Am Dorfplatz\n\nZusammenhängende Prosa.', session4);
-  write('befreiung-der-aeltesten', 'ereignis', '# Befreiung');
+  write('session-4', 'session', '# Kapitel\n\n### Am *Dorfplatz*\n\nZusammenhängende Prosa.\n\n<!-- anker: am-dorfplatz -->', session4);
+  write('befreiung-der-aeltesten', 'ereignis', '# Befreiung\n\nDer Wald wurde frei.\nDie Gruppe kehrte zurück.');
   write('buergermeisterwahl-tannwacht', 'ereignis', '# Wahl');
   write('zeugenbericht', 'ereignis', '# Zeugenbericht');
   write('verderbnis-fichtenwall', 'handlungsstrang', '# Verderbnis im Fichtenwall\n\n## Etappen\n\n1. [Zeugenbericht](zeugenbericht.md)\n2. [Befreiung](befreiung-der-aeltesten.md)', 'erstellt_am: "2026-12-15"\n');
@@ -227,8 +228,8 @@ test('Handlungsstränge filtern den Graphen und wechseln mit der Session in der 
   const doc = dom.window.document;
   assert.equal(doc.querySelector('#threads').hidden, false);
   assert.equal(doc.activeElement.id, 'thread-session-4');
-  assert.equal(doc.getElementById('thread-from').value, '4');
-  assert.equal(doc.querySelector('[data-thread-session="1"]').hidden, true);
+  assert.equal(doc.querySelector('#chapter-timeline').getAttribute('aria-current'), 'page');
+  assert.equal(doc.querySelector('[data-thread-session="1"]').hidden, false);
   assert.match(doc.querySelector('#thread-summary').textContent, /3 Handlungsstränge/);
   assert.match(doc.querySelector('.thread-statuses').textContent, /FichtenwallAbgeschlossen · Session 4/);
   assert.match(doc.querySelector('.thread-statuses').textContent, /Bürgermeisterwahl in TannwachtOffen/);
@@ -239,7 +240,7 @@ test('Handlungsstränge filtern den Graphen und wechseln mit der Session in der 
   const branch = (id) => graph.querySelector('[data-graph-branch="' + id + '"]');
   const fichtenwallPath = branch('verderbnis-fichtenwall').getAttribute('d');
   const endpoint = graph.querySelector('rect[data-graph-node="end"]');
-  assert.match(fichtenwallPath, /^M [\d.]+ 0 C /);
+  assert.match(fichtenwallPath, /^M 9 .* C /);
   assert.ok(fichtenwallPath.endsWith(' ' + (Number(endpoint.getAttribute('x')) + 4.5) + ' ' + (Number(endpoint.getAttribute('y')) + 4.5)));
   assert.equal(Number(endpoint.getAttribute('x')) + 4.5, 9);
   assert.ok(graph.querySelector('circle[data-graph-node="shared"]'));
@@ -251,10 +252,13 @@ test('Handlungsstränge filtern den Graphen und wechseln mit der Session in der 
   assert.match(doc.getElementById('session-4.md').querySelector('.prose').textContent, /Zusammenhängende Prosa/);
   const parallel = doc.querySelector('[data-thread-session="4"] .thread-moment');
   assert.equal(parallel.querySelector('.thread-context').textContent, 'Parallel');
-  assert.deepEqual([...parallel.querySelectorAll('.thread-event-title')].map((link) => link.textContent), ['Zeugenbericht', 'Begegnung auf dem Platz']);
+  assert.deepEqual([...parallel.querySelectorAll('.thread-event-title')].map((link) => link.textContent), ['Zeugenbericht', 'Am Dorfplatz']);
+  assert.equal(parallel.querySelector('.thread-event-title em').textContent, 'Dorfplatz');
+  assert.equal(parallel.querySelector('.thread-event-summary').textContent, 'Die Gruppe befragte einen Zeugen.');
+  assert.equal(ending.querySelector('.thread-event-summary').textContent, 'Der Wald wurde frei. Die Gruppe kehrte zurück.');
   assert.equal(parallel.querySelector('.thread-event').querySelectorAll('.thread-tag').length, 2);
 
-  assert.deepEqual([...doc.querySelectorAll('#threads select')].map(({ id }) => id), ['thread-from', 'thread-to']);
+  assert.equal(doc.querySelector('#threads select'), null);
   const threadSearch = doc.querySelector('.mast > #thread-search');
   const chronicleSearch = doc.querySelector('#chronicle-search');
   assert.equal(threadSearch.hidden, false);
@@ -268,15 +272,16 @@ test('Handlungsstränge filtern den Graphen und wechseln mit der Session in der 
   };
   assert.equal(results.hidden, true);
   assert.deepEqual(query('  ZEUGEN  ').map((link) => [link.textContent, link.hash]), [
-    ['ZeugenHandlungsstrang', '#zeugen.md'],
-    ['ZeugenberichtEreignis · Session 4', '#zeugenbericht.md'],
+    ['ZeugenHandlungsstrang', '#zeitachse/quest/zeugen'],
+    ['ZeugenberichtEreignis · Session 4', '#session-4.md'],
   ]);
   assert.equal(query('Holz')[0].hash, '#session-1.md');
-  assert.equal(doc.querySelector('[data-thread-session="1"]').hidden, true);
+  assert.equal(doc.querySelector('[data-thread-session="1"]').hidden, false);
   assert.equal(query('unbekannt').length, 0);
   assert.equal(results.querySelector('p').hidden, false);
+  assert.match(query('Begegnung auf dem Platz')[0].textContent, /Am Dorfplatz/);
   const sceneResult = query('am   dorfplatz')[0];
-  assert.match(sceneResult.textContent, /Begegnung auf dem Platz/);
+  assert.match(sceneResult.textContent, /Am Dorfplatz/);
   assert.equal(sceneResult.hash, '#session-4.md#am-dorfplatz');
   sceneResult.focus();
   sceneResult.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -296,12 +301,6 @@ test('Handlungsstränge filtern den Graphen und wechseln mit der Session in der 
   assert.equal(chronicleSearch.hidden, true);
   assert.equal(search.value, '');
 
-  const end = doc.querySelector('#thread-to');
-  end.value = '1';
-  end.dispatchEvent(new dom.window.Event('change'));
-  assert.equal(doc.getElementById('thread-from').value, '1');
-  assert.equal(doc.querySelector('[data-thread-session="4"]').hidden, true);
-  assert.equal(doc.querySelector('[data-thread-session="1"]').hidden, false);
   const navigate = async (file) => {
     const changed = new Promise((resolve) => dom.window.addEventListener('hashchange', resolve, { once: true }));
     dom.window.location.hash = file;
@@ -312,7 +311,7 @@ test('Handlungsstränge filtern den Graphen und wechseln mit der Session in der 
   assert.deepEqual(await navigate('session-4.md'), ['Verderbnis im Fichtenwall', 'Bürgermeisterwahl in Tannwacht', 'Zeugen']);
   fixture.run('export', '--output', output);
   const published = fs.readFileSync(output, 'utf8');
-  assert.match(published, /id="nav-threads"/);
+  assert.match(published, /id="chapter-timeline"/);
   assert.match(published, /Abgeschlossen · Session 4/);
   assert.match(published, /data-thread-members="verderbnis-fichtenwall zeugen"/);
   write('session-4', 'session', '# Kapitel\n\n### Am Dorfplatz', session4 +
@@ -442,7 +441,8 @@ test('Der Recap zu Session 4 erzeugt Einträge und Links und kann erneut verarbe
   assert.deepEqual(errors, []);
   assert.equal(window.document.querySelector('article:not([hidden]) h1').textContent, 'Bogen der Ältesten');
   assert.match(window.document.querySelector('article:not([hidden])').textContent, /Weitere Rückverweise.*Die Narbe der Ältesten/s);
-  assert.equal(window.document.querySelectorAll('.contents ol li').length, 4);
+  assert.equal(window.document.querySelectorAll('#chapter-list [data-toc-file]').length, 4);
+  assert.ok(window.document.querySelector('#chapter-timeline'));
   assert.match(window.document.getElementById('Geographie/Städte & Dörfer/tannwacht.md').textContent, /ehemalige Bürgermeisterin.*Hesta Rell/s);
 });
 
@@ -524,6 +524,8 @@ test('Die Chroniksuche findet Kapiteltitel und lesbare Fundstellen und öffnet K
   assert.equal(chronicleSearch.hidden, true);
   assert.equal(document.querySelector('.trail').hidden, false);
   await navigate(document.querySelector('#nav-chronik'));
+  assert.equal(document.querySelector('#threads').hidden, false);
+  await navigate(document.querySelector('#chapter-list [data-toc-file]'));
   assert.equal(chronicleSearch.hidden, false);
   assert.equal(document.querySelector('.trail').hidden, true);
   assert.equal(panel.hidden, true);
@@ -714,13 +716,20 @@ test('Session 1 verlinkt Tannwacht in beiden Ansichten und führt über den Kapi
     const file = article().id;
     const heading = article().querySelector('h1').textContent;
     const articleHref = '#' + encodeURIComponent(file);
+    const sceneHref = JSON.parse(document.getElementById('preview-model').textContent).articleDestinations[file];
     assert.equal(document.getElementById('atlas-map').dataset.level, level);
     assert.equal(document.getElementById('atlas-register').hidden, false);
     assert.equal(document.querySelector('.pin[aria-current]')?.dataset.place ?? null, markerId);
     assert.equal(visibleLink(article(), heading + ' im Atlas'), undefined);
-    assert.equal(visibleLink(article(), 'Ganzer Artikel')?.getAttribute('href'), articleHref);
+    assert.equal(visibleLink(article(), sceneHref ? 'Szene lesen' : 'Ganzer Artikel')?.getAttribute('href'), sceneHref ?? articleHref);
     await direct(articleHref);
     assert.equal(document.getElementById('chapter').hidden, false);
+    if (sceneHref) {
+      const [sceneFile, scene] = sceneHref.slice(1).split('#').map(decodeURIComponent);
+      assert.equal(article().id, sceneFile);
+      assert.equal(document.activeElement.dataset.scene, scene);
+      continue;
+    }
     assert.equal(article().id, file);
     assert.equal(visibleLink(article(), heading + ' im Atlas')?.getAttribute('href'), atlasHref);
     assert.equal(visibleLink(article(), 'Ganzer Artikel'), undefined);
@@ -823,6 +832,146 @@ test('Der Atlas startet mit dem am besten verknüpften Weltkartenmarker und wäh
   assert.equal(window.location.hash, '#atlas/valryndor');
   assert.equal(selected(), undefined);
   assert.equal(registerHeading(), 'Valryndor');
+});
+
+test('Die Zeitachse filtert einzelne und abgeschlossene Quests unter Beibehaltung gemeinsamer Knoten', async (t) => {
+  const fixture = sandbox(t);
+  fs.cpSync(path.join(repo, 'wiki'), fixture.wiki, { recursive: true });
+  const sessionFile = 'Kampagne/Session/session-4.md';
+  fs.writeFileSync(path.join(fixture.wiki, sessionFile), fixture.read(sessionFile).replace(
+    '        abschluesse: [verderbnis-fichtenwall]',
+    '        straenge: [handlungsstrang-buergermeisterwahl-tannwacht]\n        abschluesse: [verderbnis-fichtenwall]'));
+  const preview = path.join(fixture.directory, 'zeitachse.html');
+  fixture.run('preview', '--output', preview);
+  const html = fs.readFileSync(preview, 'utf8');
+  const browserErrors = [];
+  const bookmarks = [];
+  const virtualConsole = new VirtualConsole();
+  virtualConsole.on('jsdomError', (error) => browserErrors.push(error));
+  const { window } = new JSDOM(html, {
+    url: 'https://delkareth.test/zeitachse.html#zeitachse', runScripts: 'dangerously', virtualConsole,
+    beforeParse(browser) {
+      browser.HTMLElement.prototype.scrollIntoView = function () {
+        if (this.dataset.bookmark) bookmarks.push(this.dataset.bookmark);
+      };
+      browser.Element.prototype.getBoundingClientRect = function () {
+        if (this.matches('.thread-graph')) return { left: 0, top: 0, width: 200, height: 1000 };
+        if (this.matches('.thread-session h2, .thread-event')) {
+          const index = [...this.closest('#threads').querySelectorAll('.thread-session h2, .thread-event')].indexOf(this);
+          return { top: 30 + index * 70, height: 44 };
+        }
+        return { left: 0, top: 0, width: 0, height: 0 };
+      };
+    },
+  });
+  t.after(() => window.close());
+  const find = (selector) => window.document.querySelector(selector);
+  const navigate = (action) => new Promise((resolve) => {
+    window.addEventListener('hashchange', resolve, { once: true });
+    action();
+  });
+  const cardNamed = (name) => [...window.document.querySelectorAll('.thread-event-title')]
+    .find((link) => link.textContent === name).closest('.thread-event');
+  const nodes = () => find('.thread-graph').querySelectorAll('[aria-label="Die Befreiung der Ältesten"]');
+  const wahl = find('[data-quest-filter="handlungsstrang-buergermeisterwahl-tannwacht"]');
+  const forest = find('[data-quest-filter="verderbnis-fichtenwall"]');
+  const completed = find('#thread-show-completed');
+  const liberation = cardNamed('Die Befreiung der Ältesten');
+  const ritual = cardNamed('Das Blutritual in Tannwacht');
+
+  assert.equal(find('#chapter').hidden, false);
+  assert.equal(find('#chapter-timeline').getAttribute('aria-current'), 'page');
+  assert.equal(find('#chapter-list li:first-child a'), find('#chapter-timeline'));
+  assert.equal(find('#nav-threads'), null);
+  assert.equal(find('#questlog-page'), null);
+  assert.equal(find('.chapter-copy #threads').hidden, false);
+  assert.ok(find('#threads > aside.entry-details > svg.thread-graph'));
+  assert.equal(find('#threads > .reading-main .thread-graph'), null);
+  assert.ok(find('#threads > .reading-main .thread-timeline'));
+  assert.equal(find('#thread-from'), null);
+  assert.equal(find('#thread-to'), null);
+  const filters = find('.thread-quest-filters');
+  assert.equal(filters.open, false);
+  assert.equal(find('#thread-quest-count').textContent, '2 von 2 sichtbar');
+  filters.querySelector('summary').click();
+  assert.equal(filters.open, true);
+  assert.equal(liberation.querySelectorAll('.thread-tag:not([hidden])').length, 2);
+  const eventLinks = [...find('#threads').querySelectorAll('.thread-event-title')];
+  const eventHeadings = new Set();
+  assert.ok(eventLinks.length > 0);
+  for (const link of eventLinks) {
+    const [file, scene] = link.hash.slice(1).split('#').map(decodeURIComponent);
+    assert.ok(scene, link.textContent);
+    const heading = [...window.document.getElementById(file).querySelectorAll('[data-scene]')]
+      .find((element) => element.dataset.scene === scene);
+    assert.equal(link.textContent, heading.textContent);
+    assert.equal(heading.tagName, 'H2');
+    eventHeadings.add(heading);
+  }
+  const sessionHeadings = [...window.document.querySelectorAll('article[id^="Kampagne/Session/session-"] .prose :is(h2,h3,h4,h5,h6)')];
+  assert.deepEqual(new Set(sessionHeadings), eventHeadings);
+  assert.equal(nodes().length, 1);
+  assert.equal(nodes()[0].getAttribute('href'), liberation.querySelector('a').getAttribute('href'));
+
+  forest.click();
+  assert.equal(find('#thread-quest-count').textContent, '1 von 2 sichtbar');
+  assert.equal(ritual.hidden, true);
+  assert.equal(liberation.hidden, false);
+  assert.equal(liberation.querySelectorAll('.thread-tag:not([hidden])').length, 1);
+  assert.equal(nodes().length, 1);
+  assert.equal(find('[data-graph-branch="verderbnis-fichtenwall"]'), null);
+  wahl.click();
+  assert.equal(find('#thread-quest-count').textContent, '0 von 2 sichtbar');
+  assert.equal(liberation.hidden, true);
+  assert.equal(nodes().length, 0);
+
+  completed.click();
+  assert.equal(forest.closest('li').hidden, true);
+  completed.click();
+  assert.equal(forest.closest('li').hidden, false);
+  assert.equal(forest.checked, false);
+  forest.click();
+  completed.click();
+  assert.equal(ritual.hidden, true);
+  completed.click();
+  assert.equal(ritual.hidden, false);
+  assert.equal(wahl.checked, false);
+
+  completed.click();
+  const filterKey = 'delkareth-timeline-quest-filters';
+  const saved = window.localStorage.getItem(filterKey);
+  const restored = new JSDOM(html, {
+    url: 'https://delkareth.test/zeitachse.html#zeitachse', runScripts: 'dangerously',
+    beforeParse(browser) { browser.localStorage.setItem(filterKey, saved); },
+  });
+  t.after(() => restored.window.close());
+  assert.equal(restored.window.document.getElementById('thread-show-completed').checked, false);
+  assert.equal(restored.window.document.querySelector('.thread-quest-filters').open, false);
+  filters.querySelector('summary').click();
+  assert.equal(filters.open, false);
+
+  await navigate(() => { window.location.hash = encodeURIComponent('Kampagne/Ereignisse/verderbnis-fichtenwall.md'); });
+  assert.equal(find('#threads').hidden, false);
+  assert.equal(forest.checked, true);
+  assert.equal(ritual.hidden, false);
+  assert.equal(window.document.activeElement, cardNamed('Hesta Rells Erklärung').querySelector('a'));
+  await navigate(() => liberation.querySelector('a').click());
+  assert.equal(window.document.activeElement.dataset.scene, 'die-befreiung-der-ältesten');
+  assert.match(find('.chapter-copy > article').textContent, /Gaben des Waldes/);
+  const graphTones = new Map([...liberation.querySelectorAll('.thread-tag')].map((tag) => [
+    '#zeitachse/quest/' + tag.dataset.threadId, tag.dataset.threadTone,
+  ]));
+  for (const container of [window.document.activeElement.nextElementSibling, find('.chapter-strands:not([hidden])')]) {
+    const links = [...container.querySelectorAll('a')];
+    assert.equal(links.length, graphTones.size);
+    for (const link of links) assert.equal(link.dataset.threadTone, graphTones.get(link.hash));
+  }
+  await navigate(() => window.history.back());
+  assert.equal(find('#threads').hidden, false);
+  await navigate(() => { window.location.hash = encodeURIComponent(sessionFile) + '#die-gaben-des-waldes'; });
+  assert.equal(find('.chapter-copy > article').id, sessionFile);
+  assert.deepEqual(bookmarks, ['die-gaben-des-waldes']);
+  assert.deepEqual(browserErrors, []);
 });
 
 test('Wiki-Koordinaten bestimmen Marker und typisierte Verbindungen auf demselben Kartenblatt', (t) => {

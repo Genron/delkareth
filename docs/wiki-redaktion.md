@@ -3,7 +3,8 @@
 - Lies den Auftrag und die betroffenen Wiki-Artikel. Schreibe erzählende Texte im Präteritum und erhalte den Wortlaut wörtlicher Rede.
 - Jede Wiki-Datei hat YAML-Frontmatter mit `id` und `typ` sowie eine Hauptüberschrift als Anzeigenamen. Verwende bei Korrekturen die bestehende ID. Leite neue IDs aus dem Namen ab, sofern die Spielleitung keine vorgibt. Feldregeln und Beispiele stehen im [README](../README.md#yaml-metadaten-im-delkareth-wiki).
 - Lege die Hauptartikel unter `wiki/Kampagne/Session/session-N.md` mit `typ: session` und eindeutiger `sessionnummer` an. Sie bilden die Kapitel der Chronik. Erfasse das reale `spieldatum` als `YYYY-MM-DD`, sobald es bekannt ist. Unbekannte Zeitangaben bleiben offen.
-- Erfasse die Stationen für den Stranggraphen unter `momente` im Frontmatter der Session. Die Etappenlinks in den Handlungssträngen liefern die Zuordnung. [Feldregeln und Beispiel](../README.md#spielreihenfolge-parallelität-und-abschluss)
+- Gib in Sessionkapiteln nur Ereignissen eine Zwischenüberschrift und setze sie einheitlich mit `##`. Erfasse die Ereignisse unter `momente` im Frontmatter. Verweise mit `szene` auf die Überschrift im selben Kapitel. Ihre Schreibweise bestimmt den sichtbaren Titel und das Sprungziel in der Zeitachse.
+- Lege den Strang als Markdown-Artikel mit `typ: handlungsstrang` an. Die Etappenlinks im Artikel und die optionalen `straenge` am Ereignis bestimmen seine Spur. Für ein gemeinsames Ereignis ordne demselben Eintrag unter `ereignisse` mehrere Stränge zu. Mit `abschluesse` markierst du, welche davon bei diesem Ereignis enden. [Feldregeln und Beispiel](../README.md#spielreihenfolge-parallelität-und-abschluss)
 - Lege Recaps unter `wiki/Kampagne/Session/Recap/` mit `typ: recap` an. Verwende für neue Recaps eine eigene ID wie `recap-5` und setze `hauptartikel` auf die ID des passenden Session-Artikels. Trage im Frontmatter des Session-Artikels unter `recap` die ID des Recaps ein.
 - Suche bei erwähnten Orten, Gebieten und Personen nach vorhandenen Zielen anhand von IDs, Namen und bestätigten Aliasen. Verlinke pro Artikel nur die erste Erwähnung desselben Ziels als relativen Markdown-Link. Kläre neue Artikel, unbestätigte Aliasse und mehrdeutige Ziele mit der Spielleitung anhand der Fundstelle und ihres Kontexts.
 - Markdown-Links liefern Erwähnungen und Rückverweise. Erfasse fachliche Beziehungen mit Bezeichnung und, falls vorhanden, einem Quellenkapitel. Pflege die geografische Hierarchie über `uebergeordnet` im untergeordneten Artikel. Kartenmarker und geografische Verbindungen stammen aus den Wiki-Metadaten. Ein Ort kann bis zur Verortung einem bekannten Gebiet zugeordnet bleiben.
@@ -21,6 +22,12 @@
 | Szenentrenner | Setze `---` auf eine eigene Zeile im Artikeltext. |
 
 Absätze können Fett- und Kursivschrift, Durchstreichungen, Links, Bilder und Inline-Code enthalten. Für mehrzeilige Codeblöcke verwende drei Backticks oder Tilden auf eigenen Zeilen.
+
+## Zeitachse erzeugen
+
+Vorschau und Export erzeugen die Zeitachse bei jedem Lauf aus denselben Markdown-Dateien. Pflegbar sind die Sessionnummern, Ereignisreihenfolge und Parallelität, Überschriften, Kurztexte, Quellenartikel, Strangzugehörigkeiten und Abschlüsse. Zusammenfassungen stehen entweder unter `zusammenfassung` im Moment oder im ersten Absatz des verknüpften Ereignisartikels. Für die Zeitachse gibt es keinen eigenen Artikel zu pflegen.
+
+Wenn du eine Szenenüberschrift änderst, aktualisiere `szene` und vorhandene Direktlinks auf ihren neuen Anker. `check` meldet ungültige Szenenverweise. Entfernte Zwischenüberschriften können mit `<!-- anker: bisheriger-anker -->` als Sprungziel für vorhandene Lesezeichen erhalten bleiben. [Befehle für die lokale Vorschau](../README.md#chronikband-lokal-öffnen)
 
 ## Änderungen planen und übernehmen
 

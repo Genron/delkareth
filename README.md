@@ -1,6 +1,6 @@
 # Delkareth – Chronikband
 
-Das Chronikband verbindet den Atlas von Delkareth mit den Session-Kapiteln der Kampagne. Die Artikel unter `wiki/` sind die gemeinsame Quelle für die lokale Vorschau und die öffentliche Lesefassung.
+Das Chronikband verbindet den Atlas von Delkareth mit der Zeitachse und den Session-Kapiteln der Kampagne. Die Artikel unter `wiki/` sind die gemeinsame Quelle für die lokale Vorschau und die öffentliche Lesefassung.
 
 - [Wiki-Struktur](docs/wiki-struktur.md) und [Redaktionsablauf](docs/wiki-redaktion.md) für die Kampagnenpflege
 - [Skriptübersicht](scripts/README.md) für die technische Arbeit am Chronikband
@@ -21,6 +21,8 @@ node scripts/wiki-workflow.cjs preview
 Im Atlas öffnet und schliesst «Register» oben rechts auf der Karte das Atlasregister. Auf schmalen Fenstern steht dort das Registersymbol. Der Kompass steht oben links. Beim Herauszoomen auf die übergeordnete Karte wählt der Atlas dort den Ort der verlassenen Kartenebene aus. So führt Herauszoomen von Steintor auf der Waldkarte zu Fichtenwall auf der Regionalkarte und danach zu Valryndor auf der Weltkarte.
 
 Marker mit Lupensymbol und abgerundetem Rahmen haben eine Detailkarte. Ein Klick auf den Marker öffnet den Eintrag im Register. «Hineinzoomen» im Register oder `+` auf der Karte öffnet die Detailkarte zur Auswahl.
+
+«Chronik» öffnet beim ersten Besuch die Zeitachse. Dort führen Ereignisknoten und Titel zur passenden Szene im vollständigen Sessionkapitel. Das Menü «Quests» blendet einzelne Spuren oder alle abgeschlossenen Quests aus.
 
 ## Öffentliche Lesefassung lokal prüfen
 
@@ -81,7 +83,7 @@ Der Workflow prüft die Referenzen in `ortsbezuege`, `betroffene_laender` und `n
 
 ### Handlungsstränge
 
-Die Suche in der Kopfzeile der Ansicht «Handlungsstränge» findet Stränge, Ereignisse und Szenen anhand ihrer Namen, auch ausserhalb des gewählten Sessionbereichs. Die Treffer führen zu den jeweiligen Artikeln oder zur Szene im Sessionkapitel.
+Die Suche in der Kopfzeile der Zeitachse findet Stränge, Ereignisse und Szenen anhand ihrer Namen, auch wenn ihre Spur ausgeblendet ist. Ein Strangtreffer öffnet seine Spur in der Zeitachse. Ein Ereignistreffer führt zur Szene oder zum Anfang der Session, wenn kein Szenenanker vorhanden ist.
 
 Ein Artikel mit `typ: handlungsstrang` führt unter `## Lesespur durch die Chronik` oder `## Etappen` eine nummerierte Liste. Jede Zeile beginnt mit einem relativen Markdown-Link zu einem Ereignis oder zu einer Szene. Eine Szene lässt sich über ihre Überschrift verlinken, etwa mit `../Session/session-4.md#die-angekündigte-bürgermeisterwahl`. Das Chronikband springt zur Szene und ergänzt dort automatisch den Rücklink zum Strang. Ein Ereignis kann zu mehreren Strängen gehören. Die Reihenfolge der Ereignisse bestimmt die Navigation zwischen ihren Artikeln. [Beispiel «Verderbnis im Fichtenwall»](wiki/Kampagne/Ereignisse/verderbnis-fichtenwall.md)
 
@@ -89,7 +91,9 @@ Rechts in der Chronik erscheinen die Stränge der geöffneten Session. Dazu zäh
 
 #### Spielreihenfolge, Parallelität und Abschluss
 
-Der Graph liest die Liste `momente` im Frontmatter der Sessions. Die Reihenfolge der Liste entspricht der Spielreihenfolge. Mehrere Einträge unter `ereignisse` im selben Moment liefen parallel. Ein `artikel` verweist per ID auf einen Ereignisartikel. Eine `szene` verlinkt auf eine Überschrift der Session. `titel` kann die Anzeige überschreiben oder eine kurze Beobachtung ohne eigenen Artikel benennen.
+Die Zeitachse liest die Liste `momente` im Frontmatter der Sessions. Die Reihenfolge der Liste entspricht der Spielreihenfolge. Mehrere Einträge unter `ereignisse` im selben Moment liefen parallel. Ein `artikel` verweist per ID auf einen Ereignisartikel. Bei einer verknüpften `szene` erscheint die Szenenüberschrift als Titel in der Zeitachse. `titel` liefert den Anzeigetitel ohne Szenenlink und bleibt mit Szenenlink als Suchbegriff verfügbar. `zusammenfassung` liefert einen optionalen Kurztext. Ohne dieses Feld erscheint der erste Absatz des verknüpften Ereignisartikels, falls vorhanden.
+
+Wenn ein Ereignisartikel genau einer Szene zugeordnet ist, führen seine bisherigen Chroniklinks direkt dorthin. Bei mehreren Szenenzielen oder ohne Szenenziel bleibt der Artikel über seinen Direktlink lesbar.
 
 Die Zugehörigkeit folgt aus den Ereignis- und Szenenlinks der Handlungsstränge. Mit `straenge` lassen sich weitere IDs ergänzen oder freie Beobachtungen zuordnen. `abschluesse` nennt die zugehörigen Stränge, die an diesem Ereignis enden. Ein gemeinsames Ereignis erscheint als ein Knoten.
 

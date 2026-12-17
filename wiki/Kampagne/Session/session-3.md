@@ -10,10 +10,11 @@ momente:
   - ereignisse:
       - titel: Die schwarzen Fäden werden dichter
         szene: tiefer-in-den-fichtenwall
+        zusammenfassung: Maerun Moosbart führte die Gruppe tiefer in den Wald. Die schwarzen Fäden wurden dicker und das Prisma kälter.
 ---
 # Der Gesang des Hirsches
 
-### Tiefer in den Fichtenwall
+## Tiefer in den Fichtenwall
 
 Nach der Nacht am [Fluss](../../Geographie/Schaupl%C3%A4tze/flusslager.md) führte [Maerun Moosbart](../../Charaktere/NPCs/maerun-moosbart.md) die Gefährten tiefer in den [Wald](../../Geographie/Wahrzeichen/fichtenwall.md). Die [schwarzen Fäden](../Ereignisse/verderbnis-fichtenwall.md) wurden immer dicker, der Wald immer dunkler. [Vael Edriks](../../Bestiary/vael-edrik.md) [Prisma](../../Gegenst%C3%A4nde/unheiliges-schwarzes-prisma.md) wurde mit jedem Schritt kälter. Wer es in der Hand hielt, spürte eine Beklemmung. [Zogthar](../../Charaktere/Spielercharaktere/zogthar-glimmerquark.md) und [Saint](../../Charaktere/Spielercharaktere/saint.md) gerieten darüber ins Wort, und Saint verlangte das Prisma. Nach einigem Hin und Her drückte Zogthar es ihm an die Stirn. Saint kannte das Gefühl, das davon ausging. „Keine Angst“, sagte er und ging voraus. Zwischen den Bäumen tauchte der [Umriss einer Figur](../../Charaktere/NPCs/brannoc.md) auf, die verschwand, sobald jemand genauer hinsah.
 

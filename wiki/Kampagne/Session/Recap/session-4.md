@@ -17,7 +17,7 @@ Das grosse Wesen hielt sofort inne. Es richtete sich auf, ging langsam zum Baum,
 
 [Brannocs](../../../Charaktere/NPCs/brannoc.md) Erinnerungen kehrten zurück. Er hatte [Vael Edrik](../../../Bestiary/vael-edrik.md) selbst eingelassen, als der Druide zu ihnen kam und Teil ihrer Gemeinschaft werden wollte. Der Kristall hatte [Verderbnis](../../Ereignisse/verderbnis-fichtenwall.md) gebracht. Nun war auch klar, wen Brannoc mit „Rettet *sie*!“ gemeint hatte. Die Gefährten hatten die Älteste befreit, die er seit jeher beschützt hatte. Sie war vermutlich der Geist des Waldes. Was sie genau war, blieb offen.
 
-### Die Gaben des Waldes
+Die Gefährten erhielten Gaben des Waldes.
 
 - **Vyranrakis Aurin** erhielt einen *[Cloak of Protection](../../../Gegenst%C3%A4nde/cloak-of-protection.md)* und [grüngelbliches Harz](../../../Gegenst%C3%A4nde/gruen-gelbliches-harz.md).
 - **Saint** erhielt einen *[Cloak of Elvenkind](../../../Gegenst%C3%A4nde/cloak-of-elvenkind.md)* und eine [Bernsteinkugel](../../../Gegenst%C3%A4nde/bernsteinkugel.md). Die Kugel war eine Kapsel, die beim Zerbrechen den Zustand *Poisoned* auslöste.
@@ -25,8 +25,6 @@ Das grosse Wesen hielt sofort inne. Es richtete sich auf, ging langsam zum Baum,
 - **Zogthar** erhielt einen *[Stone of Good Luck](../../../Gegenst%C3%A4nde/stone-of-good-luck.md)*.
 - **Atreya** erhielt den *[Bogen der Ältesten](../../../Gegenst%C3%A4nde/bogen-der-aeltesten.md)* und [fünf Pfeile aus dem Kernholz des Baumes](../../../Gegenst%C3%A4nde/kernholzpfeile.md) (2d4 + 2).
 - **Alle** erhielten [Wasser](../../../Gegenst%C3%A4nde/quellwasser-fichtenwall.md) aus der [Quelle](../../../Geographie/Schaupl%C3%A4tze/quelle-fichtenwall.md), das wie ein *[Potion of Healing](../../../Gegenst%C3%A4nde/potion-of-healing.md)* wirkte.
-
-### Zurück nach Tannwacht
 
 Saint verstaute den schwarzen Kristall in seinem Rucksack. Als Zogthar versuchte, mit ihm Kontakt aufzunehmen, geriet sein Geist in Gefangenschaft. Eine unbekannte Stimme sagte „Du hast hier nichts verloren.“ Dann hörte er ein Lachen. Erst ein erfolgreicher Rettungswurf befreite ihn.
 

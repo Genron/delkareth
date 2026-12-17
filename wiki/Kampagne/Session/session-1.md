@@ -9,9 +9,12 @@ schauplaetze:
 momente:
   - ereignisse:
       - titel: Im Fichtenwall fault das Holz von innen
+        szene: hesta-rells-erklärung
+        zusammenfassung: Hesta Rell erklärte der Gruppe, dass die Baumstämme von innen verfaulten. Der Druide wollte den Fluch mit einem Ritual bannen.
         straenge: [verderbnis-fichtenwall]
   - ereignisse:
       - artikel: blutritual-tannwacht
+        szene: das-blutritual-in-tannwacht
 ---
 # Schatten der Vergangenheit
 
@@ -31,7 +34,11 @@ Die Gruppe traf auf dem [Dorfplatz](../../Geographie/Schaupl%C3%A4tze/dorfplatz-
 
 Eine Halbelfe stand vor dem Konstrukt und bellte diverse Befehle. Es sah so aus, als hätte sie hier das Sagen. Neben ihr stand ein großer, dünner Mann, der wie ein [Druide](../../Bestiary/vael-edrik.md) aussah. Etwas weiter weg half ein [Firbolg](../../Charaktere/NPCs/maerun-moosbart.md) beim Aufbau.
 
+## Hesta Rells Erklärung
+
 Lurama sprach die Halbelfe an. Es stellte sich heraus, dass sie die Bürgermeisterin Hesta Rell war. Auf die Fragen von Lurama gab Hesta Rell nur vage Auskunft, was diese in Rage versetzte. Um die Situation zu entschärfen, schaltete sich Witt ein und übernahm die Verhandlung. Hesta Rell erklärte den Abenteurern, dass der [Wald](../../Geographie/Wahrzeichen/fichtenwall.md) verflucht sei, denn seit Kurzem würden die Baumstämme im Inneren verfaulen. Um dem entgegenzuwirken, wolle der Druide ein [Ritual](../Ereignisse/blutritual-tannwacht.md) durchführen, um den Fluch zu bannen.
+
+## Das Blutritual in Tannwacht
 
 Obwohl zunächst nichts darauf hindeutete, dass der Druide log, erkannte Zogthar, dass die Runen an den Megalithen Teil eines Blutrituals sein könnten. Der Druide bemerkte aus dem Augenwinkel, dass Zogthar die Runen betrachtete, und reagierte sofort. Er schnappte sich die Bürgermeisterin und drehte sich mit dem Rücken zur Gruppe. Witt versuchte, sich zwischen die beiden zu stellen, war jedoch zu langsam. Der Druide schnitt ihr die Kehle durch und warf sie ins Zentrum der Megalithen. Zeitgleich versuchte Atreya, den Druiden mit ihrem Bogen zu erschießen. Der Pfeil wurde jedoch wie von einem unsichtbaren Kraftfeld abgelenkt und verfehlte sein Ziel.
 

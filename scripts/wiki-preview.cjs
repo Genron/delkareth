@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createAtlas, designAssets, markerTypes } = require('./wiki-atlas.cjs');
 const { articleBlocks, heading, listItem, markdownBlocks, quote, tableCells } = require('./wiki-markdown.cjs');
-const { renderThreads } = require('./wiki-threads.cjs');
+const { collectThreadTracks, renderThreads } = require('./wiki-threads.cjs');
 const { wikiIcon } = require('./wiki-icons.cjs');
 
 const escape = (value) => String(value).replace(/[&<>"']/g, (character) =>
@@ -28,7 +28,7 @@ function wikiImage(root, article, destination) {
   return 'data:' + type + ';base64,' + fs.readFileSync(file).toString('base64');
 }
 
-function renderBody(article, { inlineToken, localTarget, sceneFragment, articleUrl, localImage, sceneArcs, link }, lead = false) {
+function inlineRenderer(article, { inlineToken, localTarget, sceneFragment, articleUrl, localImage }) {
   const formatText = (value) => escape(value)
     .replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
@@ -36,7 +36,7 @@ function renderBody(article, { inlineToken, localTarget, sceneFragment, articleU
     .replace(/(?<![\p{L}\p{N}_])__([^_]+)__(?![\p{L}\p{N}_])/gu, '<strong>$1</strong>')
     .replace(/(?<![\p{L}\p{N}_])_([^_]+)_(?![\p{L}\p{N}_])/gu, '<em>$1</em>')
     .replace(/~~([^~]+)~~/g, '<del>$1</del>');
-  function inline(value) {
+  return function inline(value, plain = false) {
     let result = '';
     let cursor = 0;
     for (const match of value.matchAll(inlineToken)) {
@@ -49,7 +49,9 @@ function renderBody(article, { inlineToken, localTarget, sceneFragment, articleU
       const attributes = file && !scene ? wikiLinkAttributes(file) : '';
       const isImage = match[0].startsWith('![');
       const image = isImage && !url && localImage(article.file, destination);
-      if (image) {
+      if (plain && destination) {
+        result += formatText(match[0].slice(isImage ? 2 : 1, match[0].indexOf('](')));
+      } else if (image) {
         const alt = match[0].slice(2, match[0].indexOf(']('));
         result += '<img src="' + escape(image) + '" alt="' + escape(alt) + '">';
       } else if (url && !isImage) {
@@ -69,6 +71,15 @@ function renderBody(article, { inlineToken, localTarget, sceneFragment, articleU
       cursor = match.index + match[0].length;
     }
     return result + formatText(value.slice(cursor));
+  };
+}
+
+function renderBody(article, helpers, lead = false) {
+  const { sceneArcs, arcLink } = helpers;
+  const inline = inlineRenderer(article, helpers);
+  if (lead === 'summary') {
+    const paragraph = [...articleBlocks(article.body)].find(({ type }) => type === 'text');
+    return paragraph ? inline(paragraph.lines.join(' '), true) : '';
   }
   const body = article.body.replace(/^\s*# .*(?:\r?\n|$)/, '');
   if (lead) {
@@ -116,6 +127,7 @@ function renderBody(article, { inlineToken, localTarget, sceneFragment, articleU
   function renderBlocks(blocks) {
     return Array.from(blocks, ({ lines, type, anchor, title, level }) => {
       if (type === 'code') return '<pre><code>' + escape(lines.join('\n')) + '</code></pre>';
+      if (type === 'bookmark') return article.type === 'session' ? '<span data-bookmark="' + escape(anchor) + '"></span>' : '';
       if (type === 'divider') return '<hr>';
       if (type === 'list') return renderList(lines);
       if (type === 'table') return renderTable(lines);
@@ -126,7 +138,7 @@ function renderBody(article, { inlineToken, localTarget, sceneFragment, articleU
         const arcs = sceneArcs.get(article.file)?.get(anchor);
         return '<' + tag + attributes + '>' + inline(title ?? label.replace(/[ \t]+#+$/, '')) + '</' + tag + '>' +
           (arcs?.size ? '<p class="scene-arcs">' + (arcs.size === 1 ? 'Handlungsstrang' : 'Handlungsstränge') +
-            ' · ' + [...arcs].map((arc) => link(arc)).join(' · ') + '</p>' : '');
+            ' · ' + [...arcs].map(arcLink).join(' · ') + '</p>' : '');
       }
       if (type === 'quote') {
         const [first, ...rest] = lines.map((line) => line.replace(quote, ''));
@@ -295,7 +307,7 @@ function renderDirectory({ folders, files }, link) {
   return sections.join('') || '<p>Dieser Ordner ist leer.</p>';
 }
 
-function renderArticle(page, { articleUrl, editorial, bodyHelpers, link, readingLink }) {
+function renderArticle(page, { articleUrl, editorial, bodyHelpers, link, readingLink, articleDestinations }) {
   const {
     article, chapter, caption, date, places, place, people, mainArticle, recap, sources,
     stages, stageMemberships,
@@ -328,8 +340,10 @@ function renderArticle(page, { articleUrl, editorial, bodyHelpers, link, reading
       '" aria-controls="position-editor" aria-expanded="false">Kartenposition wählen</button>' : '';
   const registerZoom = drill ? '<div class="article-actions register-zoom">' +
     '<a class="paper-link" href="' + escape(drill) + '">Hineinzoomen</a></div>' : '';
-  const registerActions = (atlasTarget || article.type === 'handlungsstrang' ? '<a class="paper-link" href="' + escape(articleUrl(article.file)) +
-      '">Ganzer Artikel</a>' : '') + position;
+  const destination = articleDestinations.get(article.file);
+  const readLabel = destination ? (article.type === 'ereignis' ? 'Szene lesen' : 'Zur Zeitachse') : 'Ganzer Artikel';
+  const registerActions = (atlasTarget || article.type === 'handlungsstrang' ? '<a class="paper-link" href="' +
+    escape(destination ?? articleUrl(article.file)) + '">' + readLabel + '</a>' : '') + position;
   const registerLead = '<div class="register-only">' + renderBody(article, bodyHelpers, true) +
     (registerActions ? '<div class="article-actions">' + registerActions + '</div>' : '') +
     renderSection('Etappen', stages.map((stage) => link(stage)), false, 'ol') + '</div>';
@@ -358,7 +372,7 @@ function renderArticle(page, { articleUrl, editorial, bodyHelpers, link, reading
     renderSection('Weitere Rückverweise', otherLinks.map((source) => link(source)), true) + '</div></article>';
 }
 
-function renderDocument({ atlas, sessions, register, pages, clientModel }, articlesHtml, threads, { articleUrl, editorial, link }) {
+function renderDocument({ atlas, sessions, register, pages, clientModel }, articlesHtml, graph, { articleUrl, editorial, link, arcLink }) {
   const { fallback } = clientModel;
   const model = JSON.stringify(clientModel).replaceAll('<', '\\u003c');
   const romans = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -369,7 +383,7 @@ function renderDocument({ atlas, sessions, register, pages, clientModel }, artic
     (romans[article.session - 1] ?? article.session) + '</span>' + escape(article.title) + '</a></li>').join('');
   const sessionThreads = pages.filter(({ chapter, sessionArcs }) => chapter && sessionArcs.length)
     .map(({ article, sessionArcs }) => '<div class="chapter-strands" data-chapter-strands="' + escape(article.file) + '" hidden>' +
-      renderSection('Handlungsstränge', sessionArcs.map((arc) => link(arc))) + '</div>').join('');
+      renderSection('Handlungsstränge', sessionArcs.map(arcLink)) + '</div>').join('');
   const stylesheet = fs.readFileSync(path.join(designAssets, 'chronikband.css'), 'utf8');
   const client = fs.readFileSync(path.join(__dirname, 'wiki-preview-client.js'), 'utf8');
   return `<!doctype html>
@@ -389,8 +403,8 @@ function renderDocument({ atlas, sessions, register, pages, clientModel }, artic
         <ul aria-label="Gefundene Kapitel"></ul>
       </div>
     </div>
-    ${threads ? `<div id="thread-search" class="search" role="search" aria-label="Handlungsstränge" hidden>
-      <input type="search" aria-label="Stränge und Ereignisse suchen" placeholder="Stränge suchen …" autocomplete="off" aria-controls="thread-search-results">
+    ${graph ? `<div id="thread-search" class="search" role="search" aria-label="Handlungsstränge" hidden>
+      <input type="search" aria-label="Zeitachse durchsuchen" placeholder="Suchen …" autocomplete="off" aria-controls="thread-search-results">
       <span class="search-status" role="status"></span>
       <div id="thread-search-results" class="search-results search-popover" hidden>
         <p hidden>Keine Treffer gefunden.</p>
@@ -399,15 +413,14 @@ function renderDocument({ atlas, sessions, register, pages, clientModel }, artic
     </div>` : ''}
     <nav class="app-nav" aria-label="Hauptnavigation">
       ${atlas ? `<a id="nav-atlas" href="#atlas" title="Atlas">${wikiIcon('atlas')}<span class="control-label">Atlas</span></a>` : ''}
-      <a id="nav-chronik" href="${escape(articleUrl(fallback))}" title="Chronik">${wikiIcon('chronik')}<span class="control-label">Chronik</span></a>
-      ${threads ? `<a id="nav-threads" href="#handlungsstraenge" title="Handlungsstränge">${wikiIcon('handlungsstraenge')}<span class="control-label">Handlungsstränge</span></a>` : ''}
+      <a id="nav-chronik" href="${graph ? '#zeitachse' : escape(articleUrl(fallback))}" title="Chronik">${wikiIcon('chronik')}<span class="control-label">Chronik</span></a>
     </nav>
   </header>
   <main>
     <section class="atlas" id="atlas" aria-label="Atlas" hidden>
       ${atlas?.map ?? ''}
       <aside class="register" id="atlas-register" aria-label="Atlasregister" hidden>
-        <div class="search"><input id="search" type="search" aria-label="Eintrag suchen" placeholder="Namen suchen …" autocomplete="off">
+        <div class="search"><input id="search" type="search" aria-label="Atlasregister durchsuchen" placeholder="Suchen …" autocomplete="off">
           <ul class="search-results" aria-label="Suchergebnisse" hidden>${register.map((article) =>
             '<li data-search="' + escape([article.title, ...(article.meta.aliase ?? [])].join(' ').toLocaleLowerCase('de')) + '">' +
             link(article, article.title, ' class="paper-link"') + '</li>').join('')}</ul>
@@ -433,15 +446,14 @@ function renderDocument({ atlas, sessions, register, pages, clientModel }, artic
       <nav class="contents" aria-label="Inhaltsverzeichnis">
         <h2 class="entry-details-title">Kapitel</h2>
         <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapter-list">Inhaltsverzeichnis ${wikiIcon('chevron-down')}</button>
-        <ol id="chapter-list">${contents}</ol>
+        <ol id="chapter-list">${graph ? '<li><a id="chapter-timeline" href="#zeitachse">Zeitachse</a></li>' : ''}${contents}</ol>
         <div class="chapter-map" hidden><a href="${escape(atlas?.levels[0].href ?? '#index.md')}">Im Atlas öffnen</a></div>
         ${sessionThreads}
-        ${threads ? '<div class="wiki-contents-link" id="chapter-threads" hidden><a class="paper-link" href="#handlungsstraenge">Session im Graphen</a></div>' : ''}
+        ${graph ? '<div class="wiki-contents-link" id="chapter-threads" hidden><a class="paper-link" href="#zeitachse">Session in der Zeitachse</a></div>' : ''}
         <a class="paper-link wiki-contents-link" href="${escape(articleUrl('index.md'))}">Wiki-Übersicht</a>
       </nav>
-      <div class="chapter"><div class="chapter-copy"></div></div>
+      <div class="chapter"><div class="chapter-copy">${graph}</div></div>
     </section>
-    ${threads}
     <div id="pages" hidden>${articlesHtml}</div>
   </main>
 </div>
@@ -453,18 +465,39 @@ function renderDocument({ atlas, sessions, register, pages, clientModel }, artic
 function renderPreview(articles, ids, links, helpers, suggestions = []) {
   const { articleUrl, isReferenceEntry, editorial = true, arcStages, sceneArcs, threadMoments, linkFragment } = helpers;
   const wikiRoot = fs.realpathSync(helpers.wikiRoot);
+  const preview = preparePreview(articles, ids, links, suggestions, isReferenceEntry, arcStages, sceneArcs, threadMoments);
+  const tracks = collectThreadTracks(threadMoments, ids);
+  const tones = new Map(tracks.map(({ id, tone }) => [id, tone]));
+  const articleDestinations = new Map();
+  const eventScenes = new Map();
+  for (const [file, moments] of threadMoments) {
+    for (const { article, scene, strands } of moments.flat()) {
+      for (const id of strands) articleDestinations.set(ids.get(id).file, '#zeitachse/quest/' + encodeURIComponent(id));
+      if (!article || !scene) continue;
+      if (!eventScenes.has(article.file)) eventScenes.set(article.file, new Set());
+      eventScenes.get(article.file).add(articleUrl(file) + '#' + encodeURIComponent(scene));
+    }
+  }
+  for (const [file, scenes] of eventScenes) {
+    if (scenes.size === 1) articleDestinations.set(file, scenes.values().next().value);
+  }
   const readingLink = ({ file, title }, label = title, attributes = '') =>
-    '<a href="' + escape(articleUrl(file)) + '"' + attributes + '>' + escape(label) + '</a>';
+    '<a href="' + escape(articleDestinations.get(file) ?? articleUrl(file)) +
+    '"' + attributes + '>' + escape(label) + '</a>';
   const link = (article, label, attributes = '') =>
     readingLink(article, label, attributes + wikiLinkAttributes(article.file));
-  const bodyHelpers = { ...helpers, link,
+  const arcLink = (arc) => link(arc, arc.title, tones.has(arc.id) ? ' data-thread-tone="' + tones.get(arc.id) + '"' : '');
+  const bodyHelpers = { ...helpers, arcLink,
     localImage: (file, destination) => wikiImage(wikiRoot, file, destination),
     sceneFragment: (file, destination) => articles.get(file)?.type === 'session' && linkFragment(destination),
   };
-  const preview = preparePreview(articles, ids, links, suggestions, isReferenceEntry, arcStages, sceneArcs, threadMoments);
-  const renderOptions = { articleUrl, editorial, bodyHelpers, link, readingLink };
+  const renderOptions = { articleUrl, editorial, bodyHelpers, link, readingLink, articleDestinations, arcLink };
   const pages = preview.pages.map((page) => renderArticle(page, renderOptions)).join('\n');
-  const threads = renderThreads(preview.sessions, threadMoments, ids, { articleUrl, escape });
+  const threads = renderThreads(preview.sessions, threadMoments, tracks, {
+    articleUrl, escape, renderLead: (article) => renderBody(article, bodyHelpers, 'summary'),
+    renderSceneTitle: (session, title) => inlineRenderer(session, bodyHelpers)(title, true),
+  });
+  preview.clientModel.articleDestinations = Object.fromEntries(articleDestinations);
   return renderDocument(preview, pages, threads, renderOptions);
 }
 

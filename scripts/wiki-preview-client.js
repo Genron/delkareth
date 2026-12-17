@@ -4,6 +4,8 @@
   const find = (selector) => app.querySelector(selector);
   const atlas = find('#atlas');
   const chapter = find('#chapter');
+  const timelineLink = find('#chapter-timeline');
+  const questFilters = [...app.querySelectorAll('[data-quest-filter]')];
   const register = find('#atlas-register');
   const registerButton = find('#toggle-register');
   const parked = find('#pages');
@@ -11,7 +13,6 @@
   const atlasLink = find('#nav-atlas');
   const chronicleLink = find('#nav-chronik');
   const threads = find('#threads');
-  const threadsLink = find('#nav-threads');
   const readingPositionKey = 'delkareth-reading-position';
   const atlasPositionKey = 'delkareth-atlas-position';
   let readingPosition;
@@ -315,7 +316,7 @@
       const encoded = encodeURIComponent(file);
       link.href = route
         ? model.atlasTargets[file] ?? '#atlas/' + model.levels[route.level].id + '/register/' + encoded
-        : '#' + encoded;
+        : Object.hasOwn(model.articleDestinations, file) ? model.articleDestinations[file] : '#' + encoded;
     }
   }
 
@@ -420,7 +421,7 @@
     if (threadsAction) {
       const session = tocLinks.find((item) => item.dataset.tocFile === file)?.dataset.session;
       threadsAction.hidden = !session;
-      if (session) threadsAction.querySelector('a').hash = 'handlungsstraenge/' + session;
+      if (session) threadsAction.querySelector('a').hash = 'zeitachse/' + session;
     }
     const place = model.chapterPlaces[file];
     const atlasAction = find('.chapter-map');
@@ -520,10 +521,10 @@
     const entries = [...threads.querySelectorAll('[data-search-names]')].map((link) => {
       const session = link.closest('[data-thread-session]');
       return {
-        href: link.getAttribute('href'),
-        label: link.textContent,
+        href: link.dataset.searchHref ?? link.getAttribute('href'),
+        label: link.dataset.searchLabel ?? link.textContent,
         excerpt: session ? 'Ereignis · Session ' + session.dataset.threadSession : 'Handlungsstrang',
-        names: compactText(link.dataset.searchNames).toLocaleLowerCase('de'),
+        names: compactText(link.dataset.searchNames + ' ' + link.textContent).toLocaleLowerCase('de'),
       };
     });
     return setupSearch(threadSearch,
@@ -612,10 +613,14 @@
 
   function render(event) {
     closePositionEditor();
-    const sceneOffset = location.hash.indexOf('#', 1);
-    const scene = sceneOffset < 0 ? '' : routeKeyFromHash(location.hash.slice(sceneOffset));
-    const routeHash = sceneOffset < 0 ? location.hash : location.hash.slice(0, sceneOffset);
-    let key = routeKeyFromHash(routeHash) || model.home;
+    const parseLocation = (hash) => {
+      const offset = hash.indexOf('#', 1);
+      return offset < 0 ? [routeKeyFromHash(hash), ''] :
+        [routeKeyFromHash(hash.slice(0, offset)), routeKeyFromHash(hash.slice(offset))];
+    };
+    const [route, fragment] = parseLocation(location.hash);
+    let key = route || (timelineLink && !atlasLink ? 'zeitachse' : model.home);
+    let scene = fragment;
     const rememberedKey = routeKeyFromHash(atlasPosition?.href);
     const reloadingAtlas = !event && key === rememberedKey &&
       performance.getEntriesByType?.('navigation')[0]?.type === 'reload';
@@ -633,24 +638,33 @@
     }
     activeRoute = atlasRoute(key);
     const isAtlas = Boolean(activeRoute);
-    const threadsRoute = threads && /^(?:handlungsstraenge|fadenansicht)(?:\/(\d+))?$/.exec(key);
-    if (threads) threads.hidden = threadSearch.hidden = !threadsRoute;
+    if (!isAtlas && !scene && Object.hasOwn(model.articleDestinations, key)) {
+      [key, scene] = parseLocation(model.articleDestinations[key]);
+    }
+    const timelineRoute = threads && /^(?:zeitachse|handlungsstraenge|fadenansicht)(?:\/(\d+)|\/quest\/([^/]+))?$/.exec(key);
+    if (threads) threads.hidden = threadSearch.hidden = !timelineRoute;
     atlas.hidden = find('.trail').hidden = !isAtlas;
-    chapter.hidden = chronicleSearch.hidden = isAtlas || Boolean(threadsRoute);
+    chapter.hidden = isAtlas;
+    chronicleSearch.hidden = isAtlas || Boolean(timelineRoute);
     resetChapterSearch();
     resetThreadSearch?.();
     select(atlasLink, isAtlas);
-    select(chronicleLink, !isAtlas && !threadsRoute);
-    select(threadsLink, Boolean(threadsRoute));
-    if (threadsRoute) {
+    select(chronicleLink, !isAtlas);
+    select(timelineLink, Boolean(timelineRoute));
+    if (timelineRoute) {
       pendingMapTransition = null;
       mapGestures.showSheet(null);
-      const session = threadsRoute[1] && find('#thread-session-' + threadsRoute[1]);
-      if (session) threadControls.showSession(threadsRoute[1]);
-      else threadControls.draw();
-      threads.scrollTop = 0;
-      (session || find('#threads-title'))?.focus({ preventScroll: true });
-      session?.scrollIntoView?.({ block: 'start' });
+      renderChapter('zeitachse');
+      readingPosition = 'zeitachse';
+      try { localStorage.setItem(readingPositionKey, readingPosition); } catch {}
+      chronicleLink.hash = readingPosition;
+      const session = timelineRoute[1] && find('#thread-session-' + timelineRoute[1]);
+      const questTarget = timelineRoute[2] ? threadControls.showQuest(timelineRoute[2], scene) : null;
+      if (!questTarget) threadControls.draw();
+      chapter.scrollTop = 0;
+      const target = questTarget || (session && !session.hidden ? session : null);
+      (target || find('#threads-title'))?.focus({ preventScroll: true });
+      target?.scrollIntoView?.({ block: 'start' });
       return;
     }
     const readingFile = pages.has(key) ? key : model.fallback;
@@ -658,8 +672,8 @@
       readingPosition = key;
       try { localStorage.setItem(readingPositionKey, key); } catch {}
     }
-    const resumeFile = pages.has(readingPosition) ? readingPosition : model.fallback;
-    chronicleLink.hash = encodeURIComponent(resumeFile);
+    chronicleLink.hash = pages.has(readingPosition) ? (model.articleDestinations[readingPosition] ?? '#' + encodeURIComponent(readingPosition)) :
+      timelineLink ? 'zeitachse' : encodeURIComponent(model.fallback);
     const transition = pendingMapTransition?.destination === location.hash ? pendingMapTransition : null;
     pendingMapTransition = null;
     const heading = isAtlas ? renderAtlas(activeRoute, position, transition) : renderChapter(readingFile);
@@ -677,10 +691,12 @@
       (sceneHeading || heading)?.focus({ preventScroll: true });
       if (!position && !transition && activeRoute?.file && !activeRoute.overview && !register.hidden) scrollToRegister();
     }
-    if (sceneHeading) sceneHeading.scrollIntoView?.({ block: 'start' });
+    const bookmark = scene && !isAtlas && !sceneHeading && [...(placedPage?.querySelectorAll('[data-bookmark]') ?? [])]
+      .find((element) => element.dataset.bookmark === scene);
+    (sceneHeading || bookmark)?.scrollIntoView?.({ block: 'start' });
   }
 
-  function drawThreadGraph(svg, sessions, tracks, from) {
+  function drawThreadGraph(svg, sessions, tracks) {
     const intervals = new Map(tracks.map((track) => [track.id, { ...track, start: Infinity, end: Infinity }]));
     const moments = sessions.flatMap(({ section, number, moments }) =>
       moments.map((moment) => ({ ...moment, section, number })));
@@ -703,7 +719,7 @@
       branch.previousEnd = occupiedUntil[branch.lane];
       occupiedUntil[branch.lane] = branch.end;
     }
-    svg.parentElement.style.setProperty('--thread-lanes', Math.max(1, occupiedUntil.length));
+    threads.style.setProperty('--thread-lanes', Math.max(1, occupiedUntil.length));
     const frame = svg.getBoundingClientRect();
     if (!frame.width || !frame.height) return;
     const axis = 9;
@@ -716,27 +732,28 @@
     const points = [];
     const endingsY = new Map();
     const headings = sessions.filter(({ section }) => !section.hidden).map(({ section }) => yOf(section.querySelector('h2')));
-    const firstMoment = moments.findIndex(({ number }) => number >= from);
     for (const [index, { section, events }] of moments.entries()) {
       if (section.hidden) continue;
       for (const { card, tracks: members, endings } of events) {
+        if (card.hidden) continue;
         const lanes = members.map((id) => intervals.get(id)).filter((track) => track && index <= track.end);
         if (!lanes.length) continue;
         const ending = lanes.find(({ id }) => endings.includes(id));
         const y = yOf(card);
         if (ending) endingsY.set(index, y);
-        points.push({ x: ending ? axis : laneX(Math.min(...lanes.map(({ lane }) => lane))), y, lanes, ending, endings });
+        points.push({ x: ending ? axis : laneX(Math.min(...lanes.map(({ lane }) => lane))), y, lanes, ending, endings, card });
       }
     }
 
     svg.replaceChildren();
     if (!headings.length) return;
     svg.setAttribute('viewBox', `0 0 ${frame.width} ${frame.height}`);
-    function shape(tag, classes, attributes) {
+    function shape(tag, classes, attributes, parent = svg) {
       const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
       node.setAttribute('class', classes);
       for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
-      svg.append(node);
+      parent.append(node);
+      return node;
     }
     const lastY = Math.max(headings.at(-1), points.at(-1)?.y ?? 0);
     const trunk = `M ${axis} ${headings[0]} V ${Math.min(frame.height, lastY + 22)}`;
@@ -749,7 +766,7 @@
       if (!first) continue;
       const lane = laneX(track.lane);
       const branchY = Math.max(headings[0], first.y - 32, endingsY.get(track.previousEnd) ?? 0);
-      const start = track.start < firstMoment ? { x: lane, y: 0 } : { x: axis, y: branchY };
+      const start = { x: axis, y: branchY };
       let previous = start;
       let d = `M ${start.x} ${start.y}`;
       function curve(x, y) {
@@ -768,68 +785,123 @@
       if (!last.endings.includes(track.id)) curve(lane, Math.min(frame.height, last.y + 24));
       shape('path', 'thread-branch', { d, 'data-thread-tone': track.tone, 'data-graph-branch': track.id, 'data-graph-lane': track.lane });
     }
-    for (const { x, y, lanes, ending } of points) {
+    for (const { x, y, lanes, ending, card } of points) {
       const attributes = { 'data-thread-tone': (ending ?? lanes[0]).tone, 'data-graph-node': ending ? 'end' : lanes.length > 1 ? 'shared' : 'event' };
-      if (ending) shape('rect', 'thread-graph-node', { ...attributes, x: x - 4.5, y: y - 4.5, width: 9, height: 9, rx: 1.5 });
-      else shape('circle', 'thread-graph-node', { ...attributes, cx: x, cy: y, r: lanes.length > 1 ? 5.5 : 4 });
+      const destination = card.querySelector('.thread-event-title');
+      const parent = destination ? shape('a', 'thread-node-link', {
+        href: destination.getAttribute('href'), 'aria-label': destination.textContent,
+      }) : svg;
+      if (destination) shape('circle', 'thread-node-target', { cx: x, cy: y, r: 15 }, parent);
+      if (ending) shape('rect', 'thread-graph-node', { ...attributes, x: x - 4.5, y: y - 4.5, width: 9, height: 9, rx: 1.5 }, parent);
+      else shape('circle', 'thread-graph-node', { ...attributes, cx: x, cy: y, r: lanes.length > 1 ? 5.5 : 4 }, parent);
     }
   }
 
   function setupThreadControls() {
-    const from = find('#thread-from');
-    const to = find('#thread-to');
     const sessions = [...threads.querySelectorAll('[data-thread-session]')].map((section) => ({
       section, number: Number(section.dataset.threadSession),
       moments: [...section.querySelectorAll('.thread-moment')].map((row) => ({
+        row,
         events: [...row.querySelectorAll('[data-thread-members]')].map((card) => ({
           card, tracks: card.dataset.threadMembers.split(' '), endings: card.dataset.threadEndings?.split(' ') ?? [],
+          tags: [...card.querySelectorAll('[data-thread-id]')],
         })),
       })),
     }));
     const tracks = [...new Map([...threads.querySelectorAll('[data-thread-id]')].map(({ dataset }) =>
       [dataset.threadId, { id: dataset.threadId, tone: dataset.threadTone }])).values()].sort((a, b) => a.tone - b.tone);
     const svg = threads.querySelector('.thread-graph');
+    const completedToggle = find('#thread-show-completed');
+    const questCount = find('#thread-quest-count');
+    const filterById = new Map(questFilters.map((input) => [input.dataset.questFilter, input]));
+    const filterKey = 'delkareth-timeline-quest-filters';
+    let visibleTracks = tracks;
+    if (completedToggle) {
+      let saved;
+      try { saved = JSON.parse(localStorage.getItem(filterKey)); } catch {}
+      if (typeof saved?.showCompleted === 'boolean') completedToggle.checked = saved.showCompleted;
+      for (const input of questFilters) {
+        const choice = saved?.quests?.[input.dataset.questFilter];
+        if (typeof choice === 'boolean') input.checked = choice;
+        input.addEventListener('change', saveFilters);
+      }
+      completedToggle.addEventListener('change', saveFilters);
+    }
+
+    function saveFilters() {
+      const quests = Object.fromEntries(questFilters.map((input) => [input.dataset.questFilter, input.checked]));
+      try { localStorage.setItem(filterKey, JSON.stringify({ showCompleted: completedToggle.checked, quests })); } catch {}
+      refresh();
+    }
 
     function draw() {
-      if (!threads.hidden) drawThreadGraph(svg, sessions, tracks, Number(from.value));
+      if (!threads.hidden) drawThreadGraph(svg, sessions, visibleTracks);
     }
     if (typeof ResizeObserver === 'function') {
       const observer = new ResizeObserver(draw);
       observer.observe(threads.querySelector('.thread-timeline'));
+      observer.observe(svg);
     }
 
     function refresh() {
+      if (completedToggle) {
+        for (const input of questFilters) {
+          const item = input.closest('li');
+          item.hidden = !completedToggle.checked && item.hasAttribute('data-quest-completed');
+        }
+        visibleTracks = tracks.filter(({ id }) => {
+          const input = filterById.get(id);
+          return input?.checked && !input.closest('li').hidden;
+        });
+        const count = questFilters.filter((input) => input.checked && !input.closest('li').hidden).length;
+        questCount.textContent = count + ' von ' + questFilters.length + ' sichtbar';
+      }
+      const visibleIds = new Set(visibleTracks.map(({ id }) => id));
       const activeTracks = new Set();
       let sessionCount = 0;
       let eventCount = 0;
-      for (const { section, number, moments } of sessions) {
-        section.hidden = number < Number(from.value) || number > Number(to.value);
-        if (section.hidden) continue;
-        sessionCount++;
-        for (const { events } of moments) {
-          eventCount += events.length;
-          for (const event of events) {
-            for (const track of event.tracks) activeTracks.add(track);
+      for (const { section, moments } of sessions) {
+        let hasEvents = false;
+        for (const { row, events } of moments) {
+          for (const { card, tracks: members, tags } of events) {
+            const visibleMembers = members.filter((id) => visibleIds.has(id));
+            if (completedToggle) {
+              card.hidden = !visibleMembers.length;
+              for (const tag of tags) tag.hidden = !visibleIds.has(tag.dataset.threadId);
+            }
+            if (card.hidden) continue;
+            hasEvents = true;
+            eventCount++;
+            for (const id of visibleMembers) activeTracks.add(id);
           }
+          if (completedToggle) row.hidden = events.every(({ card }) => card.hidden);
         }
+        section.hidden = !hasEvents;
+        if (!section.hidden) sessionCount++;
       }
       const summary = [sessionCount + (sessionCount === 1 ? ' Session' : ' Sessions'),
-        activeTracks.size + (activeTracks.size === 1 ? ' Handlungsstrang' : ' Handlungsstränge') + ' im Zeitraum',
+        activeTracks.size + (activeTracks.size === 1 ? ' Handlungsstrang' : ' Handlungsstränge'),
         eventCount + (eventCount === 1 ? ' sichtbares Ereignis' : ' sichtbare Ereignisse')];
       find('#thread-summary').textContent = summary.join(' · ');
       draw();
     }
 
-    from.addEventListener('change', () => {
-      if (Number(from.value) > Number(to.value)) to.value = from.value;
-      refresh();
-    });
-    to.addEventListener('change', () => {
-      if (Number(to.value) < Number(from.value)) from.value = to.value;
-      refresh();
-    });
     refresh();
-    return { draw, showSession(number) { from.value = to.value = number; refresh(); } };
+    return {
+      draw,
+      showQuest(id, scene) {
+        const input = filterById.get(id);
+        if (!input) return null;
+        if (input.closest('li').hasAttribute('data-quest-completed')) completedToggle.checked = true;
+        input.checked = true;
+        refresh();
+        const links = sessions.flatMap(({ moments }) => moments.flatMap(({ events }) =>
+          events.filter(({ tracks, card }) => tracks.includes(id) && !card.hidden)
+            .map(({ card }) => card.querySelector('.thread-event-title'))));
+        if (!links.length) input.closest('details').open = true;
+        return links.find((link) => link.getAttribute('href') === scene) ?? links[0] ?? input;
+      },
+    };
   }
 
   const threadControls = threads && setupThreadControls();
