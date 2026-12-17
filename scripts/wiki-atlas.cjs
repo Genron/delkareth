@@ -108,8 +108,11 @@ function createAtlas(ids, relations, escape) {
         areas.push('<div class="map-area forest-area" data-map-layer="' + layer +
           '" style="left:' + x + '%;top:' + y + '%;width:' + breite + '%;height:' + hoehe + '%" aria-hidden="true"></div>');
       }
-      if (drill >= 0) drillTargets[id] = levelHref(drill);
       const href = entryHref(id);
+      if (drill >= 0) {
+        drillTargets[id] = levelHref(drill);
+        levels[drill].parentHref = href;
+      }
       entryTargets.set(file, href);
       routes[href.slice(7)] = { level: index, file, selected: id };
       return '<a class="pin" data-place="' + id + '" data-map-layer="' + layer + '" href="' + href + '"' +
@@ -130,7 +133,11 @@ function createAtlas(ids, relations, escape) {
 
   return {
     entryTargets, routes, drillTargets,
-    levels: levels.map((level, index) => ({ ...level, href: levelHref(index) })),
+    levels: levels.map((level, index) => ({
+      ...level,
+      href: levelHref(index),
+      parentHref: level.parentHref ?? (level.parent === undefined ? undefined : levelHref(level.parent)),
+    })),
     initialHref,
     map: `<div class="map" id="atlas-map" role="group" aria-label="Karte von Delkareth">
       <svg class="map-definitions" width="0" height="0" aria-hidden="true"><defs>

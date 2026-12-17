@@ -813,6 +813,10 @@ test('Der Atlas startet mit dem am besten verknüpften Weltkartenmarker und wäh
   assert.equal(selected(), undefined);
   assert.equal(toggle.getAttribute('aria-expanded'), 'false');
   assert.equal(register.hidden, true);
+  await navigate(() => document.getElementById('zoom-out').click());
+  assert.equal(window.location.hash, '#atlas/valryndor');
+  assert.equal(selected(), undefined);
+  assert.equal(registerHeading(), 'Valryndor');
 });
 
 test('Wiki-Koordinaten bestimmen Marker und typisierte Verbindungen auf demselben Kartenblatt', (t) => {
@@ -986,9 +990,23 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
   assert.equal(find('.pin[aria-current]'), null);
 
   await navigate(() => find('#zoom-out').click());
+  assert.equal(find('.pin[aria-current]').dataset.place, 'tannwacht');
+  assert.equal(registerHeading(), 'Tannwacht');
   assert.equal(filter('verbindung').disabled, false);
   assert.equal(filter('verbindung').checked, false);
   assert.equal(hidden('.route'), true);
+
+  await navigate(() => find('.pin[data-place="fichtenwall"]').click());
+  await navigate(() => find('#zoom-in').click());
+  await navigate(() => find('.pin[data-place="steintor"]').click());
+  assert.equal(registerHeading(), 'Steintor im Fichtenwall');
+  await navigate(() => find('#zoom-out').click());
+  assert.equal(find('.pin[aria-current]').dataset.place, 'fichtenwall');
+  assert.equal(registerHeading(), 'Fichtenwall');
+  await navigate(() => find('#zoom-out').click());
+  assert.equal(find('.pin[aria-current]').dataset.place, 'valryndor');
+  assert.equal(registerHeading(), 'Valryndor');
+  assert.equal(find('#zoom-out').disabled, true);
 });
 
 test('Freier Zoom wechselt auf allen Karten nur zum Marker in der Kartenmitte', async (t) => {
@@ -1070,13 +1088,15 @@ test('Freier Zoom wechselt auf allen Karten nur zum Marker in der Kartenmitte', 
     }
     marker.getBoundingClientRect = () => rect(410, 270, 80, 40);
     await wheelAt(420, 650);
-    assert.equal(window.location.hash, parent, 'Weiteres Herauszoomen führt zurück');
+    assert.equal(window.location.hash, marker.hash, 'Weiteres Herauszoomen wählt den verlassenen Ort');
+    assert.equal(marker.getAttribute('aria-current'), 'location');
+    assert.equal(register.querySelector('h1').textContent, headings.get(target));
     const transform = marker.closest('.sheet').style.transform;
     const [, x, y, scale] = /translate\(([-\d.]+)px, ([-\d.]+)px\) scale\(([-\d.]+)\)/.exec(transform).map(Number);
     assert.ok(scale > 1 && scale < 2.5, 'Die Elternkarte bleibt leicht vergrössert');
     assert.ok(Math.abs(x + 30 * scale) < 0.01 && Math.abs(y - 20 * scale) < 0.01, 'Der Rücksprung zentriert den Marker');
     await wheelAt(420, 120);
-    assert.equal(window.location.hash, parent, 'Der nächste Zoomschritt verkleinert zuerst den Ausschnitt');
+    assert.equal(window.location.hash, marker.hash, 'Der nächste Zoomschritt verkleinert zuerst den Ausschnitt');
     delete marker.getBoundingClientRect;
   }
 
