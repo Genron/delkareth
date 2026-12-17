@@ -5,7 +5,6 @@ const shapes = {
   register: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>',
   'chevron-down': '<path d="m6 9 6 6 6-6"/>',
   ort: '<path d="M19 10c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.5"/>',
-  'zoom-in': '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5M10.5 7.5v6m-3-3h6"/>',
   person: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2z"/>',
   ereignis: '<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>',
   verbindung: '<circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M8 18c7 0 1-12 8-12" stroke-dasharray="2 3"/>',
