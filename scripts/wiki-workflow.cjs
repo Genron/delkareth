@@ -321,12 +321,13 @@ function compileThreadMoments(articles, ids, arcStages, sceneArcs, sessionAnchor
       const events = moment.ereignisse.map((entry, eventIndex) => {
         const item = field + '.ereignisse[' + (eventIndex + 1) + ']';
         if (!plainObject(entry)) error(item + ' braucht ein Mapping.');
-        const { artikel, titel, szene, straenge = [], abschluesse = [] } = entry;
+        const { artikel, titel, szene, zusammenfassung, straenge = [], abschluesse = [] } = entry;
         const article = ids.get(artikel);
-        const sceneTitle = sessionAnchors.get(file).get(szene);
+        const sceneTitle = sessionAnchors.get(file).scenes.get(szene);
         if (artikel !== undefined && article?.type !== 'ereignis') error(item + '.artikel muss auf ein Ereignis verweisen.');
         if (szene !== undefined && !sceneTitle) error(item + '.szene verweist auf eine unbekannte Kapitelüberschrift.');
         if (titel !== undefined && !text(titel)) error(item + '.titel braucht einen nicht leeren Text.');
+        if (zusammenfassung !== undefined && !text(zusammenfassung)) error(item + '.zusammenfassung braucht einen nicht leeren Text.');
         const title = titel ?? article?.title ?? sceneTitle;
         if (!title) error(item + ' braucht artikel, szene oder titel.');
         for (const [name, values] of [['straenge', straenge], ['abschluesse', abschluesse]]) {
@@ -345,7 +346,7 @@ function compileThreadMoments(articles, ids, arcStages, sceneArcs, sessionAnchor
           if (endings.has(id)) error(field + ' schliesst «' + id + '» mehrfach ab.');
           endings.add(id);
         }
-        return { title, article, scene: szene, sceneTitle, strands, endings: abschluesse };
+        return { title, article, scene: szene, sceneTitle, summary: zusammenfassung, strands, endings: abschluesse };
       });
       for (const id of endings) closed.add(id);
       return events;
@@ -361,8 +362,13 @@ function validate(articles, ids) {
   const arcStages = new Map();
   const sceneArcs = new Map();
   const sessionAnchors = new Map([...articles.values()].filter(({ type }) => type === 'session')
-    .map(({ file, body }) => [file, new Map([...articleBlocks(body)].filter(({ anchor }) => anchor)
-      .map(({ anchor, title }) => [anchor, title]))]));
+    .map(({ file, body }) => {
+      const blocks = [...articleBlocks(body)];
+      return [file, {
+        scenes: new Map(blocks.filter(({ type }) => type === 'heading').map(({ anchor, title }) => [anchor, title])),
+        bookmarks: new Set(blocks.filter(({ type }) => type === 'bookmark').map(({ anchor }) => anchor)),
+      }];
+    }));
   const sessions = new Set();
   for (const article of articles.values()) {
     const { file, meta, type, session } = article;
@@ -443,17 +449,19 @@ function validate(articles, ids) {
           }
           if (!articles.has(target)) error('Zeile ' + lineNumber + ' · fehlendes Linkziel ' + target);
           else outgoing.push(target);
-          const anchor = sessionAnchors.has(target) && linkFragment(destination);
-          if (anchor && !sessionAnchors.get(target).has(anchor)) {
+          const targets = sessionAnchors.get(target);
+          const anchor = targets && linkFragment(destination);
+          const isScene = anchor && targets.scenes.has(anchor);
+          if (anchor && !isScene && !targets.bookmarks.has(anchor)) {
             error('Zeile ' + lineNumber + ' · fehlende Kapitelüberschrift ' + target + '#' + anchor);
-          } else if (anchor && type === 'handlungsstrang') {
+          } else if (isScene && type === 'handlungsstrang') {
             if (!sceneArcs.has(target)) sceneArcs.set(target, new Map());
             const scenes = sceneArcs.get(target);
             if (!scenes.has(anchor)) scenes.set(anchor, new Set());
             scenes.get(anchor).add(article);
           }
           if (stage && token === tokens[0] && articles.has(target)) {
-            if (anchor) hasStageScene = true;
+            if (isScene) hasStageScene = true;
             else if (articles.get(target).type !== 'ereignis') error('Zeile ' + lineNumber + ' · Eine Etappe muss auf ein Ereignis oder eine Szene verweisen.');
             else if (stages.has(target)) error('Zeile ' + lineNumber + ' · Doppelte Etappe (' + target + ').');
             else stages.add(target);
@@ -490,7 +498,18 @@ function validate(articles, ids) {
     links.set(file, outgoing);
   }
   if (errors.length) throw new Error(errors.join('\n'));
-  return { links, arcStages, sceneArcs, threadMoments: compileThreadMoments(articles, ids, arcStages, sceneArcs, sessionAnchors) };
+  const threadMoments = compileThreadMoments(articles, ids, arcStages, sceneArcs, sessionAnchors);
+  for (const [file, moments] of threadMoments) {
+    for (const { scene, strands } of moments.flat()) {
+      if (!scene) continue;
+      if (!sceneArcs.has(file)) sceneArcs.set(file, new Map());
+      const scenes = sceneArcs.get(file);
+      if (!scenes.has(scene)) scenes.set(scene, new Set());
+      const arcs = scenes.get(scene);
+      for (const id of strands) arcs.add(ids.get(id));
+    }
+  }
+  return { links, arcStages, sceneArcs, threadMoments };
 }
 
 function prepare(before, draftPaths) {
@@ -694,7 +713,8 @@ function reviewDrafts(before, directories, { draft, link }) {
 }
 
 function writePreview(root, { articles, ids, links, arcStages, sceneArcs, threadMoments, candidates }, outputPath, editorial) {
-  const output = path.resolve(outputPath ?? (editorial ? '.delkareth/preview.html' : '.delkareth/pages/index.html'));
+  const defaultOutput = editorial ? '.delkareth/preview.html' : '.delkareth/pages/index.html';
+  const output = path.resolve(outputPath ?? defaultOutput);
   const relativeOutput = path.relative(root, output);
   const outsideWiki = path.isAbsolute(relativeOutput) || relativeOutput.startsWith('..' + path.sep);
   if (path.extname(output) !== '.html' || !outsideWiki) {
@@ -702,7 +722,8 @@ function writePreview(root, { articles, ids, links, arcStages, sceneArcs, thread
   }
   const { renderPreview } = require('./wiki-preview.cjs');
   atomicWrite(output, renderPreview(articles, ids, links,
-    { inlineToken, localTarget, linkFragment, articleUrl, isReferenceEntry, wikiRoot: root, editorial, arcStages, sceneArcs, threadMoments }, candidates));
+    { inlineToken, localTarget, linkFragment, articleUrl, isReferenceEntry, wikiRoot: root, editorial,
+      arcStages, sceneArcs, threadMoments }, candidates));
   return output;
 }
 

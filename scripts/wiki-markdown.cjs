@@ -1,6 +1,7 @@
 const lineEnding = /\r?\n/;
 const fence = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 const heading = /^ {0,3}(#{1,6})[ \t]+(.+?)\s*$/;
+const bookmark = /^ {0,3}<!-- anker: ([\p{L}\p{M}\p{N}_-]+) -->\s*$/u;
 const divider = /^ {0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/;
 const quote = /^ {0,3}>[ \t]?/;
 const listItem = /^([ \t]*)([-+*]|\d{1,9}[.)])[ \t]+(.*)$/;
@@ -60,6 +61,14 @@ function* markdownBlocks(body) {
       if (type === 'code' || lines.length) yield { lines, type };
       lines = [];
       type = kind === 'code-start' ? 'code' : 'text';
+      continue;
+    }
+    const anchor = kind === 'comment' && bookmark.exec(line)?.[1];
+    if (anchor) {
+      if (lines.length) yield { lines, type };
+      yield { type: 'bookmark', anchor };
+      lines = [];
+      type = 'text';
       continue;
     }
     const next = source[index + 1];

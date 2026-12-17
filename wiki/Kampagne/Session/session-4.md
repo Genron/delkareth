@@ -23,7 +23,7 @@ Durch das [Prisma](../../Gegenst%C3%A4nde/unheiliges-schwarzes-prisma.md) sah [S
 
 Saint schlich hinter dem Wesen vorbei und erreichte den Baum. Ohne das Prisma konnte er das pulsierende Herz am Stamm nicht mehr sehen. Witt holte das Prisma bei Aurin und warf es Saint zu, doch es fiel auf halbem Weg zu Boden. Saint schnellte vor, griff es im Sprung und kletterte den Stamm hinauf.
 
-### Die Befreiung der Ältesten
+## Die Befreiung der Ältesten
 
 Zogthar hörte den Namen „[Elowyn](../../Charaktere/NPCs/elowyn.md)?“ und sprach ihn laut aus. Mitten im Stamm tat sich eine Öffnung auf. Saint kletterte hinein und entdeckte einen [schwarzen Kristall](../../Gegenst%C3%A4nde/baumkristall.md), der [dem vom Ritual](../../Gegenst%C3%A4nde/portalkristall.md) in [Tannwacht](../../Geographie/St%C3%A4dte%20%26%20D%C3%B6rfer/tannwacht.md) glich. Er riss ihn mit einem Ruck heraus. Der Rückstoss schleuderte ihn aus dem Baum zu Boden.
 
@@ -31,7 +31,9 @@ Das grosse Wesen hielt sofort inne. Es richtete sich auf, ging langsam zum Baum,
 
 [Brannocs](../../Charaktere/NPCs/brannoc.md) Erinnerungen kehrten zurück. Er hatte [Vael Edrik](../../Bestiary/vael-edrik.md) selbst eingelassen, als der Druide zu ihnen kam und Teil ihrer Gemeinschaft werden wollte. Der Kristall hatte [Verderbnis](../Ereignisse/verderbnis-fichtenwall.md) gebracht. Nun war auch klar, wen Brannoc mit „Rettet *sie*!“ gemeint hatte. Die Gefährten hatten die Älteste befreit, die er seit jeher beschützt hatte. Sie war vermutlich der Geist des Waldes. Was sie genau war, blieb offen.
 
-### Die Gaben des Waldes
+<!-- anker: die-gaben-des-waldes -->
+
+Die Gefährten erhielten Gaben des Waldes.
 
 - **Vyranrakis Aurin** erhielt einen *[Cloak of Protection](../../Gegenst%C3%A4nde/cloak-of-protection.md)* und [grüngelbliches Harz](../../Gegenst%C3%A4nde/gruen-gelbliches-harz.md).
 - **Saint** erhielt einen *[Cloak of Elvenkind](../../Gegenst%C3%A4nde/cloak-of-elvenkind.md)* und eine [Bernsteinkugel](../../Gegenst%C3%A4nde/bernsteinkugel.md). Die Kugel war eine Kapsel, die beim Zerbrechen den Zustand *Poisoned* auslöste.
@@ -40,7 +42,7 @@ Das grosse Wesen hielt sofort inne. Es richtete sich auf, ging langsam zum Baum,
 - **Atreya** erhielt den *[Bogen der Ältesten](../../Gegenst%C3%A4nde/bogen-der-aeltesten.md)* und [fünf Pfeile aus dem Kernholz des Baumes](../../Gegenst%C3%A4nde/kernholzpfeile.md) (2d4 + 2).
 - **Alle** erhielten [Wasser](../../Gegenst%C3%A4nde/quellwasser-fichtenwall.md) aus der [Quelle](../../Geographie/Schaupl%C3%A4tze/quelle-fichtenwall.md), das wie ein *[Potion of Healing](../../Gegenst%C3%A4nde/potion-of-healing.md)* wirkte.
 
-### Zurück nach Tannwacht
+<!-- anker: zurück-nach-tannwacht -->
 
 Saint verstaute den schwarzen Kristall in seinem Rucksack. Als Zogthar versuchte, mit ihm Kontakt aufzunehmen, geriet sein Geist in Gefangenschaft. Eine unbekannte Stimme sagte „Du hast hier nichts verloren.“ Dann hörte er ein Lachen. Erst ein erfolgreicher Rettungswurf befreite ihn.
 
@@ -48,7 +50,7 @@ Auf dem Rückweg erklang eine Panflöte. Witt stimmte mit ein und entdeckte eine
 
 [Maerun](../../Charaktere/NPCs/maerun-moosbart.md) sprach Aurin auf das grüngelbliche Harz an. Im Dorf, sagte er, könne er daraus eine [Salbe](../../Gegenst%C3%A4nde/custom-restorative-ointment.md) herstellen. Aurin erhielt dort eine *Custom Restorative Ointment* (1d8 + 2).
 
-#### Die angekündigte Bürgermeisterwahl
+## Die angekündigte Bürgermeisterwahl
 
 Zurück in Tannwacht erfuhren die Gefährten von [Torven Eichner](../../Charaktere/NPCs/torven-eichner.md), dass [Tobias Rell](../../Charaktere/NPCs/tobias-rell.md) und [Jasper](../../Charaktere/NPCs/jasper.md) beide für das Bürgermeisteramt kandidierten. Die [Wahl](../Ereignisse/buergermeisterwahl-tannwacht.md) sollte am nächsten Tag stattfinden.
 

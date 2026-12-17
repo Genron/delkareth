@@ -41,7 +41,7 @@ Später traf Vyranrakis auf [Tobias Rell](../../Charaktere/NPCs/tobias-rell.md),
 
 Am Ende des Tages ging die Gruppe schlafen.
 
-### Die [Grenze](../../Geographie/Schaupl%C3%A4tze/steintor.md)
+<!-- anker: die-grenzegeographieschauplc3a4tzesteintormd -->
 
 Am nächsten Morgen machten sich die sechs gemeinsam auf den Weg zu Maeruns Hütte. Unterwegs trafen sie erneut auf Elia, von der Atreya zehn [Goodberries](../../Gegenst%C3%A4nde/goodberries.md) erhielt.
 
@@ -55,7 +55,7 @@ Nach mehreren Stunden blieb Maerun plötzlich stehen.
 
 Vor ihnen standen zwei gewaltige Steine, die links und rechts des Pfades wie ein Tor wirkten.
 
-Maerun erklärte, dass dies die Grenze sei. Weiter sei er selbst noch nie gegangen.
+Maerun erklärte, dass dies die [Grenze](../../Geographie/Schaupl%C3%A4tze/steintor.md) sei. Weiter sei er selbst noch nie gegangen.
 
 Als er den nächsten Schritt machen wollte, hielt Atreya ihn zurück und ging stattdessen voraus.
 
@@ -65,7 +65,7 @@ Die Gruppe setzte ihren Weg fort.
 
 Nach einiger Zeit entdeckte Atreya zwischen den Bäumen den Umriss einer riesigen Gestalt. Sie wollte die anderen darauf aufmerksam machen, doch als sie sich umdrehte und wieder zurückblickte, war nichts mehr zu sehen.
 
-### Die schwarzen Fäden
+<!-- anker: die-schwarzen-fäden -->
 
 Während die Gruppe weiter in den Wald vordrang, bemerkte Vyranrakis, dass das [schwarze Prisma](../../Gegenst%C3%A4nde/unheiliges-schwarzes-prisma.md) von Vael Edrik plötzlich eiskalt geworden war. Er gab es an Zogthar weiter.
 
@@ -79,7 +79,7 @@ Sie versicherte der Gruppe, dass alles in Ordnung sei, wollte jedoch nicht erkl�
 
 Vyranrakis übernahm daraufhin die Führung und orientierte sich mit Hilfe des Prismas an dem geheimnisvollen Netz.
 
-### Der [Hirsch](../../Charaktere/NPCs/brannoc.md)
+<!-- anker: der-hirschcharakterenpcsbrannocmd -->
 
 Als es Abend wurde, entdeckte Witt einen [Fluss](../../Geographie/Schaupl%C3%A4tze/flusslager.md), an dessen Ufer die Gruppe ihr Lager aufschlug. Während sie das Lagerfeuer vorbereiteten, entstand erneut ein kleiner Wettbewerb darum, wer das beste Feuer zustande brachte. Zogthar setzte auf seine Zauber, Vyranrakis auf seinen Feueratem und Witt auf seine eigenen Methoden.
 
@@ -89,7 +89,7 @@ Atreya übernahm die erste Wache.
 
 Nach einiger Zeit bemerkte sie am gegenüberliegenden Flussufer die riesige Gestalt, die sie bereits zuvor gesehen hatte.
 
-Es war ein gewaltiger Hirsch, beinahe vier Meter hoch.
+Es war ein gewaltiger [Hirsch](../../Charaktere/NPCs/brannoc.md), beinahe vier Meter hoch.
 
 Das Tier stand reglos am anderen Ufer und blickte Atreya an. Es wirkte nicht aggressiv. Für eine Weile beobachteten sich beide gegenseitig, bis Atreya kurz den Blick abwandte.
 
@@ -113,7 +113,7 @@ Sofort schossen Dornen aus der Dunkelheit.
 
 Dem ersten Angriff konnte Saint noch ausweichen, doch der zweite traf ihn und durchbohrte seinen Körper. Gleichzeitig erschienen weitere Holzwesen und umzingelten die Gruppe.
 
-### Der Wald schlägt zurück
+## Der Wald schlägt zurück
 
 Es entbrannte ein erbitterter Kampf.
 
