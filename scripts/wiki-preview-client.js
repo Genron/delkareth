@@ -635,7 +635,7 @@
     const isAtlas = Boolean(activeRoute);
     const threadsRoute = threads && /^(?:handlungsstraenge|fadenansicht)(?:\/(\d+))?$/.exec(key);
     if (threads) threads.hidden = threadSearch.hidden = !threadsRoute;
-    atlas.hidden = find('.trail').hidden = registerButton.hidden = !isAtlas;
+    atlas.hidden = find('.trail').hidden = !isAtlas;
     chapter.hidden = chronicleSearch.hidden = isAtlas || Boolean(threadsRoute);
     resetChapterSearch();
     resetThreadSearch?.();
@@ -834,7 +834,7 @@
 
   const threadControls = threads && setupThreadControls();
 
-  registerButton.addEventListener('click', () => {
+  registerButton?.addEventListener('click', () => {
     const open = register.hidden;
     showRegister(activeRoute, open);
     rememberAtlas();

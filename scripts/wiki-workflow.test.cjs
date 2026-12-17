@@ -758,6 +758,8 @@ test('Der Atlas startet mit dem am besten verknüpften Weltkartenmarker und wäh
   const { document } = window;
   const register = document.getElementById('atlas-register');
   const toggle = document.getElementById('toggle-register');
+  assert.equal(toggle.parentElement, document.getElementById('atlas-map'));
+  assert.equal(toggle.getAttribute('aria-controls'), register.id);
   const selected = () => document.querySelector('.pin[aria-current]')?.dataset.place;
   const registerHeading = () => register.querySelector('h1')?.textContent;
   async function navigate(action) {

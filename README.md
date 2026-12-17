@@ -18,6 +18,8 @@ node scripts/wiki-workflow.cjs preview
 
 `check` prüft unter anderem YAML-Pflichtfelder, IDs, Sessionnummern, Kartenmetadaten und interne Markdown-Links. `preview` erzeugt `.delkareth/preview.html` aus dem Wiki und den Karten unter `scripts/assets/chronikband/`. Mit `--draft DATEI` lassen sich lokale Entwürfe in die Vorschau aufnehmen. Die HTML-Datei direkt im Browser öffnen. Bei verfügbarer Verbindung lädt der Browser die Schriften über Google Fonts. Offline verwendet er Ersatzschriften.
 
+Im Atlas öffnet und schliesst «Register» oben rechts auf der Karte das Atlasregister. Auf schmalen Fenstern steht dort das Registersymbol. Der Kompass steht oben links.
+
 ## Öffentliche Lesefassung lokal prüfen
 
 ```powershell
