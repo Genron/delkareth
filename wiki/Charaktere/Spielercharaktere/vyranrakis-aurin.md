@@ -15,7 +15,9 @@ aliase:
 Aurin war 210 cm gross, hatte goldene Schuppen und einen roten Bauch.  
 Durch seine Grösse hatte er eine enorme Präsenz.  
 Er war von seinem Naturell her eher ruhig und liess lieber Taten, statt Worte sprechen.  
-Man sah ihn nie ohne seinen Zweihänder.  
+Man sah ihn nie ohne seinen Zweihänder.
+
+## [Schatten der Vergangenheit](../../Kampagne/Session/session-1.md)
 
 Er geriet schnell mit [Saint](saint.md) aneinander, da dieser den gegnerischen [Druiden](../../Bestiary/vael-edrik.md) nicht tötete, sondern bewusstlos schlug.  
 Ausserdem umgab Saint eine dunkle Aura.  

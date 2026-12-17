@@ -13,7 +13,7 @@ aliase:
 
 Maerun Moosbart übernahm nach dem Tod von [Hesta Rell](hesta-rell.md) das Amt des Bürgermeisters von [Tannwacht](../../Geographie/St%C3%A4dte%20%26%20D%C3%B6rfer/tannwacht.md)
 
-##### [Schatten der Vergangenheit](../../Kampagne/Session/session-1.md)
+## [Schatten der Vergangenheit](../../Kampagne/Session/session-1.md)
 
 Während dem [Portalzwischenfall](../../Kampagne/Ereignisse/blutritual-tannwacht.md) wurde er von einem der [Schatten](../../Bestiary/shadow.md) bedroht, jedoch von [Saint](../Spielercharaktere/saint.md) gerettet.
 

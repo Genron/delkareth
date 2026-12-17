@@ -10,7 +10,9 @@ tags:
 # Saint
 
 Er hatte sehr helle Haut, fast weiss.  
-Ihn umgab eine Aura, als wäre er von Schatten umgeben.  
+Ihn umgab eine Aura, als wäre er von Schatten umgeben.
+
+## [Schatten der Vergangenheit](../../Kampagne/Session/session-1.md)
 
 Es schien, als hätte er eine Verbindung zu den Schatten und dem [Druiden des Kults](../../Bestiary/vael-edrik.md),  
 denn statt ihn zu töten, schlug er ihn nur bewusstlos.  

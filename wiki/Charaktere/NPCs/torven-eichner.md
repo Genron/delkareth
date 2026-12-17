@@ -11,4 +11,12 @@ quellen:
 ---
 # Torven Eichner
 
-Torven war Holzfäller in [Tannwacht](../../Geographie/St%C3%A4dte%20%26%20D%C3%B6rfer/tannwacht.md). In der Taverne [Zur harzigen Kiefer](../../Geographie/Schaupl%C3%A4tze/zur-harzigen-kiefer.md) zeigte er der Gruppe Holz, das von innen verfault war. Später erzählte er von der bevorstehenden [Bürgermeisterwahl](../../Kampagne/Ereignisse/buergermeisterwahl-tannwacht.md).
+Torven war Holzfäller in [Tannwacht](../../Geographie/St%C3%A4dte%20%26%20D%C3%B6rfer/tannwacht.md).
+
+## [Schwarze Fäden](../../Kampagne/Session/session-2.md)
+
+In der Taverne [Zur harzigen Kiefer](../../Geographie/Schaupl%C3%A4tze/zur-harzigen-kiefer.md) zeigte er der Gruppe Holz, das von innen verfault war.
+
+## [Die Narbe der Ältesten](../../Kampagne/Session/session-4.md)
+
+Torven erzählte von der bevorstehenden [Bürgermeisterwahl](../../Kampagne/Ereignisse/buergermeisterwahl-tannwacht.md).

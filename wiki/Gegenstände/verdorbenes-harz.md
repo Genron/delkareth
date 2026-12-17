@@ -9,4 +9,6 @@ quellen:
 ---
 # Verdorbenes Harz
 
+## [Schwarze Fäden](../Kampagne/Session/session-2.md)
+
 Nach dem [Kampf am Flusslager](../Kampagne/Ereignisse/kampf-am-flusslager.md) fanden [Witt Banter](../Charaktere/Spielercharaktere/witt-banter.md) und [Zogthar Glimmerquark](../Charaktere/Spielercharaktere/zogthar-glimmerquark.md) eine schwarze, klebrige Substanz in den [Holzwesen](../Bestiary/holzwesen.md) und füllten eine Probe davon ab. Sie hielten die Substanz für verdorbenes Harz.

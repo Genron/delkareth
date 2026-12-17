@@ -109,7 +109,7 @@ test('Hauptartikel und Quellen im YAML erzeugen Links und Rückverweise', (t) =>
   write('haupt.md', '---\nid: haupt\ntyp: artikel\n---\n# Ausführlicher Bericht\n');
   write('eintrag.md', '---\nid: eintrag\ntyp: ort\nquellen:\n' +
     '  - { ziel: session-1, text: Fundstelle am Abend }\n' +
-    '  - { text: Überlieferung ohne Artikel }\n---\n# Am Fluss\n\n[Der Abend](kapitel.md)\n');
+    '  - { text: Überlieferung ohne Artikel }\n---\n# Am Fluss\n\n## [Der Abend](kapitel.md)\n\nDie Gruppe schlug ein Lager auf.\n');
 
   const output = path.join(fixture.directory, 'preview.html');
   assert.equal(JSON.parse(fixture.run('check')).links, 6);
@@ -120,6 +120,9 @@ test('Hauptartikel und Quellen im YAML erzeugen Links und Rückverweise', (t) =>
   const chapter = document.getElementById('kapitel.md');
   assert.equal(chapter.querySelector('.article-details a[href="#haupt.md"]').textContent, 'Ausführlicher Bericht');
   assert.equal(chapter.querySelectorAll('.entry-details a[href="#eintrag.md"]').length, 1);
+  assert.equal(document.getElementById('eintrag.md').querySelector('.prose h2 a').textContent, 'Der Abend');
+  assert.equal(document.getElementById('eintrag.md').querySelector('.register-excerpt').textContent,
+    'Die Gruppe schlug ein Lager auf.');
   const sourceList = document.getElementById('eintrag.md').querySelector('.entry-details ul');
   assert.equal(sourceList.querySelector('a[href="#kapitel.md"]').textContent, 'Fundstelle am Abend');
   assert.equal(sourceList.lastElementChild.textContent, 'Überlieferung ohne Artikel');
