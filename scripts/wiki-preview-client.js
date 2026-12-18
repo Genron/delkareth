@@ -110,24 +110,26 @@
     const occupied = [];
     const overlaps = (a, b) => a.left < b.right + gap && a.right + gap > b.left &&
       a.top < b.bottom + gap && a.bottom + gap > b.top;
-    function place(x, y, width, height) {
-      const minLeft = gap - extraX;
-      const minTop = gap - extraY;
-      const maxLeft = sheet.offsetWidth + extraX - width - gap;
-      const maxTop = sheet.offsetHeight + extraY - height - gap;
+    function place(x, y, width, height, markerSize, obstacles, {
+      labelAbove = 0, maxOffset = 1.5 * Math.max(markerSize.width, markerSize.height),
+    } = {}) {
+      const minLeft = Math.max(0, gap - extraX);
+      const minTop = Math.max(-labelAbove, gap - extraY);
+      const maxLeft = Math.min(sheet.offsetWidth - markerSize.width, sheet.offsetWidth + extraX - width - gap);
+      const maxTop = Math.min(sheet.offsetHeight - markerSize.height - labelAbove, sheet.offsetHeight + extraY - height - gap);
       const columns = [Math.max(minLeft, Math.min(x, maxLeft)),
-        ...occupied.flatMap((rect) => [rect.left - width - gap, rect.right + gap])];
+        ...obstacles.flatMap((rect) => [rect.left - width - gap, rect.right + gap])];
       const rows = [Math.max(minTop, Math.min(y, maxTop)),
-        ...occupied.flatMap((rect) => [rect.top - height - gap, rect.bottom + gap])];
+        ...obstacles.flatMap((rect) => [rect.top - height - gap, rect.bottom + gap])];
       let best;
-      let distance = Infinity;
+      let distance = maxOffset ** 2;
       for (const left of columns) {
         if (left < minLeft || left > maxLeft) continue;
         for (const top of rows) {
           if (top < minTop || top > maxTop) continue;
           const offset = (left - x) ** 2 + (top - y) ** 2;
           const box = { left, right: left + width, top, bottom: top + height };
-          if (offset >= distance || occupied.some((rect) => overlaps(box, rect))) continue;
+          if (offset >= distance || obstacles.some((rect) => overlaps(box, rect))) continue;
           best = box;
           distance = offset;
         }
@@ -144,11 +146,36 @@
       const extraAbove = Math.max(0, -labelTop);
       const labelWidth = Math.max(width, label.offsetLeft + label.offsetWidth + gap);
       const labelHeight = Math.max(height, labelTop + label.offsetHeight) + extraAbove;
-      const withLabel = place(left, top - extraAbove, labelWidth, labelHeight);
-      const box = withLabel ?? place(left, top, width, height);
-      if (box) occupied.push(box);
-      marker.style.setProperty('--pin-offset-x', ((box?.left ?? left) - left) + 'px');
-      marker.style.setProperty('--pin-offset-y', ((box?.top ?? top) - top + (withLabel ? extraAbove : 0)) + 'px');
+      const markerSize = { width, height };
+      const obstacles = occupied.map(({ labelBox, symbol }) => labelBox ?? symbol);
+      const withLabel = place(left, top - extraAbove, labelWidth, labelHeight, markerSize, obstacles, { labelAbove: extraAbove });
+      // Dense clusters may need more room for the symbols even with labels removed.
+      const box = withLabel ?? place(left, top, width, height, markerSize, obstacles) ??
+        place(left, top, width, height, markerSize, occupied.map(({ symbol }) => symbol), { maxOffset: Infinity });
+      const pinLeft = box?.left ?? left;
+      const pinTop = (box?.top ?? top) + (withLabel ? extraAbove : 0);
+      const symbol = { left: pinLeft, top: pinTop, right: pinLeft + width, bottom: pinTop + height };
+      if (!withLabel) {
+        for (const entry of occupied) {
+          if (!entry.labelBox || !overlaps(symbol, entry.labelBox)) continue;
+          entry.labelBox = undefined;
+          entry.marker.removeAttribute('data-show-label');
+        }
+      }
+      occupied.push({ marker, symbol, labelBox: withLabel });
+      const offsetX = pinLeft - left;
+      const offsetY = pinTop - top;
+      const displacement = Math.hypot(offsetX, offsetY);
+      marker.style.setProperty('--pin-offset-x', offsetX + 'px');
+      marker.style.setProperty('--pin-offset-y', offsetY + 'px');
+      const showLeader = displacement > Math.max(width, height);
+      if (showLeader) {
+        const edge = displacement / (2 * Math.max(Math.abs(offsetX) / width, Math.abs(offsetY) / height));
+        marker.style.setProperty('--pin-leader-inset', edge + 'px');
+        marker.style.setProperty('--pin-leader-length', (displacement - edge) + 'px');
+        marker.style.setProperty('--pin-leader-angle', Math.atan2(-offsetY, -offsetX) + 'rad');
+      }
+      marker.toggleAttribute('data-show-leader', showLeader);
       marker.toggleAttribute('data-show-label', Boolean(withLabel));
     }
   }

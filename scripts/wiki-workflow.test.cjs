@@ -1235,7 +1235,7 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
     });
     Object.defineProperties(marker.querySelector('.pin-label'), {
       offsetLeft: { value: 35 }, offsetTop: { value: 14 },
-      offsetWidth: { value: marker === election ? 114 : 62 }, offsetHeight: { value: 16 },
+      offsetWidth: { configurable: true, value: marker === election ? 114 : 62 }, offsetHeight: { value: 16 },
     });
   }
   filter('ereignis').click();
@@ -1250,6 +1250,13 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
   assert.notEqual(square.style.getPropertyValue('--pin-offset-y'), '0px');
   assert.equal(election.querySelector('.pin-label').textContent, 'Bürgermeisterwahl');
   assert.equal(election.getAttribute('aria-label'), 'Bürgermeisterwahl in Tannwacht');
+
+  Object.defineProperty(election.querySelector('.pin-label'), 'offsetWidth', { value: 600 });
+  filter('ort').click();
+  assert.equal(election.hasAttribute('data-show-label'), false);
+  assert.equal(election.hidden, false);
+  assert.equal(election.style.getPropertyValue('--pin-offset-x'), '0px');
+  assert.equal(election.style.getPropertyValue('--pin-offset-y'), '0px');
 });
 
 test('Freier Zoom wechselt auf allen Karten nur zum Marker in der Kartenmitte', async (t) => {
