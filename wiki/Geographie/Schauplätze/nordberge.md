@@ -1,6 +1,7 @@
 ---
 id: nordberge
-typ: ort
+typ: gebiet
+uebergeordnet: eldarion
 quellen:
   - ziel: session-4
     text: Session 4 – Die Narbe der Ältesten

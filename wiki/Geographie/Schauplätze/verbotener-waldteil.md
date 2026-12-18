@@ -1,6 +1,13 @@
 ---
 id: verbotener-waldteil
 typ: ort
+karte:
+  kurzlabel: Verbotener Waldteil
+  id: fichtenwall
+  x: 78.02
+  'y': 67.21
+  sichtbar_auf:
+    - detail
 quellen:
   - ziel: session-2
     text: Session 2 – Schwarze Fäden

@@ -8,10 +8,17 @@ aliase:
 verbindungen:
   - ziel: aurelion
     typ: reise
+  - ziel: fichtenwall
+    typ: waldzugang
+beziehungen:
+  - ziel: aurelion
+    bezeichnung: Landroute für Holzlieferungen nach
+    umgekehrt: Holzlieferungen über die Landroute aus
+    quelle: session-1
 karte:
   id: valryndor
-  x: 26
-  'y': 36
+  x: 23.46
+  'y': 48.98
   sichtbar_auf:
     - land
 ---
@@ -23,3 +30,4 @@ Es war der wichtigste Lieferant für die Holzwirtschaft Aurelions.
 Die meisten Holzbestände lieferte der nahe [Fichtenwall](../Wahrzeichen/fichtenwall.md).
 
 Im Dorf lagen der [Dorfplatz](../Schaupl%C3%A4tze/dorfplatz-tannwacht.md) und die Taverne [Zur harzigen Kiefer](../Schaupl%C3%A4tze/zur-harzigen-kiefer.md). Am Waldrand stand [Maeruns Hütte](../Schaupl%C3%A4tze/maeruns-huette.md).
+Im Dorf standen auch [Ruvens Hütte](../Schaupl%C3%A4tze/ruvens-huette.md) und [Torvens Hütte](../Schaupl%C3%A4tze/torvens-huette.md).

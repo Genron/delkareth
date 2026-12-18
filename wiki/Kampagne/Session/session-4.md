@@ -17,7 +17,7 @@ momente:
         zusammenfassung: 'Beim Versuch, mit dem Kristall Kontakt aufzunehmen, geriet Zogthars Geist in Gefangenschaft. Er hörte eine unbekannte Stimme und konnte sich befreien.'
   - ereignisse:
       - artikel: buergermeisterwahl-tannwacht
-        szene: die-angekündigte-bürgermeisterwahl
+        szene: bürgermeisterwahl-in-tannwacht
 ---
 # Die Narbe der Ältesten
 
@@ -56,9 +56,11 @@ Auf dem Rückweg erklang eine Panflöte. Witt stimmte mit ein und entdeckte eine
 
 [Maerun](../../Charaktere/NPCs/maerun-moosbart.md) sprach Aurin auf das grüngelbliche Harz an. Im Dorf, sagte er, könne er daraus eine [Salbe](../../Gegenst%C3%A4nde/custom-restorative-ointment.md) herstellen. Aurin erhielt dort eine *Custom Restorative Ointment* (1d8 + 2).
 
-## Die angekündigte Bürgermeisterwahl
+<!-- anker: die-angekündigte-bürgermeisterwahl -->
 
-Zurück in Tannwacht erfuhren die Gefährten von [Torven Eichner](../../Charaktere/NPCs/torven-eichner.md), dass [Tobias Rell](../../Charaktere/NPCs/tobias-rell.md) und [Jasper](../../Charaktere/NPCs/jasper.md) beide für das Bürgermeisteramt kandidierten. Die [Wahl](../Ereignisse/buergermeisterwahl-tannwacht.md) sollte am nächsten Tag stattfinden.
+## Bürgermeisterwahl in Tannwacht
+
+Zurück in Tannwacht erfuhren die Gefährten auf dem [Dorfplatz](../../Geographie/Schaupl%C3%A4tze/dorfplatz-tannwacht.md) von [Torven Eichner](../../Charaktere/NPCs/torven-eichner.md), dass [Tobias Rell](../../Charaktere/NPCs/tobias-rell.md) und [Jasper](../../Charaktere/NPCs/jasper.md) beide für das Bürgermeisteramt kandidierten. Die [Wahl](../Ereignisse/buergermeisterwahl-tannwacht.md) sollte am nächsten Tag stattfinden.
 
 In der Taverne *[Zur harzigen Kiefer](../../Geographie/Schaupl%C3%A4tze/zur-harzigen-kiefer.md)* begrüsste [Elia Bommel](../../Charaktere/NPCs/elia-bommel.md) die Heimkehrer, und [Tina](../../Charaktere/NPCs/tina.md) lud sie ein. Torven bat [Uftar](../../Charaktere/NPCs/uftar.md), ein Fass aufzumachen. Schliesslich seien sie die „Helden des Dorfs“. Uftar liess sich darauf ein, sofern Tina zustimmte.
 
@@ -67,4 +69,4 @@ Später trat [Ruven Ash](../../Charaktere/NPCs/ruven-ash.md) ein, ein älterer H
 **Ereignisse**
 
 - [Befreiung der Ältesten](../Ereignisse/befreiung-der-aeltesten.md)
-- Ankündigung der Bürgermeisterwahl
+- Bürgermeisterwahl in Tannwacht

@@ -1,6 +1,12 @@
 ---
 id: tina
 typ: person
+karte:
+  id: zur-harzigen-kiefer
+  x: 21
+  'y': 33
+  sichtbar_auf:
+    - detail
 quellen:
   - ziel: schwarze-faden
     text: Hauptartikel «Schwarze Fäden»
@@ -8,6 +14,8 @@ quellen:
     text: Session 4 – Die Narbe der Ältesten
 ---
 # Tina
+
+Tina war mit [Uftar](uftar.md) verheiratet.
 
 Tina war die Wirtin der Taverne [Zur harzigen Kiefer](../../Geographie/Schaupl%C3%A4tze/zur-harzigen-kiefer.md) in [Tannwacht](../../Geographie/St%C3%A4dte%20%26%20D%C3%B6rfer/tannwacht.md).
 

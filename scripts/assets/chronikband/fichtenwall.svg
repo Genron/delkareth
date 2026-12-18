@@ -4,18 +4,38 @@
       <path d="M12 4 4 20h16Zm25 18-10 18h20Z" fill="#415f51" fill-opacity=".65"/>
       <path d="M12 20v6m25 14v5" stroke="#415f51" stroke-width="1.8" opacity=".7"/>
     </pattern>
+    <path id="fichtenwall-weg-zugang" d="M668 313C626 323 589 298 541 290"/>
+    <path id="fichtenwall-weg-steintor-lager" d="M541 290C510 284 507 235 471 237l-35 2"/>
+    <path id="fichtenwall-weg-lager-sumpf" d="M436 239C384 244 364 302 317 306"/>
+    <path id="fichtenwall-weg-sumpf-dornenwand" d="M317 306C264 309 262 238 238 201"/>
+    <path id="fichtenwall-weg-dornenwand-baum" d="M238 201C211 159 163 176 125 143"/>
+    <g id="fichtenwall-wegenetz">
+      <use href="#fichtenwall-weg-zugang"/>
+      <use href="#fichtenwall-weg-steintor-lager"/>
+      <use href="#fichtenwall-weg-lager-sumpf"/>
+      <use href="#fichtenwall-weg-sumpf-dornenwand"/>
+      <use href="#fichtenwall-weg-dornenwand-baum"/>
+    </g>
   </defs>
   <path d="M0 0h660v420H0Z" fill="#8a9b7d"/>
   <path d="M0 0h660v139c-90-40-129 15-209 8-88-8-149-39-217 8s-93 18-149 6S13 158 0 165Z
            M0 268c56 24 108 19 160 38s87 54 164 25c87-33 147-19 196-50s92-24 140-25v164H0Z" fill="#728a70"/>
   <path d="M0 0h660v139c-90-40-129 15-209 8-88-8-149-39-217 8s-93 18-149 6S13 158 0 165Z
            M0 268c56 24 108 19 160 38s87 54 164 25c87-33 147-19 196-50s92-24 140-25v164H0Z" fill="url(#fichtenwall-trees)"/>
-  <path d="M461-8c-49 61-18 89 49 126s27 86 59 126 35 99 57 184" fill="none" stroke="#587d77" stroke-width="13"/>
-  <path d="M461-8c-49 61-18 89 49 126s27 86 59 126 35 99 57 184" fill="none" stroke="#7fa29a" stroke-width="7"/>
-  <path d="M-8 343c74-34 107-76 171-75s82-33 123-59c51-31 98-54 101-101s-29-68-31-115" fill="none" stroke="#5e735d" stroke-width="13"/>
-  <path d="M-8 343c74-34 107-76 171-75s82-33 123-59c51-31 98-54 101-101s-29-68-31-115" fill="none" stroke="#c7b992" stroke-width="7"/>
-  <g fill="#9ba18a" stroke="#4b6256" stroke-width="2">
-    <path d="m211 242 3-11 7-4 6 4-2 12-10 3Z"/>
-    <path d="m224 265 4-10 7-3 6 4-3 10-10 3Z"/>
+  <path d="M79 161c-22-34 11-67 44-69 42-3 79 25 76 53-4 31-22 47-58 55-31 7-49-8-62-39Z" fill="#aeb691"/>
+  <path d="M286 286c25-21 82-13 96 16 13 27-32 48-70 37-30 0-48-27-26-53Z" fill="#596f61"/>
+  <path d="M305 298q15-12 35 0m-50 19q15-13 35-2m15 10q11-10 25-5" fill="none" stroke="#91a58a" stroke-width="3"/>
+  <path d="M391-8c53 62 90 110 75 171s-69 51-80 103 38 114 29 162" fill="none" stroke="#587d77" stroke-width="13"/>
+  <path d="M391-8c53 62 90 110 75 171s-69 51-80 103 38 114 29 162" fill="none" stroke="#7fa29a" stroke-width="7"/>
+  <use href="#fichtenwall-wegenetz" fill="none" stroke="#5e735d" stroke-width="13" stroke-linecap="round"/>
+  <use href="#fichtenwall-wegenetz" fill="none" stroke="#c7b992" stroke-width="7" stroke-linecap="round"/>
+  <g fill="#9ba18a" stroke="#4b6256" stroke-width="2" transform="translate(541 290)">
+    <path d="m-16-12 3-11 7-4 6 4-2 12-10 3Z"/>
+    <path d="m-2 21 4-10 7-3 6 4-3 10-10 3Z"/>
   </g>
+  <path d="M219 223q9-9 14-17m8-10q6-10 19-17" fill="none" stroke="#544e3e" stroke-width="7" stroke-linecap="round"/>
+  <path d="m225 215-9-9m31-18 10 4m-2-9-4-9" fill="none" stroke="#544e3e" stroke-width="2"/>
+  <path d="M120 140v20h9v-20Z" fill="#604f42"/>
+  <path d="M125 98 105 138l10-3-4 10h28l-4-10 10 3Z" fill="#395b48" stroke="#4b6256" stroke-width="2"/>
+  <path d="M136 108q13-13 26 0-13 16-26 0Z" fill="#7fa29a" stroke="#587d77" stroke-width="2"/>
 </svg>

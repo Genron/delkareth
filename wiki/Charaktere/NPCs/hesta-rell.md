@@ -8,12 +8,6 @@ beziehungen:
     bezeichnung: war Bürgermeisterin von
     umgekehrt: ehemalige Bürgermeisterin
     quelle: session-1
-karte:
-  id: tannwacht
-  x: 36
-  y: 37
-  sichtbar_auf: [detail]
-  beschriftung_mobil: oben
 tags:
   - NPC
   - Halbelf

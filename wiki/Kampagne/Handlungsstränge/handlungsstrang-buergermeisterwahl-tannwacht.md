@@ -12,4 +12,4 @@ Nach [Hesta Rells](../../Charaktere/NPCs/hesta-rell.md) Tod kandidierten [Tobias
 
 ## Lesespur durch die Chronik
 
-1. [Ankündigung der Bürgermeisterwahl](../Ereignisse/buergermeisterwahl-tannwacht.md) · [Szene in Session 4](../Session/session-4.md#die-angekündigte-bürgermeisterwahl)
+1. [Bürgermeisterwahl in Tannwacht](../Ereignisse/buergermeisterwahl-tannwacht.md) · [Szene in Session 4](../Session/session-4.md#bürgermeisterwahl-in-tannwacht)

@@ -8,6 +8,10 @@ const mapSheets = [
   { id: 'valryndor', visibility: 'land', title: 'Valryndor', scale: 'Region · ca. 2×', parent: 0, crop: '222 130 350 286' },
   { id: 'fichtenwall', visibility: 'detail', title: 'Fichtenwall', scale: 'Waldkarte · schematisch', parent: 1 },
   { id: 'tannwacht', visibility: 'detail', title: 'Tannwacht', scale: 'Dorfplan · schematisch', parent: 1 },
+  { id: 'zur-harzigen-kiefer', visibility: 'detail', title: 'Zur harzigen Kiefer', scale: 'Grundriss · schematisch', parent: 3, interior: true },
+  { id: 'maeruns-huette', visibility: 'detail', title: 'Maeruns Hütte', scale: 'Grundriss · schematisch', parent: 3, interior: true },
+  { id: 'ruvens-huette', visibility: 'detail', title: 'Ruvens Hütte', scale: 'Grundriss · schematisch', parent: 3, interior: true },
+  { id: 'torvens-huette', visibility: 'detail', title: 'Torvens Hütte', scale: 'Grundriss · schematisch', parent: 3, interior: true },
 ];
 const mapLevels = new Map(mapSheets.map((level) => [level.id, level]));
 const markerTypes = new Set(['gebiet', 'ort', 'person', 'ereignis']);
@@ -18,17 +22,24 @@ function readMapSvg(file) {
   const source = fs.readFileSync(file, 'utf8');
   const [, viewBox, contents] = source.match(/<svg\b[^>]*\bviewBox="([^"]+)"[^>]*>([\s\S]*)<\/svg>/) ?? [];
   if (!viewBox) throw new Error('SVG-Karte ohne viewBox: ' + file);
-  return { viewBox, contents };
+  const paths = new Map();
+  for (const [tag] of contents.matchAll(/<path\s[^>]*>/g)) {
+    const id = tag.match(/\sid="([^"]+)"/)?.[1];
+    const geometry = tag.match(/\sd="([^"]+)"/)?.[1];
+    if (id && geometry) paths.set(id, geometry);
+  }
+  return { viewBox, contents, paths };
 }
 
-function renderConnections(visible, escape) {
+function renderConnections(visible, base, escape) {
   const pairs = new Map();
   for (const article of visible.values()) {
-    for (const { ziel, typ } of article.meta.verbindungen ?? []) {
+    for (const { ziel, typ, pfad } of article.meta.verbindungen ?? []) {
       if (!visible.has(ziel)) continue;
       const key = [article.id, ziel].sort().join(' ');
-      if (!pairs.has(key)) pairs.set(key, new Set());
-      pairs.get(key).add(typ);
+      if (!pairs.has(key)) pairs.set(key, new Map());
+      const types = pairs.get(key);
+      if (pfad || !types.has(typ)) types.set(typ, pfad);
     }
   }
   return [...pairs].flatMap(([key, types]) => {
@@ -36,14 +47,20 @@ function renderConnections(visible, escape) {
     const { x: x1, y: y1 } = from.meta.karte;
     const { x: x2, y: y2 } = to.meta.karte;
     const distance = Math.hypot(x2 - x1, y2 - y1) || 1;
-    return [...types].sort().map((type, index) => {
+    return [...types.keys()].sort().map((type, index) => {
       const offset = -7 + (index - (types.size - 1) / 2) * 5;
       const cx = (x1 + x2) / 2 - (y2 - y1) / distance * offset;
       const cy = (y1 + y2) / 2 + (x2 - x1) / distance * offset;
       const label = escape(type + ' · ' + from.title + ' – ' + to.title);
+      const mapPath = types.get(type);
+      const geometry = base.paths?.get(mapPath);
+      const shape = '<path d="' + (geometry ? escape(geometry) :
+        'M ' + x1 + ' ' + y1 + ' Q ' + cx + ' ' + cy + ' ' + x2 + ' ' + y2) + '"/>';
+      const pathAttribute = geometry ? ' data-route-path="' + escape(mapPath) + '"' : '';
       return '<svg class="route" data-map-layer="verbindung" data-endpoints="' + key +
-        '" data-connection-type="' + type + '" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="' + label +
-        '"><path d="M ' + x1 + ' ' + y1 + ' Q ' + cx + ' ' + cy + ' ' + x2 + ' ' + y2 + '"/></svg>';
+        '" data-connection-type="' + type + '"' + pathAttribute + ' viewBox="' + (geometry ? base.viewBox : '0 0 100 100') +
+        '" preserveAspectRatio="none" role="img" aria-label="' + label + '">' +
+        '<g class="route-outline" aria-hidden="true">' + shape + '</g>' + shape + '</svg>';
     });
   }).join('');
 }
@@ -54,8 +71,9 @@ function entryHref(id) {
 
 function createAtlas(ids, relations, escape) {
   if (!ids.has('delkareth') || !ids.has('valryndor') || !ids.has('tannwacht')) return null;
-  const levelIndices = new Map(mapSheets.map(({ id }, index) => [id, index]));
-  const levels = mapSheets.map((sheet, index) => {
+  const availableSheets = mapSheets.filter((sheet) => !sheet.interior || ids.has(sheet.id));
+  const levelIndices = new Map(availableSheets.map(({ id }, index) => [id, index]));
+  const levels = availableSheets.map((sheet, index) => {
     const article = ids.get(sheet.id);
     const level = { ...sheet, title: article?.title ?? sheet.title };
     if (index === 0) return level;
@@ -99,7 +117,7 @@ function createAtlas(ids, relations, escape) {
     }
     const areas = [];
     const pins = [...visible.values()].map(({ id, file, title, type, meta }) => {
-      const { x, y, flaeche, beschriftung_mobil: mobileLabel } = meta.karte;
+      const { x, y, flaeche, beschriftung_mobil: mobileLabel, kurzlabel = title } = meta.karte;
       const mobileOffset = Number.isInteger(mobileLabel) ? ';--mobile-label-offset:' + mobileLabel + 'px' : '';
       const layer = type === 'person' || type === 'ereignis' ? type : 'ort';
       const drill = levels.findIndex((candidate) => candidate.id === id && candidate.parent === index);
@@ -117,10 +135,11 @@ function createAtlas(ids, relations, escape) {
       routes[href.slice(7)] = { level: index, file, selected: id };
       return '<a class="pin" data-place="' + id + '" data-map-layer="' + layer + '" href="' + href + '"' +
         (typeof mobileLabel === 'string' ? ' data-mobile-label="' + escape(mobileLabel) + '"' : '') +
+        (mobileOffset ? ' data-mobile-label-offset' : '') +
         (id === 'tannwacht' ? ' id="atlas-marker"' : '') +
         (drill >= 0 ? ' data-drill="' + levelHref(drill) + '" aria-describedby="map-detail-hint"' : '') +
         ' aria-label="' + escape(title) + '" style="--x:' + x + '%;--y:' + y + '%' + mobileOffset + '">' +
-        wikiIcon(layer) + escape(title) + '</a>';
+        wikiIcon(layer) + '<span class="pin-label" aria-hidden="true">' + escape(kurzlabel) + '</span></a>';
     });
     const base = level.visibility === 'detail'
       ? readMapSvg(path.join(designAssets, level.id + '.svg'))
@@ -128,7 +147,7 @@ function createAtlas(ids, relations, escape) {
     const [, , width, height] = base.viewBox.trim().split(/\s+/).map(Number);
     const geography = '<svg class="map-geography" viewBox="' + base.viewBox + '" aria-hidden="true">' + base.contents + '</svg>';
     return '<div class="sheet" data-sheet="' + index + '" style="--sheet-ratio:' + (width / height) + '" hidden>' +
-      geography + '<div class="gridlines" aria-hidden="true"></div>' + areas.join('') + renderConnections(visible, escape) + pins.join('') + '</div>';
+      geography + '<div class="gridlines" aria-hidden="true"></div>' + areas.join('') + renderConnections(visible, base, escape) + pins.join('') + '</div>';
   });
 
   return {
@@ -166,4 +185,4 @@ function createAtlas(ids, relations, escape) {
   };
 }
 
-module.exports = { createAtlas, designAssets, mapLevels, markerTypes, coordinate };
+module.exports = { createAtlas, designAssets, readMapSvg, mapLevels, markerTypes, coordinate };

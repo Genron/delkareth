@@ -1,6 +1,11 @@
 ---
 id: zogthar-glimmerquark
 typ: person
+karte:
+  kurzlabel: Zogthar
+  id: zur-harzigen-kiefer
+  x: 77
+  y: 48
 untertyp: spielercharakter
 portraet: bilder/zogthar-glimmerquark.png
 tags:

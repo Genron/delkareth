@@ -1,6 +1,10 @@
 ---
 id: witt-banter
 typ: person
+karte:
+  id: zur-harzigen-kiefer
+  x: 71
+  y: 72
 untertyp: spielercharakter
 portraet: bilder/witt-banter.jpeg
 tags:

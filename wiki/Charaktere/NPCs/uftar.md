@@ -1,11 +1,19 @@
 ---
 id: uftar
 typ: person
+karte:
+  id: zur-harzigen-kiefer
+  x: 64
+  'y': 24
+  sichtbar_auf:
+    - detail
 quellen:
   - ziel: session-4
     text: Session 4 – Die Narbe der Ältesten
 ---
 # Uftar
+
+Uftar war mit Tina verheiratet.
 
 ## [Die Narbe der Ältesten](../../Kampagne/Session/session-4.md)
 

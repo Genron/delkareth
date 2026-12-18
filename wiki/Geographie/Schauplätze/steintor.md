@@ -1,10 +1,15 @@
 ---
 id: steintor
 typ: ort
+verbindungen:
+  - ziel: flusslager
+    typ: waldpfad
+    pfad: fichtenwall-weg-steintor-lager
 karte:
+  kurzlabel: Steintor
   id: fichtenwall
-  x: 34
-  y: 60
+  x: 82
+  y: 69
   sichtbar_auf: [detail]
 quellen:
   - ziel: session-2

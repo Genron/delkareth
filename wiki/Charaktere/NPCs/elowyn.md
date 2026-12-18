@@ -1,6 +1,13 @@
 ---
 id: elowyn
 typ: person
+karte:
+  kurzlabel: Elowyn
+  id: fichtenwall
+  x: 20.82
+  'y': 35.87
+  sichtbar_auf:
+    - detail
 aliase:
   - Elowyn
   - die Älteste

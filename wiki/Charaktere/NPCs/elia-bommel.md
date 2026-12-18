@@ -1,6 +1,12 @@
 ---
 id: elia-bommel
 typ: person
+karte:
+  id: tannwacht
+  x: 30.73
+  'y': 53.68
+  sichtbar_auf:
+    - detail
 tags:
   - NPC
   - Halbling

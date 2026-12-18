@@ -1,6 +1,13 @@
 ---
 id: quelle-fichtenwall
 typ: ort
+karte:
+  kurzlabel: Quelle
+  id: fichtenwall
+  x: 22.64
+  'y': 25.81
+  sichtbar_auf:
+    - detail
 quellen:
   - ziel: session-4
     text: Session 4 – Die Narbe der Ältesten

@@ -1,6 +1,12 @@
 ---
 id: brannoc
 typ: person
+karte:
+  id: fichtenwall
+  x: 22.75
+  'y': 37.41
+  sichtbar_auf:
+    - detail
 quellen:
   - ziel: session-2
     text: Session 2 – Schwarze Fäden

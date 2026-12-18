@@ -1,6 +1,12 @@
 ---
 id: maerun-moosbart
 typ: person
+karte:
+  id: maeruns-huette
+  x: 49
+  'y': 55
+  sichtbar_auf:
+    - detail
 tags:
   - NPC
   - Firbolg

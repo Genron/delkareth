@@ -14,6 +14,11 @@ Die Spielleitung pflegt die D&D-Kampagne als Markdown unter `wiki/`. Node.js erz
 - Die erste Etappe legt den Ursprung fest. Gehört sie auch zu einem früher begonnenen Strang, zweigt die neue Linie am gemeinsamen Ereignis von ihm ab. Gibt es mehrere solche Stränge, zählt der zuletzt begonnene. Eigenständige Stränge und Stränge mit ausgeblendetem Ursprung zweigen von der Hauptlinie ab.
 - Erfasse ein gemeinsames Ereignis einmal und ordne es allen betroffenen Strängen zu. Markiere mit `abschluesse` genau die Stränge, die an diesem Knoten enden. Die übrigen beteiligten Stränge laufen weiter. Die Feldregeln stehen im [README](README.md#spielreihenfolge-parallelität-und-abschluss).
 
+## Kartenmarker und Verbindungen
+
+- Pflege Marker für Gebiete, Orte, Personen und Ereignisse über `karte` im Wiki-Artikel. Verwende für Spielercharaktere den letzten belegten Kampagnenort und aktualisiere ihren Ortsbezug, wenn die Gruppe weiterzieht. Verweise bei vergangenen Auftritten ohne eigenen Standort auf das Ereignis oder den Ort.
+- Pflege geografische Linien über `verbindungen` mit Ziel-ID und Routentyp. Zeichne eine Linie zwischen zwei Markern auf demselben Kartenblatt, wenn die Verbindung belegt oder von der Spielleitung festgelegt ist. Geografische Zugehörigkeit steht unter `uebergeordnet`. Die genaue Landschaft einer schematischen Karte darf die belegte Abfolge der Schauplätze ausgestalten.
+
 ## GitHub-Issues bearbeiten
 
 Wir erfassen neue Features und Bugs als GitHub-Issues.

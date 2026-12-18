@@ -6,7 +6,11 @@ Die Aufgaben der Skripte und der Aufbau der Vorschau stehen in der [Skriptübers
 
 - Führe im Projektordner `node scripts/wiki-workflow.cjs check`, `node --test scripts/wiki-workflow.test.cjs` und `node scripts/wiki-workflow.cjs preview` aus.
 - Prüfe den betroffenen Ablauf in `.delkareth/preview.html` im Browser. Prüfe Änderungen an Kartenbedienung und Layout auch auf schmalen Ansichten.
+- Im mehrspaltigen Chroniklayout reicht die Trennlinie neben der linken Spalte bis zum Ende des scrollbaren Inhalts. Das gilt auch für kurze Wiki-Seiten.
 - Die [offene Smartphone-Abnahme](README.md#offene-abnahme) enthält den durchgängigen Prüffall.
+- Kurze Markernamen stehen einzeilig mit heller Kontur rechts neben dem Symbol. Bei Kollisionen hat die Auswahl Vorrang, danach folgen Orte und Gebiete. Symbol und Beschriftung rücken gemeinsam an die nächste freie Stelle. Bei Platzmangel bleibt das Symbol erreichbar.
+- Die orangefarbenen Verbindungen behalten ihre Strichdicke samt heller Kontur beim Kartenwechsel und beim freien Zoomen.
+- Auf schmalen Ansichten liegen Zoom und Kartenfilter unterhalb der Kartenfläche. Kompass und Registerknopf stehen oberhalb, damit Bedienelemente keine Marker verdecken.
 
 ## Verhalten bei Änderungen am Chronikband
 

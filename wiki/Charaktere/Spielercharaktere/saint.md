@@ -1,6 +1,10 @@
 ---
 id: saint
 typ: person
+karte:
+  id: zur-harzigen-kiefer
+  x: 23
+  y: 72
 untertyp: spielercharakter
 portraet: bilder/saint.png
 tags:

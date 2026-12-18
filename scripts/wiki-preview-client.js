@@ -93,6 +93,64 @@
       }
     }
     for (const input of mapFilters) input.disabled = !available.has(input.value);
+    layoutMapMarkers();
+  }
+
+  function layoutMapMarkers() {
+    const sheet = compassMap.querySelector('[data-sheet]:not([hidden])');
+    if (!sheet?.offsetWidth) return;
+    const viewport = sheet.parentElement;
+    const compact = window.matchMedia?.('(max-width: 620px)').matches;
+    const extraX = compact ? (viewport.clientWidth - sheet.offsetWidth) / 2 : 0;
+    const extraY = compact ? (viewport.clientHeight - sheet.offsetHeight) / 2 : 0;
+    const gap = 4;
+    const markers = [...sheet.querySelectorAll('.pin:not([hidden])')];
+    const priority = (marker) => marker.hasAttribute('aria-current') ? 0 : marker.dataset.mapLayer === 'ort' ? 1 : 2;
+    markers.sort((a, b) => priority(a) - priority(b));
+    const occupied = [];
+    const overlaps = (a, b) => a.left < b.right + gap && a.right + gap > b.left &&
+      a.top < b.bottom + gap && a.bottom + gap > b.top;
+    function place(x, y, width, height) {
+      const minLeft = gap - extraX;
+      const minTop = gap - extraY;
+      const maxLeft = sheet.offsetWidth + extraX - width - gap;
+      const maxTop = sheet.offsetHeight + extraY - height - gap;
+      const columns = [Math.max(minLeft, Math.min(x, maxLeft)),
+        ...occupied.flatMap((rect) => [rect.left - width - gap, rect.right + gap])];
+      const rows = [Math.max(minTop, Math.min(y, maxTop)),
+        ...occupied.flatMap((rect) => [rect.top - height - gap, rect.bottom + gap])];
+      let best;
+      let distance = Infinity;
+      for (const left of columns) {
+        if (left < minLeft || left > maxLeft) continue;
+        for (const top of rows) {
+          if (top < minTop || top > maxTop) continue;
+          const offset = (left - x) ** 2 + (top - y) ** 2;
+          const box = { left, right: left + width, top, bottom: top + height };
+          if (offset >= distance || occupied.some((rect) => overlaps(box, rect))) continue;
+          best = box;
+          distance = offset;
+        }
+      }
+      return best;
+    }
+
+    for (const marker of markers) {
+      const { offsetWidth: width, offsetHeight: height, offsetLeft: x, offsetTop: y } = marker;
+      const label = marker.querySelector('.pin-label');
+      const left = x - width / 2;
+      const top = y - height / 2;
+      const labelTop = label.offsetTop - label.offsetHeight / 2;
+      const extraAbove = Math.max(0, -labelTop);
+      const labelWidth = Math.max(width, label.offsetLeft + label.offsetWidth + gap);
+      const labelHeight = Math.max(height, labelTop + label.offsetHeight) + extraAbove;
+      const withLabel = place(left, top - extraAbove, labelWidth, labelHeight);
+      const box = withLabel ?? place(left, top, width, height);
+      if (box) occupied.push(box);
+      marker.style.setProperty('--pin-offset-x', ((box?.left ?? left) - left) + 'px');
+      marker.style.setProperty('--pin-offset-y', ((box?.top ?? top) - top + (withLabel ? extraAbove : 0)) + 'px');
+      marker.toggleAttribute('data-show-label', Boolean(withLabel));
+    }
   }
 
   function centerOf({ left, top, width, height }) {
@@ -147,6 +205,7 @@
       const y = boundMapOffset(view.y, sheet.offsetHeight * scale, viewport.clientHeight);
       view = { scale, x, y };
       sheet.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+      sheet.style.setProperty('--route-zoom', scale);
     }
 
     function detailAtCenter(center) {
@@ -257,11 +316,18 @@
     viewport.addEventListener('dblclick', (event) => {
       if (moved || blockDoubleClick) event.stopPropagation();
     }, true);
-    if (typeof ResizeObserver === 'function') new ResizeObserver(paint).observe(viewport);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(() => {
+      paint();
+      layoutMapMarkers();
+    }).observe(viewport);
+    document.fonts?.ready.then(layoutMapMarkers);
 
     function showSheet(nextSheet, restoredView, transition) {
       if (sheet === nextSheet && !restoredView) return;
-      if (sheet) sheet.style.transform = '';
+      if (sheet) {
+        sheet.style.transform = '';
+        sheet.style.removeProperty('--route-zoom');
+      }
       sheet = nextSheet;
       view = initialMapView;
       zoomBelowMinimum = 1;
@@ -397,12 +463,13 @@
 
   function renderAtlas(route, position, transition) {
     compassMap.dataset.level = route.level;
+    const level = model.levels[route.level];
+    compassMap.toggleAttribute('data-interior', Boolean(level.interior));
     for (const sheet of atlas.querySelectorAll('[data-sheet]')) sheet.hidden = Number(sheet.dataset.sheet) !== route.level;
-    updateMapFilters();
     for (const marker of atlas.querySelectorAll('.pin')) select(marker, marker.dataset.place === route.selected, 'location');
+    updateMapFilters();
     renderTrail(route.level);
     updateWikiLinks(register.querySelector('.search-results'), route);
-    const level = model.levels[route.level];
     find('#map-scale').textContent = level.scale;
     setZoomButton(find('#zoom-out'), level.parentHref, 'Herauszoomen');
     const drill = Object.hasOwn(model.drill, route.selected) ? model.drill[route.selected] : undefined;

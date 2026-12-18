@@ -53,8 +53,8 @@ typ: ort
 uebergeordnet: valryndor
 karte:
   id: valryndor
-  x: 53
-  y: 42
+  x: 46.97
+  y: 58.12
   sichtbar_auf: [land]
 ---
 ```
@@ -91,7 +91,7 @@ Der Workflow prüft die Referenzen in `ortsbezuege`, `betroffene_laender` und `n
 
 Die Suche in der Kopfzeile der Zeitachse findet Stränge, Ereignisse und Szenen anhand ihrer Namen, auch wenn ihre Spur ausgeblendet ist. Ein Strangtreffer öffnet seine Spur in der Zeitachse. Ein Ereignistreffer führt zur Szene oder zum Anfang der Session, wenn kein Szenenanker vorhanden ist.
 
-Ein Artikel mit `typ: handlungsstrang` führt unter `## Lesespur durch die Chronik` oder `## Etappen` eine nummerierte Liste. Jede Zeile beginnt mit einem relativen Markdown-Link zu einem Ereignis oder zu einer Szene. Eine Szene lässt sich über ihre Überschrift verlinken, etwa mit `../Session/session-4.md#die-angekündigte-bürgermeisterwahl`. Das Chronikband springt zur Szene und ergänzt dort automatisch den Rücklink zum Strang. Ein Ereignis kann zu mehreren Strängen gehören. Die Reihenfolge der Ereignisse bestimmt die Navigation zwischen ihren Artikeln. [Beispiel «Verderbnis im Fichtenwall»](wiki/Kampagne/Ereignisse/verderbnis-fichtenwall.md)
+Ein Artikel mit `typ: handlungsstrang` führt unter `## Lesespur durch die Chronik` oder `## Etappen` eine nummerierte Liste. Jede Zeile beginnt mit einem relativen Markdown-Link zu einem Ereignis oder zu einer Szene. Eine Szene lässt sich über ihre Überschrift verlinken, etwa mit `../Session/session-4.md#bürgermeisterwahl-in-tannwacht`. Das Chronikband springt zur Szene und ergänzt dort automatisch den Rücklink zum Strang. Ein Ereignis kann zu mehreren Strängen gehören. Die Reihenfolge der Ereignisse bestimmt die Navigation zwischen ihren Artikeln. [Beispiel «Verderbnis im Fichtenwall»](wiki/Kampagne/Ereignisse/verderbnis-fichtenwall.md)
 
 Rechts in der Chronik erscheinen die Stränge der geöffneten Session. Dazu zählen die Stränge ihrer `momente`, Stränge mit einem Link auf eine Szene des Kapitels und Stränge, die das Kapitel oder seinen Recap in `quellen` nennen. Die Quellenangabe kann auch bei einem Ereignis des Strangs stehen.
 
@@ -113,7 +113,7 @@ momente:
         abschluesse: [verderbnis-fichtenwall]
   - ereignisse:
       - artikel: buergermeisterwahl-tannwacht
-        szene: die-angekündigte-bürgermeisterwahl
+        szene: bürgermeisterwahl-in-tannwacht
 ```
 
 ### Kartenposition und Sichtbarkeit
@@ -122,15 +122,16 @@ Der optionale Block `karte` legt eine Markerposition für einen Eintrag vom Typ 
 
 | Feld | Bedeutung |
 | --- | --- |
-| `karte.id` | Kartenblatt. `delkareth` ist die Weltkarte, `valryndor` die Landeskarte. `tannwacht` und `fichtenwall` sind Detailkarten. |
-| `karte.x`, `karte.y` | Position auf dem Kartenblatt in Prozent. Beide Werte reichen von 0 bis 100. `x` nimmt nach rechts zu, `y` nach unten. Aurelion liegt bei 53 % vom linken und 42 % vom oberen Bildrand. |
+| `karte.id` | Kartenblatt. `delkareth` ist die Weltkarte, `valryndor` die Landeskarte. `tannwacht` und `fichtenwall` sind Detailkarten. Die begehbaren Grundrisse in Tannwacht haben die IDs `zur-harzigen-kiefer`, `maeruns-huette`, `ruvens-huette` und `torvens-huette`. |
+| `karte.x`, `karte.y` | Position auf dem Kartenblatt in Prozent. Beide Werte reichen von 0 bis 100. `x` nimmt nach rechts zu, `y` nach unten. Aurelion liegt bei 46,97 % vom linken und 58,12 % vom oberen Bildrand. |
 | `karte.sichtbar_auf` | Die optionale Liste enthält die zu `karte.id` passende Ebene als `[welt]`, `[land]` oder `[detail]`. Fehlt das Feld, wird der Marker auf seinem Blatt angezeigt. `[]` blendet ihn aus. |
 | `karte.flaeche` | Optionale Darstellung einer ungefähren Fläche, etwa des Fichtenwalls. `x` und `y` geben die linke obere Ecke des umschliessenden Rechtecks an, `breite` und `hoehe` dessen positive Ausdehnung auf derselben Skala. Die Fläche muss ganz auf das Kartenblatt passen. |
 | `karte.beschriftung_mobil` | Optional verschiebt `oben` oder `unten` das Markerlabel auf schmalen Bildschirmen. Eine ganze Pixelzahl versetzt es individuell, wenn das Kartenblatt höchstens 500 Pixel breit dargestellt wird. Negative Werte verschieben es nach oben. Der geografische Punkt folgt weiterhin `x` und `y`. |
+| `karte.kurzlabel` | Optionaler, einzeiliger Kurzname neben dem Kartensymbol. Ohne Kurzname verwendet die Karte den Artikeltitel. Der vollständige Titel erscheint im Register und bleibt der zugängliche Name des Markers. |
 
 ### Kartenverbindungen, Beziehungen und Erwähnungen
 
-`verbindungen` enthält geografische Linien. Jede Verbindung braucht `ziel` (ID eines anderen Eintrags vom Typ `gebiet`, `ort`, `person` oder `ereignis`) und `typ` im ID-Format, etwa `reise` oder `handel`. Pro Paar und Typ erscheint eine Linie, wenn beide Marker auf demselben Kartenblatt sichtbar sind und der Verbindungsfilter aktiv ist.
+`verbindungen` enthält geografische Linien. Jede Verbindung braucht `ziel` (ID eines anderen Eintrags vom Typ `gebiet`, `ort`, `person` oder `ereignis`) und `typ` im ID-Format, etwa `reise` oder `fussweg`. Mit `pfad` kann eine Verbindung die ID eines vorhandenen SVG-Pfads auf der gemeinsamen Detailkarte verwenden. Der Filter hebt dann genau diesen Wegabschnitt hervor. Pro Paar und Typ erscheint eine Linie, wenn beide Marker auf demselben Kartenblatt sichtbar sind und der Verbindungsfilter aktiv ist.
 
 ```yaml
 verbindungen:

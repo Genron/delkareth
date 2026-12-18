@@ -4,6 +4,10 @@
 
 Die Befehle stehen unter [Chronikband lokal öffnen](../README.md#chronikband-lokal-öffnen). Für Änderungen gelten die [Arbeitsanweisungen zum Chronikband](AGENTS.md).
 
+In Tannwacht öffnet «Hineinzoomen» an der Taverne und den Hütten von Maerun, Ruven und Torven den jeweiligen schematischen Grundriss. Personen erhalten über die Gebäude-ID unter `karte.id` und ihre Prozentkoordinaten einen Marker im Innenraum.
+
+In Tannwacht und im Fichtenwall verwenden die Grundkarte und die Hervorhebung dieselben SVG-Wegabschnitte. Welche Abschnitte der Verbindungsfilter anzeigt, bestimmt `verbindungen.pfad` in den Wiki-Artikeln.
+
 ## Einstiegspunkte im Code
 
 | Datei | Aufgabe |
@@ -24,7 +28,7 @@ Der Client bestimmt Abzweigungen anhand der ersten Etappe eines Strangs. Eine ge
 
 ## Offene Abnahme
 
-- [ ] **Zeitachse lokal prüfen.** «Chronik» öffnen, «Befreiung der Ältesten» anklicken und die Landeposition in Session 4 prüfen. Zur Zeitachse zurückkehren und die abgeschlossenen Quests ausblenden. Die Ankündigung der Bürgermeisterwahl bleibt sichtbar. Auf einem schmalen Fenster die Ausrichtung der Knoten links zu den Ereigniskarten prüfen.
+- [ ] **Zeitachse lokal prüfen.** «Chronik» öffnen, «Befreiung der Ältesten» anklicken und die Landeposition in Session 4 prüfen. Zur Zeitachse zurückkehren und die abgeschlossenen Quests ausblenden. «Bürgermeisterwahl in Tannwacht» bleibt sichtbar. Auf einem schmalen Fenster die Ausrichtung der Knoten links zu den Ereigniskarten prüfen.
 
-- [ ] **Auf einem echten Smartphone prüfen.** App-Höhe, Scrollen, Touch-Zoom, Markerabstände, Register unter der Karte, Chroniksuche und Inhaltsverzeichnis prüfen. Den Weg Session 1 → Tannwacht → «Tannwacht im Atlas» → Hesta Rell → zurück zu Session 1 durchspielen.
+- [ ] **Auf einem echten Smartphone prüfen.** App-Höhe, Scrollen, Touch-Zoom, Markerabstände, Register unter der Karte, Chroniksuche und Inhaltsverzeichnis prüfen. Den Weg Session 1 → Tannwacht → «Tannwacht im Atlas» → Blutritual → «Szene lesen» durchspielen.
 - [ ] **Inhaltsverzeichnis und Tastaturfokus prüfen.** Auf einem schmalen Fenster das Inhaltsverzeichnis öffnen und schliessen. Der Pfeil zeigt abwechselnd nach oben und unten und bleibt auf gleicher Höhe. Per Tastatur ein Kapitel und über die Suche eine Szene öffnen. Die jeweilige Überschrift erhält den Fokus ohne sichtbaren Rand. Mit Tab zu einem Link oder Button weitergehen und den sichtbaren Fokusrand prüfen.

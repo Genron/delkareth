@@ -3,7 +3,7 @@ const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 const { parseArgs } = require('node:util');
 const yaml = require('js-yaml');
-const { mapLevels, markerTypes, coordinate } = require('./wiki-atlas.cjs');
+const { designAssets, readMapSvg, mapLevels, markerTypes, coordinate } = require('./wiki-atlas.cjs');
 const { articleBlocks, heading, listItem, markdownLines } = require('./wiki-markdown.cjs');
 
 const folders = {
@@ -277,6 +277,9 @@ function validateMap(article, ids, error) {
       if (mobileLabel !== undefined && !['oben', 'unten'].includes(mobileLabel) && !Number.isInteger(mobileLabel)) {
         error('karte.beschriftung_mobil braucht oben, unten oder eine ganze Pixelzahl.');
       }
+      if (karte.kurzlabel !== undefined && (!text(karte.kurzlabel) || /[\r\n]/u.test(karte.kurzlabel))) {
+        error('karte.kurzlabel braucht einen nicht leeren, einzeiligen Text.');
+      }
     }
   }
   if (verbindungen === undefined) return;
@@ -294,6 +297,15 @@ function validateMap(article, ids, error) {
     const key = connection.ziel + ' ' + connection.typ;
     if (seen.has(key)) error('Doppelte Kartenverbindung (' + key + ').');
     seen.add(key);
+    if (connection.pfad !== undefined) {
+      const level = mapLevels.get(karte?.id);
+      const sameSheet = karte?.id === ids.get(connection.ziel).meta.karte?.id;
+      if (typeof connection.pfad !== 'string' || !validId.test(connection.pfad) ||
+          !sameSheet || level?.visibility !== 'detail' ||
+          !readMapSvg(path.join(designAssets, level.id + '.svg')).paths.has(connection.pfad)) {
+        error('verbindungen.pfad braucht die ID eines SVG-Pfads auf der gemeinsamen Detailkarte.');
+      }
+    }
   }
 }
 

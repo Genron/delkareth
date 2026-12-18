@@ -1,6 +1,11 @@
 ---
 id: vyranrakis-aurin
 typ: person
+karte:
+  kurzlabel: Aurin
+  id: zur-harzigen-kiefer
+  x: 60
+  y: 57
 untertyp: spielercharakter
 portraet: bilder/vyranrakis-aurin.png
 tags:

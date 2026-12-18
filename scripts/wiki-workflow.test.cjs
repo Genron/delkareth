@@ -647,7 +647,7 @@ test('Session 1 verlinkt Tannwacht in beiden Ansichten und führt über den Kapi
   assert.equal(document.querySelector('#atlas-marker').getAttribute('aria-current'), 'location');
   assert.equal(document.getElementById('atlas-map').dataset.level, '1');
   const maps = [...document.querySelectorAll('.sheet .map-geography')];
-  assert.equal(maps.length, 4);
+  assert.equal(maps.length, 8);
   assert.equal(document.querySelectorAll('.sheet img, .sheet image').length, 0);
   assert.ok(document.querySelector('#atlas-world-geometry #valryndor'));
   assert.deepEqual(maps.slice(0, 2).map((map) => map.querySelector('use').getAttribute('href')),
@@ -655,12 +655,13 @@ test('Session 1 verlinkt Tannwacht in beiden Ansichten und führt über den Kapi
   assert.notEqual(maps[0].getAttribute('viewBox'), maps[1].getAttribute('viewBox'));
   assert.ok(maps[2].querySelector('#fichtenwall-trees'));
   assert.ok(maps[3].querySelector('#tannwacht-trees'));
+  assert.ok(maps[4].querySelector('#tavern-floor'));
   assert.equal(document.querySelector('#atlas-marker').getAttribute('aria-label'), 'Tannwacht');
   assert.match(article().textContent, /ehemalige Bürgermeisterin\s+·\s+Hesta Rell/);
   await click(linkNamed(article(), 'Hesta Rell'));
   assert.equal(article().querySelector('h1').textContent, 'Hesta Rell');
   assert.equal(document.getElementById('atlas').hidden, false);
-  assert.equal(document.getElementById('atlas-map').dataset.level, '3');
+  assert.equal(document.getElementById('atlas-map').dataset.level, '1');
   await back();
   assert.equal(article().id, tannwacht);
   assert.equal(window.localStorage.getItem('delkareth-reading-position'), tannwacht);
@@ -976,20 +977,22 @@ test('Die Zeitachse filtert einzelne und abgeschlossene Quests unter Beibehaltun
     element.hash ?? '#zeitachse/quest/' + element.dataset.threadId, element.dataset.threadTone,
   ]));
   const sceneTags = liberation.querySelectorAll('.thread-tag');
-  const electionTags = cardNamed('Die angekündigte Bürgermeisterwahl').querySelectorAll('.thread-tag');
+  const electionTags = cardNamed('Bürgermeisterwahl in Tannwacht').querySelectorAll('.thread-tag');
   const sceneLinks = window.document.activeElement.nextElementSibling.querySelectorAll('a');
   const chapterLinks = find('.chapter-strands:not([hidden])').querySelectorAll('a');
   assert.deepEqual(questTones(sceneLinks), questTones(sceneTags));
   assert.deepEqual(questTones(chapterLinks), questTones([...sceneTags, ...electionTags]));
   await navigate(() => window.history.back());
   assert.equal(find('#threads').hidden, false);
+  await navigate(() => { window.location.hash = encodeURIComponent(sessionFile) + '#die-angekündigte-bürgermeisterwahl'; });
+  assert.equal(find('.chapter-copy > article').id, sessionFile);
   await navigate(() => { window.location.hash = encodeURIComponent(sessionFile) + '#die-gaben-des-waldes'; });
   assert.equal(find('.chapter-copy > article').id, sessionFile);
   await navigate(() => { window.location.hash = encodeURIComponent('Kampagne/Session/session-1.md') + '#hesta-rells-erklärung'; });
   assert.equal(find('.chapter-copy > article').id, 'Kampagne/Session/session-1.md');
   await navigate(() => { window.location.hash = encodeURIComponent('Kampagne/Session/session-3.md') + '#tiefer-in-den-fichtenwall'; });
   assert.equal(find('.chapter-copy > article').id, 'Kampagne/Session/session-3.md');
-  assert.deepEqual(bookmarks, ['die-gaben-des-waldes', 'hesta-rells-erklärung', 'tiefer-in-den-fichtenwall']);
+  assert.deepEqual(bookmarks, ['die-angekündigte-bürgermeisterwahl', 'die-gaben-des-waldes', 'hesta-rells-erklärung', 'tiefer-in-den-fichtenwall']);
   assert.deepEqual(browserErrors, []);
 });
 
@@ -1029,7 +1032,7 @@ test('Wiki-Koordinaten bestimmen Marker und typisierte Verbindungen auf demselbe
   assert.deepEqual(pathToTannwacht(window.document).split(' ').slice(-2), markerCoordinates);
   const newMarker = find('[data-sheet="1"] .pin[data-place="neue-furt"]');
   assert.equal(newMarker.style.getPropertyValue('--mobile-label-offset'), '-12px');
-  assert.equal(find('.pin[data-place="hesta-rell"]').dataset.mobileLabel, 'oben');
+  assert.equal(find('.pin[data-place="hesta-rell"]'), null);
   const routes = [...window.document.querySelectorAll('[data-endpoints="aurelion neue-furt"]')];
   assert.deepEqual(routes.map((route) => route.dataset.connectionType), ['fluss', 'handel']);
   assert.notEqual(routes[0].querySelector('path').getAttribute('d'), routes[1].querySelector('path').getAttribute('d'));
@@ -1124,10 +1127,21 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
   await navigate(() => { window.location.hash = '#atlas/tannwacht/karte'; });
   assert.equal(filter('person').disabled, false);
   assert.equal(filter('ereignis').disabled, false);
-  assert.equal(filter('verbindung').disabled, true);
+  assert.equal(filter('verbindung').disabled, false);
   assert.equal(filter('verbindung').checked, false);
+  const visibleRoutes = () => [...document.querySelectorAll('.sheet:not([hidden]) .route:not([hidden])')];
+  const visiblePaths = () => visibleRoutes().map((route) => {
+    const id = route.dataset.routePath;
+    assert.equal(route.querySelector('path').getAttribute('d'), document.getElementById(id).getAttribute('d'));
+    return '#' + id;
+  }).sort();
+  assert.equal(visibleRoutes().length, 0);
+  filter('verbindung').click();
+  assert.deepEqual(visiblePaths(), ['#tannwacht-weg-dorfplatz-taverne', '#tannwacht-weg-taverne-huette']);
+  filter('verbindung').click();
+  assert.equal(visibleRoutes().length, 0);
   filter('person').click();
-  assert.equal(hidden('.pin[data-place="hesta-rell"]'), true);
+  assert.equal(hidden('.pin[data-place="elia-bommel"]'), true);
   assert.equal(hidden('.pin[data-place="blutritual-tannwacht"]'), false);
   filter('ereignis').click();
   assert.equal(hidden('.pin[data-place="blutritual-tannwacht"]'), true);
@@ -1140,10 +1154,16 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
   assert.equal(registerHeading(), 'Hesta Rell');
   assert.match(register.querySelector('.register-excerpt').textContent, /Bürgermeisterin von Tannwacht/);
   assert.equal(find('#atlas-map').dataset.level, '3');
-  assert.equal(hidden('.pin[data-place="hesta-rell"]'), true);
+  assert.equal(find('.pin[aria-current]'), null);
+
+  search.value = 'Elia Bommel';
+  search.dispatchEvent(new window.Event('input'));
+  await navigate(() => register.querySelector('.search-results li:not([hidden]) a').click());
+  assert.equal(registerHeading(), 'Elia Bommel');
+  assert.equal(hidden('.pin[data-place="elia-bommel"]'), true);
   filter('person').click();
-  assert.equal(find('.pin[data-place="hesta-rell"]').getAttribute('aria-current'), 'location');
-  assert.equal(hidden('.pin[data-place="hesta-rell"]'), false);
+  assert.equal(find('.pin[data-place="elia-bommel"]').getAttribute('aria-current'), 'location');
+  assert.equal(hidden('.pin[data-place="elia-bommel"]'), false);
   assert.equal(hidden('.pin[data-place="blutritual-tannwacht"]'), true);
 
   const selectedRoute = window.location.hash;
@@ -1154,7 +1174,7 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
   assert.equal(register.hidden, true);
   assert.equal(filter('ereignis').checked, false);
   find('#toggle-register').click();
-  assert.equal(registerHeading(), 'Hesta Rell');
+  assert.equal(registerHeading(), 'Elia Bommel');
 
   find('.map-viewport').click();
   await navigate(() => find('#nav-chronik').click());
@@ -1172,6 +1192,12 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
 
   await navigate(() => find('.pin[data-place="fichtenwall"]').click());
   await navigate(() => find('#zoom-in').click());
+  assert.equal(visibleRoutes().length, 0);
+  filter('verbindung').click();
+  assert.deepEqual(visiblePaths(), ['#fichtenwall-weg-dornenwand-baum', '#fichtenwall-weg-lager-sumpf',
+    '#fichtenwall-weg-steintor-lager', '#fichtenwall-weg-sumpf-dornenwand']);
+  filter('verbindung').click();
+  assert.equal(visibleRoutes().length, 0);
   await navigate(() => find('.pin[data-place="steintor"]').click());
   assert.equal(registerHeading(), 'Steintor im Fichtenwall');
   await navigate(() => find('#zoom-out').click());
@@ -1181,6 +1207,49 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
   assert.equal(find('.pin[aria-current]').dataset.place, 'valryndor');
   assert.equal(registerHeading(), 'Valryndor');
   assert.equal(find('#zoom-out').disabled, true);
+  await navigate(() => { window.location.hash = '#atlas/tannwacht/karte'; });
+  for (const [building, occupants] of [
+    ['zur-harzigen-kiefer', ['atreya', 'saint', 'tina', 'uftar', 'vyranrakis-aurin', 'witt-banter', 'zogthar-glimmerquark']],
+    ['maeruns-huette', ['maerun-moosbart']],
+    ['ruvens-huette', ['ruven-ash']],
+    ['torvens-huette', ['torven-eichner']],
+  ]) {
+    await navigate(() => find(`.pin[data-place="${building}"]`).click());
+    await navigate(() => find('#zoom-in').click());
+    assert.equal(window.location.hash, `#atlas/${building}/karte`);
+    const pins = document.querySelectorAll('.sheet:not([hidden]) .pin:not([hidden])');
+    assert.deepEqual([...pins].map((pin) => pin.dataset.place).sort(), occupants);
+    await navigate(() => find('#zoom-out').click());
+    assert.equal(find('.pin[aria-current]').dataset.place, building);
+  }
+
+  const village = find('[data-sheet="3"]');
+  Object.defineProperties(village, { offsetWidth: { value: 800 }, offsetHeight: { value: 500 } });
+  const election = village.querySelector('[data-place="buergermeisterwahl-tannwacht"]');
+  const square = village.querySelector('[data-place="dorfplatz-tannwacht"]');
+  for (const [index, marker] of [...village.querySelectorAll('.pin')].entries()) {
+    Object.defineProperties(marker, {
+      offsetLeft: { value: marker === election ? 260 : marker === square ? 300 : 550 },
+      offsetTop: { value: marker === election || marker === square ? 240 : 50 + index * 40 },
+      offsetWidth: { value: 28 }, offsetHeight: { value: 28 },
+    });
+    Object.defineProperties(marker.querySelector('.pin-label'), {
+      offsetLeft: { value: 35 }, offsetTop: { value: 14 },
+      offsetWidth: { value: marker === election ? 114 : 62 }, offsetHeight: { value: 16 },
+    });
+  }
+  filter('ereignis').click();
+  assert.equal(square.hasAttribute('data-show-label'), true);
+  assert.equal(election.hasAttribute('data-show-label'), true);
+  assert.equal(square.style.getPropertyValue('--pin-offset-y'), '0px');
+  assert.notEqual(election.style.getPropertyValue('--pin-offset-y'), '0px');
+  assert.equal(election.hidden, false);
+  await navigate(() => election.click());
+  assert.equal(election.hasAttribute('data-show-label'), true);
+  assert.equal(election.style.getPropertyValue('--pin-offset-y'), '0px');
+  assert.notEqual(square.style.getPropertyValue('--pin-offset-y'), '0px');
+  assert.equal(election.querySelector('.pin-label').textContent, 'Bürgermeisterwahl');
+  assert.equal(election.getAttribute('aria-label'), 'Bürgermeisterwahl in Tannwacht');
 });
 
 test('Freier Zoom wechselt auf allen Karten nur zum Marker in der Kartenmitte', async (t) => {
@@ -1234,6 +1303,11 @@ test('Freier Zoom wechselt auf allen Karten nur zum Marker in der Kartenmitte', 
     window.document.getElementById('toggle-register').click();
     marker.getBoundingClientRect = () => rect(650, 290, 80, 40);
     await wheelAt(690, -500);
+    const sheet = marker.closest('.sheet');
+    const routeZoom = Number(sheet.style.getPropertyValue('--route-zoom'));
+    const transformScale = Number(sheet.style.transform.match(/scale\(([^)]+)\)/)?.[1]);
+    assert.ok(routeZoom > 1);
+    assert.ok(Math.abs(routeZoom - transformScale) < 0.001);
     assert.equal(window.location.hash, parent, 'Randmarker bleibt auf seiner Karte');
     assert.equal(register.hidden, true, 'Zoomen innerhalb einer Ebene öffnet das Register nicht');
     pointer('pointerdown', 420);
