@@ -1,6 +1,15 @@
 ---
 id: sumpf
 typ: ort
+verbindungen:
+  - ziel: dornenwand
+    typ: waldpfad
+    pfad: fichtenwall-weg-sumpf-dornenwand
+karte:
+  kurzlabel: Sumpf
+  id: fichtenwall
+  x: 48
+  y: 74
 quellen:
   - ziel: session-3
     text: Session 3 – Der Gesang des Hirsches

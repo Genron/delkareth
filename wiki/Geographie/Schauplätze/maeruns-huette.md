@@ -1,6 +1,11 @@
 ---
 id: maeruns-huette
 typ: ort
+uebergeordnet: tannwacht
+karte:
+  id: tannwacht
+  x: 29
+  y: 16
 quellen:
   - ziel: session-2
     text: Session 2 – Schwarze Fäden

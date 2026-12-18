@@ -5,14 +5,14 @@ untertyp: wald
 uebergeordnet: valryndor
 karte:
   id: valryndor
-  x: 27
-  'y': 64
+  x: 13.42
+  'y': 44.81
   sichtbar_auf:
     - land
-  beschriftung_mobil: unten
+  beschriftung_mobil: 42
   flaeche:
-    x: 17
-    'y': 54
+    x: 3.42
+    'y': 35.31
     breite: 20
     hoehe: 19
 ---
@@ -20,7 +20,7 @@ karte:
 
 [Tannwacht](../St%C3%A4dte%20%26%20D%C3%B6rfer/tannwacht.md); [Valryndor](../L%C3%A4nder/valryndor.md);
 
-Grosser Wald aus Fichten nahe Tannwacht
+Der grosse Fichtenwald erstreckte sich westlich von Tannwacht bis in die Wälder von [Lysanthia](../L%C3%A4nder/lysanthia.md).
 
 ## Schauplätze
 

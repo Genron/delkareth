@@ -1,6 +1,10 @@
 ---
 id: atreya
 typ: person
+karte:
+  id: zur-harzigen-kiefer
+  x: 33
+  y: 49
 untertyp: spielercharakter
 portraet: bilder/atreya.png
 tags:

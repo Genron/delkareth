@@ -1,6 +1,16 @@
 ---
 id: flusslager
 typ: ort
+verbindungen:
+  - ziel: sumpf
+    typ: waldpfad
+    pfad: fichtenwall-weg-lager-sumpf
+karte:
+  kurzlabel: Flusslager
+  id: fichtenwall
+  x: 66
+  y: 57
+  beschriftung_mobil: 15
 quellen:
   - ziel: session-2
     text: Session 2 – Schwarze Fäden

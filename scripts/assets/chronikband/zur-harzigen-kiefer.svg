@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 420">
+  <defs>
+    <pattern id="tavern-floor" width="82" height="22" patternUnits="userSpaceOnUse">
+      <rect width="82" height="22" fill="#b99570"/>
+      <path d="M0 22V11h82M41 0v11m0 11V11" fill="none" stroke="#967353" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="660" height="420" fill="#736b58"/>
+  <path d="M341 371H73V42h514v329H397" fill="url(#tavern-floor)" stroke="#544639" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M341 371h56" stroke="#9b805c" stroke-width="9"/>
+  <g fill="#75563e" stroke="#544639" stroke-width="4">
+    <path d="M101 66h237v32H133v50h-32Z"/>
+    <path d="M502 51h61v55h-61Z" fill="#83796a"/>
+    <path d="M513 58h39v32h-39Z" fill="#4a4037"/>
+    <ellipse cx="220" cy="210" rx="53" ry="35"/>
+    <ellipse cx="459" cy="237" rx="55" ry="37"/>
+    <ellipse cx="169" cy="306" rx="36" ry="27"/>
+  </g>
+  <g fill="#76563c" stroke="#544639" stroke-width="2">
+    <rect x="157" y="187" width="16" height="43" rx="4"/>
+    <rect x="267" y="187" width="16" height="43" rx="4"/>
+    <rect x="392" y="215" width="16" height="47" rx="4"/>
+    <rect x="511" y="215" width="16" height="47" rx="4"/>
+    <circle cx="388" cy="78" r="15"/>
+    <circle cx="425" cy="78" r="15"/>
+  </g>
+</svg>

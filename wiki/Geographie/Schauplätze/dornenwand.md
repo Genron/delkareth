@@ -1,6 +1,17 @@
 ---
 id: dornenwand
 typ: ort
+verbindungen:
+  - ziel: baum-der-aeltesten
+    typ: waldpfad
+    pfad: fichtenwall-weg-dornenwand-baum
+karte:
+  kurzlabel: Dornenwand
+  id: fichtenwall
+  x: 30.44
+  'y': 41.2
+  sichtbar_auf:
+    - detail
 quellen:
   - ziel: session-3
     text: Session 3 – Der Gesang des Hirsches

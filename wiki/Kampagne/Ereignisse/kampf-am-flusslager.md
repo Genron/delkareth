@@ -1,6 +1,12 @@
 ---
 id: kampf-am-flusslager
 typ: ereignis
+karte:
+  id: fichtenwall
+  x: 63.43
+  'y': 54.95
+  sichtbar_auf:
+    - detail
 quellen:
   - ziel: session-2
     text: Session 2 – Schwarze Fäden

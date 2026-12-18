@@ -1,6 +1,11 @@
 ---
 id: baum-der-aeltesten
 typ: ort
+karte:
+  id: fichtenwall
+  x: 19
+  y: 34
+  beschriftung_mobil: -14
 quellen:
   - ziel: session-3
     text: Session 3 – Der Gesang des Hirsches

@@ -1,6 +1,12 @@
 ---
 id: befreiung-der-aeltesten
 typ: ereignis
+karte:
+  id: fichtenwall
+  x: 12.53
+  'y': 25.43
+  sichtbar_auf:
+    - detail
 quellen:
   - ziel: session-4
     text: Session 4 – Die Narbe der Ältesten

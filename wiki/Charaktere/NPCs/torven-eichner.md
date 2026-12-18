@@ -1,6 +1,10 @@
 ---
 id: torven-eichner
 typ: person
+karte:
+  id: torvens-huette
+  x: 50
+  y: 58
 quellen:
   - ziel: session-2
     text: Session 2 – Schwarze Fäden
@@ -12,6 +16,7 @@ quellen:
 # Torven Eichner
 
 Torven war Holzfäller in [Tannwacht](../../Geographie/St%C3%A4dte%20%26%20D%C3%B6rfer/tannwacht.md).
+Er arbeitete in [seiner Hütte](../../Geographie/Schaupl%C3%A4tze/torvens-huette.md).
 
 ## [Schwarze Fäden](../../Kampagne/Session/session-2.md)
 
