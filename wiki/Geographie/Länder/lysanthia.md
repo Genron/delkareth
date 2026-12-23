@@ -4,8 +4,8 @@ typ: gebiet
 uebergeordnet: delkareth
 karte:
   id: delkareth
-  x: 17.96
-  y: 66.63
+  x: 23.5
+  y: 53.17
   sichtbar_auf: [welt]
 ---
 # Lysanthia

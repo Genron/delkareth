@@ -2,6 +2,7 @@
   <defs>
     <pattern id="tannwacht-trees" width="52" height="44" patternUnits="userSpaceOnUse">
       <path d="M11 4 4 17h14Zm29 16L31 36h18Z" fill="#58735d"/>
+      <path d="M11 4 4 17h7Zm29 16L31 36h9Z" fill="#7b977a"/>
       <path d="M11 17v5m29 14v5" stroke="#435e50" stroke-width="1.5"/>
     </pattern>
     <g id="tannwacht-roof">
@@ -44,4 +45,8 @@
   </g>
   <path d="M467 218h16m-14-4h13m-10-4h9" stroke="#665847" stroke-width="2" stroke-linecap="round"/>
   <path d="m525 156 8-8 10 8v5h-18Z" fill="#635748" stroke="#50483d" stroke-width="1.5"/>
+  <g fill="none" stroke="#544029">
+    <rect x="3" y="3" width="654" height="414" stroke-width="2"/>
+    <rect x="6" y="6" width="648" height="408" stroke-width=".7"/>
+  </g>
 </svg>

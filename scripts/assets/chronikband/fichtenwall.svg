@@ -2,6 +2,7 @@
   <defs>
     <pattern id="fichtenwall-trees" width="54" height="50" patternUnits="userSpaceOnUse">
       <path d="M12 4 4 20h16Zm25 18-10 18h20Z" fill="#415f51" fill-opacity=".65"/>
+      <path d="M12 4 4 20h8Zm25 18-10 18h10Z" fill="#71917a" fill-opacity=".75"/>
       <path d="M12 20v6m25 14v5" stroke="#415f51" stroke-width="1.8" opacity=".7"/>
     </pattern>
     <path id="fichtenwall-weg-zugang" d="M668 313C626 323 589 298 541 290"/>
@@ -38,4 +39,8 @@
   <path d="M120 140v20h9v-20Z" fill="#604f42"/>
   <path d="M125 98 105 138l10-3-4 10h28l-4-10 10 3Z" fill="#395b48" stroke="#4b6256" stroke-width="2"/>
   <path d="M136 108q13-13 26 0-13 16-26 0Z" fill="#7fa29a" stroke="#587d77" stroke-width="2"/>
+  <g fill="none" stroke="#544029">
+    <rect x="3" y="3" width="654" height="414" stroke-width="2"/>
+    <rect x="6" y="6" width="648" height="408" stroke-width=".7"/>
+  </g>
 </svg>

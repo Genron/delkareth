@@ -99,13 +99,16 @@
   function layoutMapMarkers() {
     const sheet = compassMap.querySelector('[data-sheet]:not([hidden])');
     if (!sheet?.offsetWidth) return;
+    const zoom = Number(sheet.style.getPropertyValue('--map-zoom')) || 1;
+    const sheetWidth = sheet.offsetWidth * zoom;
+    const sheetHeight = sheet.offsetHeight * zoom;
     const viewport = sheet.parentElement;
     const compact = window.matchMedia?.('(max-width: 620px)').matches;
-    const extraX = compact ? (viewport.clientWidth - sheet.offsetWidth) / 2 : 0;
-    const extraY = compact ? (viewport.clientHeight - sheet.offsetHeight) / 2 : 0;
+    const extraX = compact ? Math.max(0, (viewport.clientWidth - sheetWidth) / 2) : 0;
+    const extraY = compact ? Math.max(0, (viewport.clientHeight - sheetHeight) / 2) : 0;
     const gap = 4;
     const markers = [...sheet.querySelectorAll('.pin:not([hidden])')];
-    const priority = (marker) => marker.hasAttribute('aria-current') ? 0 : marker.dataset.mapLayer === 'ort' ? 1 : 2;
+    const priority = (marker) => marker.hasAttribute('data-drill') ? 0 : marker.dataset.mapLayer === 'ort' ? 1 : 2;
     markers.sort((a, b) => priority(a) - priority(b));
     const occupied = [];
     const overlaps = (a, b) => a.left < b.right + gap && a.right + gap > b.left &&
@@ -115,8 +118,8 @@
     } = {}) {
       const minLeft = Math.max(0, gap - extraX);
       const minTop = Math.max(-labelAbove, gap - extraY);
-      const maxLeft = Math.min(sheet.offsetWidth - markerSize.width, sheet.offsetWidth + extraX - width - gap);
-      const maxTop = Math.min(sheet.offsetHeight - markerSize.height - labelAbove, sheet.offsetHeight + extraY - height - gap);
+      const maxLeft = Math.min(sheetWidth - markerSize.width, sheetWidth + extraX - width - gap);
+      const maxTop = Math.min(sheetHeight - markerSize.height - labelAbove, sheetHeight + extraY - height - gap);
       const columns = [Math.max(minLeft, Math.min(x, maxLeft)),
         ...obstacles.flatMap((rect) => [rect.left - width - gap, rect.right + gap])];
       const rows = [Math.max(minTop, Math.min(y, maxTop)),
@@ -140,29 +143,41 @@
     for (const marker of markers) {
       const { offsetWidth: width, offsetHeight: height, offsetLeft: x, offsetTop: y } = marker;
       const label = marker.querySelector('.pin-label');
-      const left = x - width / 2;
-      const top = y - height / 2;
+      const left = x * zoom - width / 2;
+      const top = y * zoom - height / 2;
       const labelTop = label.offsetTop - label.offsetHeight / 2;
       const extraAbove = Math.max(0, -labelTop);
       const labelWidth = Math.max(width, label.offsetLeft + label.offsetWidth + gap);
       const labelHeight = Math.max(height, labelTop + label.offsetHeight) + extraAbove;
+      const labelExtension = labelWidth - width;
       const markerSize = { width, height };
       const obstacles = occupied.map(({ labelBox, symbol }) => labelBox ?? symbol);
-      const withLabel = place(left, top - extraAbove, labelWidth, labelHeight, markerSize, obstacles, { labelAbove: extraAbove });
+      const rightBox = place(left, top - extraAbove, labelWidth, labelHeight, markerSize, obstacles, { labelAbove: extraAbove });
+      const leftBox = place(left - labelExtension, top - extraAbove, labelWidth, labelHeight, markerSize, obstacles, { labelAbove: extraAbove });
+      const offset = (box, extension) => box
+        ? Math.hypot(box.left + extension - left, box.top + extraAbove - top)
+        : Infinity;
+      const useLeft = offset(leftBox, labelExtension) < offset(rightBox, 0);
+      const withLabel = useLeft ? leftBox : rightBox;
       // Dense clusters may need more room for the symbols even with labels removed.
       const box = withLabel ?? place(left, top, width, height, markerSize, obstacles) ??
         place(left, top, width, height, markerSize, occupied.map(({ symbol }) => symbol), { maxOffset: Infinity });
-      const pinLeft = box?.left ?? left;
+      const pinLeft = (box?.left ?? left) + (useLeft ? labelExtension : 0);
       const pinTop = (box?.top ?? top) + (withLabel ? extraAbove : 0);
       const symbol = { left: pinLeft, top: pinTop, right: pinLeft + width, bottom: pinTop + height };
       if (!withLabel) {
         for (const entry of occupied) {
           if (!entry.labelBox || !overlaps(symbol, entry.labelBox)) continue;
           entry.labelBox = undefined;
-          entry.marker.removeAttribute('data-show-label');
         }
       }
-      occupied.push({ marker, symbol, labelBox: withLabel });
+      function labelBounds(side) {
+        const start = side === 'left'
+          ? pinLeft + width - label.offsetLeft - label.offsetWidth
+          : pinLeft + label.offsetLeft;
+        return { left: start, right: start + label.offsetWidth, top: pinTop + labelTop, bottom: pinTop + labelTop + label.offsetHeight };
+      }
+      occupied.push({ marker, symbol, labelBox: withLabel, labelBounds, useLeft });
       const offsetX = pinLeft - left;
       const offsetY = pinTop - top;
       const displacement = Math.hypot(offsetX, offsetY);
@@ -176,7 +191,23 @@
         marker.style.setProperty('--pin-leader-angle', Math.atan2(-offsetY, -offsetX) + 'rad');
       }
       marker.toggleAttribute('data-show-leader', showLeader);
-      marker.toggleAttribute('data-show-label', Boolean(withLabel));
+    }
+
+    // Selection changes label priority, while every clickable marker stays in place.
+    const selected = (entry) => Number(entry.marker.hasAttribute('aria-current'));
+    const visibleLabels = [];
+    for (const entry of [...occupied].sort((a, b) => selected(b) - selected(a))) {
+      const sides = entry.useLeft ? ['left', 'right'] : ['right', 'left'];
+      const side = sides.find((candidate) => {
+        const label = entry.labelBounds(candidate);
+        return label.left >= -extraX && label.right <= sheetWidth + extraX - gap &&
+          label.top >= -extraY && label.bottom <= sheetHeight + extraY - gap &&
+          !visibleLabels.some((other) => overlaps(label, other)) &&
+          !occupied.some((other) => other !== entry && overlaps(label, other.symbol));
+      });
+      if (side) visibleLabels.push(entry.labelBounds(side));
+      entry.marker.toggleAttribute('data-label-left', side === 'left');
+      entry.marker.toggleAttribute('data-show-label', Boolean(side));
     }
   }
 
@@ -210,6 +241,9 @@
 
   function enableMapGestures(viewport, { onViewChange, onLevelChange, onTap }) {
     if (!viewport) return { showSheet() {} };
+    const scaleDisplay = find('#map-scale');
+    const [scaleBar, scaleLabel] = scaleDisplay.children;
+    const formatMiles = new Intl.NumberFormat('de-CH', { maximumFractionDigits: 2 });
     const pointers = new Map();
     const dragThreshold = 5;
     const detailScale = 2.5;
@@ -224,15 +258,39 @@
     let levelChangeRequested = false;
     let wheelBlocked = false;
     let lastWheel = -Infinity;
+    let markerLayoutTimer;
+    let scaleDisplayWidth;
+
+    function updateScale(width) {
+      if (width === scaleDisplayWidth) return;
+      scaleDisplayWidth = width;
+      const miles = Number(sheet.dataset.widthMiles);
+      const calibrated = miles > 0 && width > 0;
+      scaleBar.hidden = !calibrated;
+      if (!calibrated) {
+        scaleLabel.textContent = 'Ohne Massstab';
+        return;
+      }
+      const pixelsPerMile = width / miles;
+      const targetMiles = 96 / pixelsPerMile;
+      const magnitude = 10 ** Math.floor(Math.log10(targetMiles));
+      const distance = ([5, 2, 1].find((step) => step * magnitude <= targetMiles) ?? 1) * magnitude;
+      scaleBar.style.setProperty('--scale-width', distance * pixelsPerMile + 'px');
+      const label = formatMiles.format(distance) + ' Meilen';
+      if (scaleLabel.textContent !== label) scaleLabel.textContent = label;
+    }
 
     function paint() {
       if (!sheet || !viewport.clientWidth || !viewport.clientHeight) return;
       const { scale } = view;
-      const x = boundMapOffset(view.x, sheet.offsetWidth * scale, viewport.clientWidth);
+      const width = sheet.offsetWidth * scale;
+      const x = boundMapOffset(view.x, width, viewport.clientWidth);
       const y = boundMapOffset(view.y, sheet.offsetHeight * scale, viewport.clientHeight);
       view = { scale, x, y };
       sheet.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
       sheet.style.setProperty('--route-zoom', scale);
+      sheet.style.setProperty('--map-zoom', scale);
+      updateScale(width);
     }
 
     function detailAtCenter(center) {
@@ -254,8 +312,14 @@
       if (levelChangeRequested) return false;
       const center = centerOf(viewport.getBoundingClientRect());
       const requestedScale = view.scale * factor;
+      const previousScale = view.scale;
       view = zoomView(view, requestedScale, { x: clientX - center.x, y: clientY - center.y }, dx, dy);
       paint();
+      if (view.scale !== previousScale) {
+        clearTimeout(markerLayoutTimer);
+        // Repack labels after the gesture without forcing layout on every input event.
+        markerLayoutTimer = setTimeout(layoutMapMarkers, 120);
+      }
       onViewChange();
 
       zoomBelowMinimum = requestedScale < minimumMapScale ? zoomBelowMinimum * requestedScale : 1;
@@ -351,11 +415,14 @@
 
     function showSheet(nextSheet, restoredView, transition) {
       if (sheet === nextSheet && !restoredView) return;
+      clearTimeout(markerLayoutTimer);
       if (sheet) {
         sheet.style.transform = '';
         sheet.style.removeProperty('--route-zoom');
+        sheet.style.removeProperty('--map-zoom');
       }
       sheet = nextSheet;
+      scaleDisplayWidth = undefined;
       view = initialMapView;
       zoomBelowMinimum = 1;
       levelChangeRequested = false;
@@ -367,9 +434,14 @@
         const { scale, x, y } = restoredView;
         view = { scale, x, y };
         paint();
+        layoutMapMarkers();
         return;
       }
-      if (!transition) return;
+      if (!transition) {
+        paint();
+        layoutMapMarkers();
+        return;
+      }
 
       const pin = [...sheet.querySelectorAll('.pin[data-drill]')]
         .find((marker) => marker.dataset.drill === transition.returnMarker);
@@ -388,8 +460,9 @@
         }
         const scale = detailScale * parentScale;
         view = { scale, x: (center.x - marker.x) * scale, y: (center.y - marker.y) * scale };
-        paint();
       }
+      paint();
+      layoutMapMarkers();
       if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
         sheet.animate?.([{ opacity: 0.65 }, { opacity: 1 }], { duration: 140, easing: 'ease-out' });
       }
@@ -497,7 +570,6 @@
     updateMapFilters();
     renderTrail(route.level);
     updateWikiLinks(register.querySelector('.search-results'), route);
-    find('#map-scale').textContent = level.scale;
     setZoomButton(find('#zoom-out'), level.parentHref, 'Herauszoomen');
     const drill = Object.hasOwn(model.drill, route.selected) ? model.drill[route.selected] : undefined;
     setZoomButton(find('#zoom-in'), drill, 'Hineinzoomen');

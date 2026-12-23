@@ -4,8 +4,8 @@ typ: gebiet
 uebergeordnet: delkareth
 karte:
   id: delkareth
-  x: 78.4
-  y: 59.37
+  x: 76.55
+  y: 49.97
   sichtbar_auf: [welt]
 ---
 # Tyras Alar

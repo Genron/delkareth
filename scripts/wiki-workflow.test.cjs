@@ -654,6 +654,18 @@ test('Session 1 verlinkt Tannwacht in beiden Ansichten und führt über den Kapi
     ['#atlas-world-geometry', '#atlas-world-geometry']);
   assert.deepEqual(maps.slice(0, 2).map((map) => map.getAttribute('viewBox')),
     ['0 0 2500 1900', '895 875 610 660']);
+  assert.deepEqual(maps.map((map) => map.parentElement.dataset.widthMiles),
+    ['1250', '305', ...Array(6).fill(undefined)]);
+  assert.equal(document.querySelector('#atlas-world-geometry #delkareth-scale'), null);
+  assert.equal(document.querySelector('#atlas-world-geometry g[stroke="#544029"]').querySelectorAll('rect').length, 2);
+  assert.equal(maps[1].querySelectorAll('.crop-frame > rect').length, 2);
+  assert.equal(document.querySelector('.zoom-buttons').nextElementSibling.id, 'map-scale');
+  assert.ok(maps.slice(2).every((map) => map.querySelectorAll('g[stroke="#544029"] > rect').length === 2));
+  for (const place of ['hirschruh', 'weidenfurt', 'sonnenfurt', 'bruchfeld', 'lyskilde']) {
+    const pin = maps[1].parentElement.querySelector('.pin[data-place="' + place + '"]');
+    assert.equal(pin.hash, '#atlas/' + place);
+    assert.ok(!document.querySelector('#atlas-world-geometry').textContent.includes(pin.getAttribute('aria-label')));
+  }
   const route = document.querySelector('.sheet[data-sheet="1"] [data-route-path="route-tannwacht-aurelion"]');
   assert.equal(route.getAttribute('viewBox'), maps[1].getAttribute('viewBox'));
   assert.equal(route.querySelector('path').getAttribute('d'),
@@ -1255,13 +1267,14 @@ test('Kartenfilter bleiben beim Ebenenwechsel aktiv und lassen Registereinträge
   filter('ereignis').click();
   assert.equal(square.hasAttribute('data-show-label'), true);
   assert.equal(election.hasAttribute('data-show-label'), true);
-  assert.equal(square.style.getPropertyValue('--pin-offset-y'), '0px');
-  assert.notEqual(election.style.getPropertyValue('--pin-offset-y'), '0px');
+  const pinPosition = (pin) => ['--pin-offset-x', '--pin-offset-y'].map((key) => pin.style.getPropertyValue(key));
+  const positionsBeforeSelection = [pinPosition(square), pinPosition(election)];
   assert.equal(election.hidden, false);
+  election.focus();
+  assert.deepEqual([pinPosition(square), pinPosition(election)], positionsBeforeSelection);
   await navigate(() => election.click());
   assert.equal(election.hasAttribute('data-show-label'), true);
-  assert.equal(election.style.getPropertyValue('--pin-offset-y'), '0px');
-  assert.notEqual(square.style.getPropertyValue('--pin-offset-y'), '0px');
+  assert.deepEqual([pinPosition(square), pinPosition(election)], positionsBeforeSelection);
   assert.equal(election.querySelector('.pin-label').textContent, 'Bürgermeisterwahl');
   assert.equal(election.getAttribute('aria-label'), 'Bürgermeisterwahl in Tannwacht');
 
