@@ -21,7 +21,7 @@ Die Spielleitung pflegt die D&D-Kampagne als Markdown unter `wiki/`. Node.js erz
 
 ## GitHub-Issues bearbeiten
 
-Wir erfassen neue Features und Bugs als GitHub-Issues.
+Wir erfassen neue Features und Bugs als GitHub-Issues. Für neue Issues gilt der [Leitfaden zur Issue-Erstellung](ISSUE_CREATION.md).
 
 1. Sortiere die offenen Issues nach Priorität und technischer Abhängigkeit. Ziehe Refactorings und andere vorbereitende Arbeiten vor, wenn sie die Umsetzung nachfolgender Issues vereinfachen oder erst ermöglichen.
 2. Erstelle für das Issue einen Branch mit der Issue-Nummer und einer Kurzbeschreibung, zum Beispiel `codex/123-kartenfilter`.
