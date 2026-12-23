@@ -4,10 +4,9 @@ typ: gebiet
 uebergeordnet: delkareth
 karte:
   id: delkareth
-  x: 74
-  y: 25
+  x: 80.88
+  y: 30.53
   sichtbar_auf: [welt]
-  beschriftung_mobil: 3
 quellen:
   - text: Delkareth
 ---

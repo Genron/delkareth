@@ -3,7 +3,7 @@ const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 const { parseArgs } = require('node:util');
 const yaml = require('js-yaml');
-const { designAssets, readMapSvg, mapLevels, markerTypes, coordinate } = require('./wiki-atlas.cjs');
+const { readMapSvg, mapLevels, markerTypes, coordinate } = require('./wiki-atlas.cjs');
 const { articleBlocks, heading, listItem, markdownLines } = require('./wiki-markdown.cjs');
 
 const folders = {
@@ -301,9 +301,8 @@ function validateMap(article, ids, error) {
       const level = mapLevels.get(karte?.id);
       const sameSheet = karte?.id === ids.get(connection.ziel).meta.karte?.id;
       if (typeof connection.pfad !== 'string' || !validId.test(connection.pfad) ||
-          !sameSheet || level?.visibility !== 'detail' ||
-          !readMapSvg(path.join(designAssets, level.id + '.svg')).paths.has(connection.pfad)) {
-        error('verbindungen.pfad braucht die ID eines SVG-Pfads auf der gemeinsamen Detailkarte.');
+          !sameSheet || !level || !readMapSvg(level).paths.has(connection.pfad)) {
+        error('verbindungen.pfad braucht die ID eines SVG-Pfads auf dem gemeinsamen Kartenblatt.');
       }
     }
   }

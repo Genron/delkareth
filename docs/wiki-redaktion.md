@@ -24,6 +24,8 @@
 
 Absätze können Fett- und Kursivschrift, Durchstreichungen, Links, Bilder und Inline-Code enthalten. Für mehrzeilige Codeblöcke verwende drei Backticks oder Tilden auf eigenen Zeilen.
 
+Für einen ausdrücklichen Wechsel zur Welt- oder Regionalkarte verwende einen Markdown-Link mit dem Atlasziel `#atlas/delkareth` oder `#atlas/valryndor`. Gewöhnliche Links auf Wiki-Artikel behalten die aktuelle Ansicht bei.
+
 ## Zeitachse erzeugen
 
 Vorschau und Export erzeugen die Zeitachse bei jedem Lauf aus denselben Markdown-Dateien. Pflegbar sind die Sessionnummern, Ereignisreihenfolge und Parallelität, Überschriften, Kurztexte, Quellenartikel, Strangzugehörigkeiten und Abschlüsse. Zusammenfassungen stehen entweder unter `zusammenfassung` im Moment oder im ersten Absatz des verknüpften Ereignisartikels. Für die Zeitachse gibt es keinen eigenen Artikel zu pflegen.

@@ -4,8 +4,8 @@ typ: ort
 uebergeordnet: valryndor
 karte:
   id: valryndor
-  x: 46.97
-  'y': 58.12
+  x: 46.72
+  'y': 49.24
   sichtbar_auf:
     - land
 ---

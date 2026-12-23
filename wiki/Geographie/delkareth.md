@@ -17,4 +17,4 @@ Delkareth war der Kontinent auf dem sich unsere Helden ihr Abenteuer starteten. 
 - [Graumark](L%C3%A4nder/graumark.md)  
 - [Shal'Kaar](L%C3%A4nder/shal-kaar.md)
 
-![](https://wa-cdn.nyc3.digitaloceanspaces.com/user-data/production/e9f236de-bd24-4406-aca1-5be564a10964/uploads/images/9527c997a9ffcdebe222064227987653.jpeg)
+[Karte von Delkareth](../Karten/delkareth.md)
