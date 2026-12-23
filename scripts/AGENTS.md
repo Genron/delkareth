@@ -5,6 +5,7 @@ Die Aufgaben der Skripte und der Aufbau der Vorschau stehen in der [Skriptübers
 ## Änderungen prüfen
 
 - Führe im Projektordner `node scripts/wiki-workflow.cjs check`, `node --test scripts/wiki-workflow.test.cjs` und `node scripts/wiki-workflow.cjs preview` aus.
+- Führe bei Änderungen an Weltkarte, Valryndor oder der zugehörigen Kartenbedienung die [Atlas-Abnahme im Browser](README.md#atlas-abnahme-im-browser) aus. Fehlerscreenshots und die PNG-Vorlage bleiben unter `.delkareth/` lokal.
 - Prüfe den betroffenen Ablauf in `.delkareth/preview.html` im Browser. Prüfe Änderungen an Kartenbedienung und Layout auch auf schmalen Ansichten.
 - Im mehrspaltigen Chroniklayout reicht die Trennlinie neben der linken Spalte bis zum Ende des scrollbaren Inhalts. Das gilt auch für kurze Wiki-Seiten.
 - Die [offene Smartphone-Abnahme](README.md#offene-abnahme) enthält den durchgängigen Prüffall.

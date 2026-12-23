@@ -24,6 +24,8 @@ node scripts/wiki-workflow.cjs preview
 
 `check` prüft unter anderem YAML-Pflichtfelder, IDs, Sessionnummern, Kartenmetadaten und interne Markdown-Links. `preview` erzeugt `.delkareth/preview.html` aus dem Wiki und den Karten unter `scripts/assets/chronikband/`. Mit `--draft DATEI` lassen sich lokale Entwürfe in die Vorschau aufnehmen. Die HTML-Datei direkt im Browser öffnen. Bei verfügbarer Verbindung lädt der Browser die Schriften über Google Fonts. Offline verwendet er Ersatzschriften.
 
+Die [Atlas-Abnahme im Browser](scripts/README.md#atlas-abnahme-im-browser) erzeugt die Vorschau und prüft Weltkarte und Valryndor bei 1280 und 390 CSS-Pixeln. Die [Kartenwerkzeuge](scripts/README.md#delkareth-karte-vektorisieren) erzeugen aus der lokalen PNG-Vorlage eine SVG.
+
 Im Atlas öffnet und schliesst «Register» oben rechts auf der Karte das Atlasregister. Auf schmalen Fenstern steht dort das Registersymbol. Der Kompass steht oben links. Beim Herauszoomen auf die übergeordnete Karte wählt der Atlas dort den Ort der verlassenen Kartenebene aus. So führt Herauszoomen von Steintor auf der Waldkarte zu Fichtenwall auf der Regionalkarte und danach zu Valryndor auf der Weltkarte.
 
 Marker mit Detailkarte haben eine dunkelblaue Fläche und einen hellen Rand. Die übrigen Marker haben eine helle Fläche und einen dunkelblauen Rand. Ein goldener Ring markiert die Auswahl. Ein Klick auf den Marker öffnet den Eintrag im Register. «Hineinzoomen» im Register oder `+` auf der Karte öffnet die Detailkarte zur Auswahl.
