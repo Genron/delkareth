@@ -2,6 +2,8 @@
 
 `wiki-workflow.cjs` liest die Markdown-Artikel unter `wiki/`. Für Vorschau und Export erzeugt `wiki-preview.cjs` das HTML und die Navigationsdaten. `wiki-atlas.cjs` bereitet die Karten auf. Im Browser übernehmen `wiki-preview-client.js` und `chronikband.css` die Bedienung und Darstellung.
 
+Die Weltkarte verwendet den gesamten `viewBox` von `assets/chronikband/delkareth.svg`. Valryndor verwendet einen Ausschnitt derselben Vektorkarte. Die Marker-Koordinaten im Wiki beziehen sich jeweils auf das dargestellte Blatt.
+
 Die Befehle stehen unter [Chronikband lokal öffnen](../README.md#chronikband-lokal-öffnen). Für Änderungen gelten die [Arbeitsanweisungen zum Chronikband](AGENTS.md).
 
 In Tannwacht öffnet «Hineinzoomen» an der Taverne und den Hütten von Maerun, Ruven und Torven den jeweiligen schematischen Grundriss. Personen erhalten über die Gebäude-ID unter `karte.id` und ihre Prozentkoordinaten einen Marker im Innenraum.

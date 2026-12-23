@@ -8,6 +8,7 @@ aliase:
 verbindungen:
   - ziel: aurelion
     typ: reise
+    pfad: route-tannwacht-aurelion
   - ziel: fichtenwall
     typ: waldzugang
 beziehungen:
@@ -17,8 +18,8 @@ beziehungen:
     quelle: session-1
 karte:
   id: valryndor
-  x: 23.46
-  'y': 48.98
+  x: 20.66
+  'y': 46.97
   sichtbar_auf:
     - land
 ---

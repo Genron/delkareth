@@ -75,17 +75,16 @@
 #delkareth-chronikband .map-definitions { position:absolute; pointer-events:none; }
 #delkareth-chronikband .map-geography {
   position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
-  --ocean-color-paper:#142f3b; --shallow-water-color-paper:#2e5258; --continent-color-paper:#b1a681;
-  --outline-color:#3f5750; --border-color:#6a6e53; --border-color-paper:#6a6e53;
+  --atlas-background-labels:none;
 }
-#atlas-world-geometry #azmaran { fill:#ceb58c !important; }
-#atlas-world-geometry #shalkaar { fill:#a2907e !important; }
-#atlas-world-geometry #graumark { fill:#abb4a1 !important; }
-#atlas-world-geometry #lysanthia { fill:#8ba488 !important; }
-#atlas-world-geometry #tyrasalar { fill:#c4b894 !important; }
-#atlas-world-geometry #valryndor { fill:#b9c49f !important; }
-#atlas-world-geometry #eldarion { fill:#ced2b8 !important; }
-#atlas-world-geometry #trees_bg { fill:#a2ae8e !important; }
+#atlas-world-geometry :is(.atlas-region-label-duplicate,.atlas-place-label-duplicate,.atlas-symbol-duplicate,.atlas-note-near-route,
+  #route-tannwacht-aurelion,#delkareth-other-routes) {
+  display:var(--atlas-background-labels,inline);
+}
+#delkareth-chronikband:has(.map-fallback) { display:block; height:auto; min-height:100dvh; }
+#delkareth-chronikband:has(.map-fallback) .mast { display:none; }
+#delkareth-chronikband .map-fallback { margin:1rem auto; max-width:70rem; padding-inline:1rem; }
+#delkareth-chronikband .map-fallback svg { display:block; width:100%; }
 #delkareth-chronikband .gridlines {
   position:absolute; pointer-events:none; inset:0; z-index:1;
   background-image:linear-gradient(0deg,#ebddb014 1px,transparent 1px),linear-gradient(90deg,#ebddb014 1px,transparent 1px);

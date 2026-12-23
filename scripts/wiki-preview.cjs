@@ -28,7 +28,7 @@ function wikiImage(root, article, destination) {
   return 'data:' + type + ';base64,' + fs.readFileSync(file).toString('base64');
 }
 
-function inlineRenderer(article, { inlineToken, localTarget, sceneFragment, articleUrl, localImage }) {
+function inlineRenderer(article, { inlineToken, localTarget, sceneFragment, articleUrl, localImage, atlasRoute }) {
   const formatText = (value) => escape(value)
     .replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
@@ -45,7 +45,7 @@ function inlineRenderer(article, { inlineToken, localTarget, sceneFragment, arti
       const file = destination && localTarget(article.file, destination);
       const scene = file && sceneFragment(file, destination);
       const url = file ? articleUrl(file) + (scene ? '#' + encodeURIComponent(scene) : '') :
-        destination && /^https?:\/\//i.test(destination) ? destination : null;
+        destination && (/^https?:\/\//i.test(destination) || atlasRoute(destination)) ? destination : null;
       const attributes = file && !scene ? wikiLinkAttributes(file) : '';
       const isImage = match[0].startsWith('![');
       const image = isImage && !url && localImage(article.file, destination);
@@ -420,6 +420,8 @@ function renderDocument({ atlas, sessions, register, pages, clientModel }, artic
     </nav>
   </header>
   <main>
+    ${atlas?.definitions ?? ''}
+    ${atlas?.fallback ?? ''}
     <section class="atlas" id="atlas" aria-label="Atlas" hidden>
       ${atlas?.map ?? ''}
       <aside class="register" id="atlas-register" aria-label="Atlasregister" hidden>
@@ -494,6 +496,8 @@ function renderPreview(articles, ids, links, helpers, suggestions = []) {
   const arcLink = (arc) => link(arc, arc.title, tones.has(arc.id) ? ' data-thread-tone="' + tones.get(arc.id) + '"' : '');
   const bodyHelpers = { ...helpers, arcLink,
     localImage: (file, destination) => wikiImage(wikiRoot, file, destination),
+    atlasRoute: (destination) => destination.startsWith('#atlas/') &&
+      preview.atlas && Object.hasOwn(preview.atlas.routes, destination.slice(7)),
     sceneFragment: (file, destination) => articles.get(file)?.type === 'session' && linkFragment(destination),
   };
   const renderOptions = { articleUrl, editorial, bodyHelpers, link, readingLink, articleDestinations, arcLink };

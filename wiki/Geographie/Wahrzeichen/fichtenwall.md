@@ -5,16 +5,15 @@ untertyp: wald
 uebergeordnet: valryndor
 karte:
   id: valryndor
-  x: 13.42
-  'y': 44.81
+  x: 22.79
+  'y': 36.52
   sichtbar_auf:
     - land
-  beschriftung_mobil: 42
   flaeche:
-    x: 3.42
-    'y': 35.31
-    breite: 20
-    hoehe: 19
+    x: 16.56
+    'y': 28.18
+    breite: 11.64
+    hoehe: 26.97
 ---
 # Fichtenwall
 

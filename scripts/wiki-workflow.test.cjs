@@ -652,7 +652,18 @@ test('Session 1 verlinkt Tannwacht in beiden Ansichten und führt über den Kapi
   assert.ok(document.querySelector('#atlas-world-geometry #valryndor'));
   assert.deepEqual(maps.slice(0, 2).map((map) => map.querySelector('use').getAttribute('href')),
     ['#atlas-world-geometry', '#atlas-world-geometry']);
-  assert.notEqual(maps[0].getAttribute('viewBox'), maps[1].getAttribute('viewBox'));
+  assert.deepEqual(maps.slice(0, 2).map((map) => map.getAttribute('viewBox')),
+    ['0 0 2500 1900', '895 875 610 660']);
+  const route = document.querySelector('.sheet[data-sheet="1"] [data-route-path="route-tannwacht-aurelion"]');
+  assert.equal(route.getAttribute('viewBox'), maps[1].getAttribute('viewBox'));
+  assert.equal(route.querySelector('path').getAttribute('d'),
+    document.querySelector('#atlas-world-geometry #route-tannwacht-aurelion').getAttribute('d'));
+  assert.ok(document.querySelector('.sheet[data-sheet="3"] [data-route-path="tannwacht-weg-dorfplatz-taverne"]'));
+  const mapLinks = document.getElementById('Karten/delkareth.md').querySelectorAll('.prose a');
+  assert.equal(mapLinks[0].getAttribute('href'), '#atlas/delkareth');
+  assert.match(mapLinks[1].getAttribute('href'), /\/scripts\/assets\/chronikband\/delkareth\.svg$/);
+  assert.equal(document.getElementById('Geographie/Länder/valryndor.md')
+    .querySelector('.prose a[href="#atlas/valryndor"]').textContent, 'Regionalkarte von Valryndor im Atlas öffnen');
   assert.ok(maps[2].querySelector('#fichtenwall-trees'));
   assert.ok(maps[3].querySelector('#tannwacht-trees'));
   assert.ok(maps[4].querySelector('#tavern-floor'));
@@ -1001,6 +1012,9 @@ test('Wiki-Koordinaten bestimmen Marker und typisierte Verbindungen auf demselbe
   fs.cpSync(path.join(repo, 'wiki'), fixture.wiki, { recursive: true });
   const preview = path.join(fixture.directory, 'position.html');
   const tannwacht = 'Geographie/Städte & Dörfer/tannwacht.md';
+  // This scenario moves the marker and exercises the automatically drawn connection.
+  fs.writeFileSync(path.join(fixture.wiki, tannwacht), fixture.read(tannwacht)
+    .replace(/^    pfad: route-tannwacht-aurelion\r?\n/m, ''));
   const originalArticle = fixture.read(tannwacht);
   const originalBody = originalArticle.split(/^---\r?\n/m)[2];
   const newEntry = path.join(fixture.wiki, 'Geographie', 'Schauplätze', 'neue-furt.md');

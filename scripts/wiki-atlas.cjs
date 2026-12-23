@@ -5,7 +5,7 @@ const { wikiIcon } = require('./wiki-icons.cjs');
 const designAssets = path.join(__dirname, 'assets', 'chronikband');
 const mapSheets = [
   { id: 'delkareth', visibility: 'welt', title: 'Delkareth', scale: 'Weltkarte · 1×' },
-  { id: 'valryndor', visibility: 'land', title: 'Valryndor', scale: 'Region · ca. 2×', parent: 0, crop: '222 130 350 286' },
+  { id: 'valryndor', visibility: 'land', title: 'Valryndor', scale: 'Region · ca. 3×', parent: 0, asset: 'delkareth', crop: '895 875 610 660' },
   { id: 'fichtenwall', visibility: 'detail', title: 'Fichtenwall', scale: 'Waldkarte · schematisch', parent: 1 },
   { id: 'tannwacht', visibility: 'detail', title: 'Tannwacht', scale: 'Dorfplan · schematisch', parent: 1 },
   { id: 'zur-harzigen-kiefer', visibility: 'detail', title: 'Zur harzigen Kiefer', scale: 'Grundriss · schematisch', parent: 3, interior: true },
@@ -18,7 +18,8 @@ const markerTypes = new Set(['gebiet', 'ort', 'person', 'ereignis']);
 const layerLabels = { ort: 'Orte', person: 'Personen', ereignis: 'Ereignisse', verbindung: 'Verbindungen' };
 const coordinate = (value) => Number.isFinite(value) && value >= 0 && value <= 100;
 
-function readMapSvg(file) {
+function readMapSvg(level) {
+  const file = path.join(designAssets, (level.asset ?? level.id) + '.svg');
   const source = fs.readFileSync(file, 'utf8');
   const [, viewBox, contents] = source.match(/<svg\b[^>]*\bviewBox="([^"]+)"[^>]*>([\s\S]*)<\/svg>/) ?? [];
   if (!viewBox) throw new Error('SVG-Karte ohne viewBox: ' + file);
@@ -93,9 +94,8 @@ function createAtlas(ids, relations, escape) {
     }
   }
   const levelHref = (index) => '#atlas/' + levels[index].id + (index > 1 ? '/karte' : '');
-  const world = readMapSvg(path.join(designAssets, 'delkareth.svg'));
-  // Apply the Chronikband palette without importing the prototype's global :root rules.
-  const worldPaths = world.contents.replace(/<style\b[^>]*>[\s\S]*?<\/style>/, '');
+  const world = readMapSvg(levels[0]);
+  const worldUse = '<use href="#atlas-world-geometry"/>';
   const entryTargets = new Map();
   const drillTargets = Object.create(null);
   const routes = {};
@@ -142,8 +142,8 @@ function createAtlas(ids, relations, escape) {
         wikiIcon(layer) + '<span class="pin-label" aria-hidden="true">' + escape(kurzlabel) + '</span></a>';
     });
     const base = level.visibility === 'detail'
-      ? readMapSvg(path.join(designAssets, level.id + '.svg'))
-      : { viewBox: level.crop ?? world.viewBox, contents: '<use href="#atlas-world-geometry"/>' };
+      ? readMapSvg(level)
+      : { viewBox: level.crop ?? world.viewBox, contents: worldUse, paths: world.paths };
     const [, , width, height] = base.viewBox.trim().split(/\s+/).map(Number);
     const geography = '<svg class="map-geography" viewBox="' + base.viewBox + '" aria-hidden="true">' + base.contents + '</svg>';
     return '<div class="sheet" data-sheet="' + index + '" style="--sheet-ratio:' + (width / height) + '" hidden>' +
@@ -158,10 +158,15 @@ function createAtlas(ids, relations, escape) {
       parentHref: level.parentHref ?? (level.parent === undefined ? undefined : levelHref(level.parent)),
     })),
     initialHref,
+    definitions: `<svg class="map-definitions" width="0" height="0" aria-hidden="true"><defs>
+      <g id="atlas-world-geometry">${world.contents}</g>
+    </defs></svg>`,
+    fallback: `<noscript><section class="map-fallback">
+      <h1>Karte von Delkareth</h1>
+      <p>Für den interaktiven Atlas ist JavaScript erforderlich.</p>
+      <svg viewBox="${world.viewBox}" role="img" aria-label="Weltkarte von Delkareth">${worldUse}</svg>
+    </section></noscript>`,
     map: `<div class="map" id="atlas-map" role="group" aria-label="Karte von Delkareth">
-      <svg class="map-definitions" width="0" height="0" aria-hidden="true"><defs>
-        <g id="atlas-world-geometry">${worldPaths}</g>
-      </defs></svg>
       <span id="map-detail-hint" hidden>Detailkarte verfügbar</span>
       <div class="map-viewport">${sheets.join('')}</div>
       <div class="frame" aria-hidden="true"></div>

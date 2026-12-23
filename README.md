@@ -53,8 +53,8 @@ typ: ort
 uebergeordnet: valryndor
 karte:
   id: valryndor
-  x: 46.97
-  y: 58.12
+  x: 46.72
+  y: 49.24
   sichtbar_auf: [land]
 ---
 ```
@@ -123,7 +123,7 @@ Der optionale Block `karte` legt eine Markerposition für einen Eintrag vom Typ 
 | Feld | Bedeutung |
 | --- | --- |
 | `karte.id` | Kartenblatt. `delkareth` ist die Weltkarte, `valryndor` die Landeskarte. `tannwacht` und `fichtenwall` sind Detailkarten. Die begehbaren Grundrisse in Tannwacht haben die IDs `zur-harzigen-kiefer`, `maeruns-huette`, `ruvens-huette` und `torvens-huette`. |
-| `karte.x`, `karte.y` | Position auf dem Kartenblatt in Prozent. Beide Werte reichen von 0 bis 100. `x` nimmt nach rechts zu, `y` nach unten. Aurelion liegt bei 46,97 % vom linken und 58,12 % vom oberen Bildrand. |
+| `karte.x`, `karte.y` | Position auf dem Kartenblatt in Prozent. Beide Werte reichen von 0 bis 100. `x` nimmt nach rechts zu, `y` nach unten. Aurelion liegt bei 46,72 % vom linken und 49,24 % vom oberen Bildrand. |
 | `karte.sichtbar_auf` | Die optionale Liste enthält die zu `karte.id` passende Ebene als `[welt]`, `[land]` oder `[detail]`. Fehlt das Feld, wird der Marker auf seinem Blatt angezeigt. `[]` blendet ihn aus. |
 | `karte.flaeche` | Optionale Darstellung einer ungefähren Fläche, etwa des Fichtenwalls. `x` und `y` geben die linke obere Ecke des umschliessenden Rechtecks an, `breite` und `hoehe` dessen positive Ausdehnung auf derselben Skala. Die Fläche muss ganz auf das Kartenblatt passen. |
 | `karte.beschriftung_mobil` | Optional verschiebt `oben` oder `unten` das Markerlabel auf schmalen Bildschirmen. Eine ganze Pixelzahl versetzt es individuell, wenn das Kartenblatt höchstens 500 Pixel breit dargestellt wird. Negative Werte verschieben es nach oben. Der geografische Punkt folgt weiterhin `x` und `y`. |
@@ -131,7 +131,7 @@ Der optionale Block `karte` legt eine Markerposition für einen Eintrag vom Typ 
 
 ### Kartenverbindungen, Beziehungen und Erwähnungen
 
-`verbindungen` enthält geografische Linien. Jede Verbindung braucht `ziel` (ID eines anderen Eintrags vom Typ `gebiet`, `ort`, `person` oder `ereignis`) und `typ` im ID-Format, etwa `reise` oder `fussweg`. Mit `pfad` kann eine Verbindung die ID eines vorhandenen SVG-Pfads auf der gemeinsamen Detailkarte verwenden. Der Filter hebt dann genau diesen Wegabschnitt hervor. Pro Paar und Typ erscheint eine Linie, wenn beide Marker auf demselben Kartenblatt sichtbar sind und der Verbindungsfilter aktiv ist.
+`verbindungen` enthält geografische Linien. Jede Verbindung braucht `ziel` (ID eines anderen Eintrags vom Typ `gebiet`, `ort`, `person` oder `ereignis`) und `typ` im ID-Format, etwa `reise` oder `fussweg`. Mit `pfad` kann eine Verbindung die ID eines vorhandenen SVG-Pfads auf dem gemeinsamen Kartenblatt verwenden. Der Filter hebt dann genau diesen Wegabschnitt hervor. Pro Paar und Typ erscheint eine Linie, wenn beide Marker auf demselben Kartenblatt sichtbar sind und der Verbindungsfilter aktiv ist.
 
 ```yaml
 verbindungen:
