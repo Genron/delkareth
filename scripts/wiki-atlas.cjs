@@ -3,15 +3,17 @@ const path = require('node:path');
 const { wikiIcon } = require('./wiki-icons.cjs');
 
 const designAssets = path.join(__dirname, 'assets', 'chronikband');
+// The world map source shows 200 miles over 400 SVG units.
+const milesPerWorldUnit = 200 / 400;
 const mapSheets = [
-  { id: 'delkareth', visibility: 'welt', title: 'Delkareth', scale: 'Weltkarte · 1×' },
-  { id: 'valryndor', visibility: 'land', title: 'Valryndor', scale: 'Region · ca. 3×', parent: 0, asset: 'delkareth', crop: '895 875 610 660' },
-  { id: 'fichtenwall', visibility: 'detail', title: 'Fichtenwall', scale: 'Waldkarte · schematisch', parent: 1 },
-  { id: 'tannwacht', visibility: 'detail', title: 'Tannwacht', scale: 'Dorfplan · schematisch', parent: 1 },
-  { id: 'zur-harzigen-kiefer', visibility: 'detail', title: 'Zur harzigen Kiefer', scale: 'Grundriss · schematisch', parent: 3, interior: true },
-  { id: 'maeruns-huette', visibility: 'detail', title: 'Maeruns Hütte', scale: 'Grundriss · schematisch', parent: 3, interior: true },
-  { id: 'ruvens-huette', visibility: 'detail', title: 'Ruvens Hütte', scale: 'Grundriss · schematisch', parent: 3, interior: true },
-  { id: 'torvens-huette', visibility: 'detail', title: 'Torvens Hütte', scale: 'Grundriss · schematisch', parent: 3, interior: true },
+  { id: 'delkareth', visibility: 'welt', title: 'Delkareth' },
+  { id: 'valryndor', visibility: 'land', title: 'Valryndor', parent: 0, asset: 'delkareth', crop: '895 875 610 660' },
+  { id: 'fichtenwall', visibility: 'detail', title: 'Fichtenwall', parent: 1 },
+  { id: 'tannwacht', visibility: 'detail', title: 'Tannwacht', parent: 1 },
+  { id: 'zur-harzigen-kiefer', visibility: 'detail', title: 'Zur harzigen Kiefer', parent: 3, interior: true },
+  { id: 'maeruns-huette', visibility: 'detail', title: 'Maeruns Hütte', parent: 3, interior: true },
+  { id: 'ruvens-huette', visibility: 'detail', title: 'Ruvens Hütte', parent: 3, interior: true },
+  { id: 'torvens-huette', visibility: 'detail', title: 'Torvens Hütte', parent: 3, interior: true },
 ];
 const mapLevels = new Map(mapSheets.map((level) => [level.id, level]));
 const markerTypes = new Set(['gebiet', 'ort', 'person', 'ereignis']);
@@ -70,6 +72,16 @@ function entryHref(id) {
   return '#atlas/' + id + (id === 'delkareth' || id === 'valryndor' ? '/eintrag' : '');
 }
 
+function cropFrame(x, y, width, height) {
+  const unit = Math.min(width, height) / 1900;
+  const borders = [[9, 6], [19, 2]].map(([inset, stroke]) => {
+    const padding = inset * unit;
+    return '<rect x="' + (x + padding) + '" y="' + (y + padding) + '" width="' + (width - 2 * padding) +
+      '" height="' + (height - 2 * padding) + '" stroke-width="' + stroke * unit + '"/>';
+  });
+  return '<g class="crop-frame" fill="none" stroke="#544029">' + borders.join('') + '</g>';
+}
+
 function createAtlas(ids, relations, escape) {
   if (!ids.has('delkareth') || !ids.has('valryndor') || !ids.has('tannwacht')) return null;
   const availableSheets = mapSheets.filter((sheet) => !sheet.interior || ids.has(sheet.id));
@@ -95,6 +107,7 @@ function createAtlas(ids, relations, escape) {
   }
   const levelHref = (index) => '#atlas/' + levels[index].id + (index > 1 ? '/karte' : '');
   const world = readMapSvg(levels[0]);
+  const worldWidth = Number(world.viewBox.trim().split(/\s+/)[2]);
   const worldUse = '<use href="#atlas-world-geometry"/>';
   const entryTargets = new Map();
   const drillTargets = Object.create(null);
@@ -144,9 +157,11 @@ function createAtlas(ids, relations, escape) {
     const base = level.visibility === 'detail'
       ? readMapSvg(level)
       : { viewBox: level.crop ?? world.viewBox, contents: worldUse, paths: world.paths };
-    const [, , width, height] = base.viewBox.trim().split(/\s+/).map(Number);
-    const geography = '<svg class="map-geography" viewBox="' + base.viewBox + '" aria-hidden="true">' + base.contents + '</svg>';
-    return '<div class="sheet" data-sheet="' + index + '" style="--sheet-ratio:' + (width / height) + '" hidden>' +
+    const [x, y, width, height] = base.viewBox.trim().split(/\s+/).map(Number);
+    const frame = level.crop ? cropFrame(x, y, width, height) : '';
+    const geography = '<svg class="map-geography" viewBox="' + base.viewBox + '" aria-hidden="true">' + base.contents + frame + '</svg>';
+    const mapWidthMiles = level.visibility === 'detail' ? '' : ' data-width-miles="' + width * milesPerWorldUnit + '"';
+    return '<div class="sheet" data-sheet="' + index + '"' + mapWidthMiles + ' style="--sheet-ratio:' + (width / height) + '" hidden>' +
       geography + '<div class="gridlines" aria-hidden="true"></div>' + areas.join('') + renderConnections(visible, base, escape) + pins.join('') + '</div>';
   });
 
@@ -165,6 +180,7 @@ function createAtlas(ids, relations, escape) {
       <h1>Karte von Delkareth</h1>
       <p>Für den interaktiven Atlas ist JavaScript erforderlich.</p>
       <svg viewBox="${world.viewBox}" role="img" aria-label="Weltkarte von Delkareth">${worldUse}</svg>
+      <div class="scale" style="--scale-width:${100 * 200 / (worldWidth * milesPerWorldUnit)}%"><span aria-hidden="true"></span><span>200 Meilen</span></div>
     </section></noscript>`,
     map: `<div class="map" id="atlas-map" role="group" aria-label="Karte von Delkareth">
       <span id="map-detail-hint" hidden>Detailkarte verfügbar</span>
@@ -180,11 +196,11 @@ function createAtlas(ids, relations, escape) {
           wikiIcon(layer) + '<span class="control-label">' + label + '</span></label>').join('')}
       </div>
       <div class="map-tools">
-        <div class="zoom-buttons" aria-label="Kartenmassstab">
+        <div class="zoom-buttons" aria-label="Kartenebene">
           <button type="button" id="zoom-out" aria-label="Herauszoomen">−</button>
           <button type="button" id="zoom-in" aria-label="Hineinzoomen">+</button>
         </div>
-        <span class="scale" id="map-scale"></span>
+        <div class="scale" id="map-scale"><span aria-hidden="true" hidden></span><span></span></div>
       </div>
     </div>`,
   };

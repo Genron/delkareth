@@ -28,6 +28,8 @@ Im Atlas öffnet und schliesst «Register» oben rechts auf der Karte das Atlasr
 
 Marker mit Detailkarte haben eine dunkelblaue Fläche und einen hellen Rand. Die übrigen Marker haben eine helle Fläche und einen dunkelblauen Rand. Ein goldener Ring markiert die Auswahl. Ein Klick auf den Marker öffnet den Eintrag im Register. «Hineinzoomen» im Register oder `+` auf der Karte öffnet die Detailkarte zur Auswahl.
 
+Marker sind so gross wie die Zoomknöpfe. Beim freien Zoomen behalten Marker und Beschriftungen ihre Grösse. Der Meilenmassstab rechts der Zoomknöpfe passt sich auf der Weltkarte und der Valryndor-Karte dem Ausschnitt an. Schematische Detailkarten zeigen «Ohne Massstab».
+
 «Chronik» öffnet beim ersten Besuch die Zeitachse. Dort führen Ereignisknoten und Titel zur passenden Szene im vollständigen Sessionkapitel. Das Menü «Quests» blendet einzelne Spuren oder alle abgeschlossenen Quests aus.
 
 ## Öffentliche Lesefassung lokal prüfen

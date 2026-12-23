@@ -5,8 +5,8 @@ untertyp: koenigreich
 uebergeordnet: delkareth
 karte:
   id: delkareth
-  x: 48
-  y: 52.89
+  x: 47.12
+  y: 63.74
   sichtbar_auf: [welt]
 tags:
   - Königreich
